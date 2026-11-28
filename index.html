@@ -37,7 +37,7 @@
       <nav class="p-3 space-y-1">
         <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 px-3 py-1">Core Modules</div>
         <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-teal-50 text-teal-700 transition-colors font-medium">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard & DVPs
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
         </button>
         <button onclick="switchView('shift-ops')" id="nav-shift-ops" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
           <i data-lucide="kanban" class="w-4 h-4"></i> Shift Ops & 5S Check
@@ -58,7 +58,7 @@
           <i data-lucide="cpu" class="w-4 h-4"></i> Lab Floor View (18 Stn)
         </button>
         <button onclick="switchView('history')" id="nav-history" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
-          <i data-lucide="history" class="w-4 h-4"></i> Audit & Shortfall Logs
+          <i data-lucide="history" class="w-4 h-4"></i> Audit Logs
         </button>
       </nav>
     </div>
@@ -83,10 +83,7 @@
         <button onclick="toggleMobileMenu()" class="lg:hidden p-2 border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50">
           <i data-lucide="menu" class="w-4 h-4"></i>
         </button>
-        <div>
-          <h1 id="view-title" class="text-sm lg:text-base font-bold text-slate-900 leading-tight">Dashboard & DVP Overview</h1>
-          <span class="text-[10px] text-slate-500 sm:hidden">3-Shift Live Sync</span>
-        </div>
+        <h1 id="view-title" class="text-sm lg:text-base font-bold text-slate-900 leading-tight">Dashboard</h1>
         <span class="hidden sm:inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">3-Shift Active</span>
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2">
@@ -102,28 +99,30 @@
 
     <div id="content-container" class="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-6 space-y-5 custom-scroll">
       
-      <!-- VIEW 1: DASHBOARD & MASTER DVP TABLE -->
+      <!-- VIEW 1: CLEAN DASHBOARD (DONUTS ON TOP -> PLANNED SHIFT TASKS -> DVP TABLE BELOW) -->
       <section id="view-dashboard" class="space-y-5">
+        <!-- TOP SUMMARY BANNER (SINGLE SOURCE OF COUNTS, NO SUBTITLES) -->
         <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-600 rounded-xl p-4 sm:p-5 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div class="text-[10px] tracking-widest uppercase font-semibold text-blue-100">Daily Operations Summary</div>
-            <h2 class="text-lg sm:text-xl font-bold mt-0.5">Ather Opti Lab Executive Console</h2>
-            <p class="text-xs text-blue-100 mt-0.5">DVP Validation Tracker • TL-1 to TL-10 Execution • Setup vs Run Time</p>
-          </div>
-          <div class="grid grid-cols-4 sm:flex items-center gap-2 sm:gap-4 bg-white/10 backdrop-blur-sm px-3 sm:px-4 py-2.5 rounded-lg border border-white/10 shrink-0">
+          <h2 class="text-lg sm:text-xl font-bold">Ather Opti Lab</h2>
+          <div class="grid grid-cols-5 sm:flex items-center gap-2 sm:gap-4 bg-white/10 backdrop-blur-sm px-3 sm:px-4 py-2.5 rounded-lg border border-white/10 shrink-0">
             <div class="text-center px-1 sm:px-2">
               <div id="metric-total-dvps" class="text-base sm:text-lg font-bold">0</div>
-              <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Active DVPs</div>
+              <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">DVPs</div>
             </div>
             <div class="hidden sm:block h-7 w-[1px] bg-white/20"></div>
             <div class="text-center px-1 sm:px-2">
               <div id="metric-total-units" class="text-base sm:text-lg font-bold">0</div>
-              <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Total Packs</div>
+              <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Packs</div>
+            </div>
+            <div class="hidden sm:block h-7 w-[1px] bg-white/20"></div>
+            <div class="text-center px-1 sm:px-2">
+              <div id="metric-running-total" class="text-base sm:text-lg font-bold text-sky-200">0</div>
+              <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Running</div>
             </div>
             <div class="hidden sm:block h-7 w-[1px] bg-white/20"></div>
             <div class="text-center px-1 sm:px-2">
               <div id="metric-verified-done" class="text-base sm:text-lg font-bold text-emerald-300">0</div>
-              <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Packs Done</div>
+              <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Done</div>
             </div>
             <div class="hidden sm:block h-7 w-[1px] bg-white/20"></div>
             <div class="text-center px-1 sm:px-2">
@@ -133,96 +132,100 @@
           </div>
         </div>
 
-        <!-- 4 PACK-WISE METRIC CARDS -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 lg:gap-4">
-          <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Packs To Do</div>
-              <div id="stat-todo" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">0</div>
-            </div>
-            <div class="p-2.5 bg-slate-50 text-slate-500 rounded-lg"><i data-lucide="layers" class="w-5 h-5"></i></div>
-          </div>
-          <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Packs Running</div>
-              <div id="stat-progress" class="text-xl sm:text-2xl font-bold text-blue-600 mt-1">0</div>
-            </div>
-            <div class="p-2.5 bg-blue-50 text-blue-600 rounded-lg"><i data-lucide="timer" class="w-5 h-5"></i></div>
-          </div>
-          <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Packs Blocked (3M)</div>
-              <div id="stat-blocked" class="text-xl sm:text-2xl font-bold text-rose-600 mt-1">0</div>
-            </div>
-            <div class="p-2.5 bg-rose-50 text-rose-600 rounded-lg"><i data-lucide="alert-triangle" class="w-5 h-5"></i></div>
-          </div>
-          <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-            <div>
-              <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Packs Completed</div>
-              <div id="stat-completed" class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1">0</div>
-            </div>
-            <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="check-circle" class="w-5 h-5"></i></div>
-          </div>
-        </div>
-
-        <!-- Shift Workload & Target Attainment Cards -->
+        <!-- 1. 3 PLATFORM DONUT CHARTS ON TOP -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span><span class="font-bold text-slate-900">Shift A</span></div>
-              <span id="shift-a-count" class="text-xs bg-slate-100 px-2 py-0.5 rounded font-semibold text-slate-700">0 Packs</span>
+              <div class="font-bold text-slate-900">EL Platform</div>
+              <span id="el-pack-total" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
             </div>
-            <div class="grid grid-cols-3 gap-2 text-center text-xs">
-              <div class="p-2 bg-blue-50/60 rounded border border-blue-100"><div id="shift-a-active" class="font-bold text-blue-700">0</div><div class="text-[10px] text-slate-500">RUNNING</div></div>
-              <div class="p-2 bg-rose-50/60 rounded border border-rose-100"><div id="shift-a-blocked" class="font-bold text-rose-700">0</div><div class="text-[10px] text-slate-500">BLOCKED</div></div>
-              <div class="p-2 bg-emerald-50/60 rounded border border-emerald-100"><div id="shift-a-done" class="font-bold text-emerald-700">0</div><div class="text-[10px] text-slate-500">DONE</div></div>
+            <div class="flex items-center justify-center my-1"><div id="chart-el" class="relative w-28 h-28 flex items-center justify-center"></div></div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="el-run">0</span> Running</div>
+              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="el-blk">0</span> Blocked</div>
+              <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="el-done">0</span> Done</div>
             </div>
-            <div class="text-[11px] flex justify-between text-slate-600 pt-1 border-t border-slate-100">
-              <span>Run vs Setup / Target:</span>
-              <span id="shift-a-target" class="font-bold text-slate-900">0h Run (0h Setup) / 0h</span>
+            <div class="space-y-1 text-xs pt-2.5 border-t border-slate-100">
+              <div class="flex justify-between text-slate-600"><span>Completion:</span><span id="el-pct" class="font-semibold text-slate-900">0%</span></div>
+              <div class="flex justify-between text-slate-600"><span>Hours / Cycles:</span><span class="font-semibold text-slate-900"><span id="el-hours">0 hrs</span> / <span id="el-cycles">0 cyc</span></span></div>
             </div>
           </div>
 
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span><span class="font-bold text-slate-900">Shift B</span></div>
-              <span id="shift-b-count" class="text-xs bg-slate-100 px-2 py-0.5 rounded font-semibold text-slate-700">0 Packs</span>
+              <div class="font-bold text-slate-900">450 / 450X Platform</div>
+              <span id="450-pack-total" class="text-xs bg-blue-50 text-blue-700 border border-blue-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
             </div>
-            <div class="grid grid-cols-3 gap-2 text-center text-xs">
-              <div class="p-2 bg-indigo-50/60 rounded border border-indigo-100"><div id="shift-b-active" class="font-bold text-indigo-700">0</div><div class="text-[10px] text-slate-500">RUNNING</div></div>
-              <div class="p-2 bg-rose-50/60 rounded border border-rose-100"><div id="shift-b-blocked" class="font-bold text-rose-700">0</div><div class="text-[10px] text-slate-500">BLOCKED</div></div>
-              <div class="p-2 bg-emerald-50/60 rounded border border-emerald-100"><div id="shift-b-done" class="font-bold text-emerald-700">0</div><div class="text-[10px] text-slate-500">DONE</div></div>
+            <div class="flex items-center justify-center my-1"><div id="chart-450" class="relative w-28 h-28 flex items-center justify-center"></div></div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="450-run">0</span> Running</div>
+              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="450-blk">0</span> Blocked</div>
+              <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="450-done">0</span> Done</div>
             </div>
-            <div class="text-[11px] flex justify-between text-slate-600 pt-1 border-t border-slate-100">
-              <span>Run vs Setup / Target:</span>
-              <span id="shift-b-target" class="font-bold text-slate-900">0h Run (0h Setup) / 0h</span>
+            <div class="space-y-1 text-xs pt-2.5 border-t border-slate-100">
+              <div class="flex justify-between text-slate-600"><span>Completion:</span><span id="450-pct" class="font-semibold text-slate-900">0%</span></div>
+              <div class="flex justify-between text-slate-600"><span>Hours / Cycles:</span><span class="font-semibold text-slate-900"><span id="450-hours">0 hrs</span> / <span id="450-cycles">0 cyc</span></span></div>
             </div>
           </div>
 
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span><span class="font-bold text-slate-900">Shift C</span></div>
-              <span id="shift-c-count" class="text-xs bg-slate-100 px-2 py-0.5 rounded font-semibold text-slate-700">0 Packs</span>
+              <div class="font-bold text-slate-900">DIESEL Platform</div>
+              <span id="diesel-pack-total" class="text-xs bg-amber-50 text-amber-700 border border-amber-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
             </div>
-            <div class="grid grid-cols-3 gap-2 text-center text-xs">
-              <div class="p-2 bg-purple-50/60 rounded border border-purple-100"><div id="shift-c-active" class="font-bold text-purple-700">0</div><div class="text-[10px] text-slate-500">RUNNING</div></div>
-              <div class="p-2 bg-rose-50/60 rounded border border-rose-100"><div id="shift-c-blocked" class="font-bold text-rose-700">0</div><div class="text-[10px] text-slate-500">BLOCKED</div></div>
-              <div class="p-2 bg-emerald-50/60 rounded border border-emerald-100"><div id="shift-c-done" class="font-bold text-emerald-700">0</div><div class="text-[10px] text-slate-500">DONE</div></div>
+            <div class="flex items-center justify-center my-1"><div id="chart-diesel" class="relative w-28 h-28 flex items-center justify-center"></div></div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="diesel-run">0</span> Running</div>
+              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="diesel-blk">0</span> Blocked</div>
+              <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="diesel-done">0</span> Done</div>
             </div>
-            <div class="text-[11px] flex justify-between text-slate-600 pt-1 border-t border-slate-100">
-              <span>Run vs Setup / Target:</span>
-              <span id="shift-c-target" class="font-bold text-slate-900">0h Run (0h Setup) / 0h</span>
+            <div class="space-y-1 text-xs pt-2.5 border-t border-slate-100">
+              <div class="flex justify-between text-slate-600"><span>Completion:</span><span id="diesel-pct" class="font-semibold text-slate-900">0%</span></div>
+              <div class="flex justify-between text-slate-600"><span>Hours / Cycles:</span><span class="font-semibold text-slate-900"><span id="diesel-hours">0 hrs</span> / <span id="diesel-cycles">0 cyc</span></span></div>
             </div>
           </div>
         </div>
 
-        <!-- MASTER DVP & PACK VALIDATION TABLE (EXACT 9 COLUMNS) -->
+        <!-- 2. SIMPLE PLANNED TASKS PER SHIFT -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+              <span class="font-bold text-slate-900 text-sm">Shift A</span>
+            </div>
+            <div class="text-right">
+              <span id="shift-a-planned" class="text-xl font-bold text-blue-700">0</span>
+              <span class="text-xs font-semibold text-slate-500 ml-1">Tasks Planned</span>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full bg-indigo-500"></span>
+              <span class="font-bold text-slate-900 text-sm">Shift B</span>
+            </div>
+            <div class="text-right">
+              <span id="shift-b-planned" class="text-xl font-bold text-indigo-700">0</span>
+              <span class="text-xs font-semibold text-slate-500 ml-1">Tasks Planned</span>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-3 h-3 rounded-full bg-purple-500"></span>
+              <span class="font-bold text-slate-900 text-sm">Shift C</span>
+            </div>
+            <div class="text-right">
+              <span id="shift-c-planned" class="text-xl font-bold text-purple-700">0</span>
+              <span class="text-xs font-semibold text-slate-500 ml-1">Tasks Planned</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. DVP STATUS TABLE BELOW DONUT CHARTS -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="font-bold text-slate-900 text-sm">DVP Test Programs & Pack Status Table</h3>
-              <p class="text-[11px] text-slate-500">Filter by DVP Name or Platform • Click any row's TL-1 to TL-10 button to inspect setup & run hours per step</p>
-            </div>
+            <h3 class="font-bold text-slate-900 text-sm">DVP Status</h3>
             <div class="flex flex-wrap items-center gap-2">
               <select id="dash-dvp-dropdown" onchange="renderDashboard()" class="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 bg-slate-50 focus:outline-none focus:border-teal-600">
                 <option value="ALL">All DVP Names</option>
@@ -253,60 +256,6 @@
               </thead>
               <tbody id="dashboard-master-tbody" class="divide-y divide-slate-100"></tbody>
             </table>
-          </div>
-        </div>
-
-        <!-- 3 PLATFORM DONUT CHARTS -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="font-bold text-slate-900">EL Platform</div>
-              <span id="el-pack-total" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
-            </div>
-            <div class="flex items-center justify-center my-1"><div id="chart-el" class="relative w-28 h-28 flex items-center justify-center"></div></div>
-            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
-              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="el-run">0</span> Running</div>
-              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="el-blk">0</span> Blocked</div>
-              <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="el-done">0</span> Done</div>
-            </div>
-            <div class="space-y-1 text-xs pt-2.5 border-t border-slate-100">
-              <div class="flex justify-between text-slate-600"><span>Pack Completion:</span><span id="el-pct" class="font-semibold text-slate-900">0%</span></div>
-              <div class="flex justify-between text-slate-600"><span>Hours / Cycles:</span><span class="font-semibold text-slate-900"><span id="el-hours">0 hrs</span> / <span id="el-cycles">0 cyc</span></span></div>
-            </div>
-          </div>
-
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="font-bold text-slate-900">450 / 450X Platform</div>
-              <span id="450-pack-total" class="text-xs bg-blue-50 text-blue-700 border border-blue-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
-            </div>
-            <div class="flex items-center justify-center my-1"><div id="chart-450" class="relative w-28 h-28 flex items-center justify-center"></div></div>
-            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
-              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="450-run">0</span> Running</div>
-              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="450-blk">0</span> Blocked</div>
-              <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="450-done">0</span> Done</div>
-            </div>
-            <div class="space-y-1 text-xs pt-2.5 border-t border-slate-100">
-              <div class="flex justify-between text-slate-600"><span>Pack Completion:</span><span id="450-pct" class="font-semibold text-slate-900">0%</span></div>
-              <div class="flex justify-between text-slate-600"><span>Hours / Cycles:</span><span class="font-semibold text-slate-900"><span id="450-hours">0 hrs</span> / <span id="450-cycles">0 cyc</span></span></div>
-            </div>
-          </div>
-
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="font-bold text-slate-900">DIESEL Platform</div>
-              <span id="diesel-pack-total" class="text-xs bg-amber-50 text-amber-700 border border-amber-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
-            </div>
-            <div class="flex items-center justify-center my-1"><div id="chart-diesel" class="relative w-28 h-28 flex items-center justify-center"></div></div>
-            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
-              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="diesel-run">0</span> Running</div>
-              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="diesel-blk">0</span> Blocked</div>
-              <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="diesel-done">0</span> Done</div>
-            </div>
-            <div class="space-y-1 text-xs pt-2.5 border-t border-slate-100">
-              <div class="flex justify-between text-slate-600"><span>Pack Completion:</span><span id="diesel-pct" class="font-semibold text-slate-900">0%</span></div>
-              <div class="flex justify-between text-slate-600"><span>Hours / Cycles:</span><span class="font-semibold text-slate-900"><span id="diesel-hours">0 hrs</span> / <span id="diesel-cycles">0 cyc</span></span></div>
-            </div>
           </div>
         </div>
       </section>
@@ -412,7 +361,7 @@
       <section id="view-planner" class="space-y-4 hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-base font-bold text-slate-900 mr-2">Task Planner (Segregated by DVP)</h2>
+            <h2 class="text-base font-bold text-slate-900 mr-2">Task Planner</h2>
             <button onclick="filterPlannerPlatform('ALL')" id="plt-filter-all" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white">All Platforms</button>
             <button onclick="filterPlannerPlatform('EL')" id="plt-filter-el" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">EL</button>
             <button onclick="filterPlannerPlatform('450')" id="plt-filter-450" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">450 / 450X</button>
@@ -457,13 +406,10 @@
         </div>
       </section>
 
-      <!-- VIEW 5: PERFORMANCE MATRIX (WEEKLY/MONTHLY, PROJECT TL-1..10 & ZERO-WORK ROLLOVER TRACKING) -->
+      <!-- VIEW 5: PERFORMANCE MATRIX -->
       <section id="view-performance" class="space-y-6 hidden">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Comprehensive Lab & Personnel Performance Matrix</h2>
-            <p class="text-xs text-slate-500">Tracks TL-1 to TL-10 project progress, Setup vs Execution time, Shift Efficiency & Zero-Work Rollovers</p>
-          </div>
+          <h2 class="text-base font-bold text-slate-900">Performance Matrix</h2>
           <div class="flex items-center gap-2">
             <label for="perf-period-select" class="text-xs font-bold text-slate-600 uppercase">Period:</label>
             <select id="perf-period-select" onchange="renderPerformance()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-900 bg-slate-50 focus:outline-none focus:border-teal-600">
@@ -506,10 +452,7 @@
         <!-- PROJECT / BATTERY PACK TL-1 TO TL-10 PROGRESS & TIME SPENT TABLE -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-slate-900 text-sm">DVP & Battery Pack Project Completion (TL-1 to TL-10 & Time Spent)</div>
-              <div class="text-[11px] text-slate-500">Shows how many TL-1 to TL-10 tests are completed per battery pack, % completion, and Run vs Setup hours</div>
-            </div>
+            <div class="font-bold text-slate-900 text-sm">DVP & Battery Pack Completion (TL-1 to TL-10)</div>
             <span id="perf-proj-count" class="text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded">0 Packs</span>
           </div>
           <div class="overflow-x-auto custom-scroll">
@@ -533,10 +476,7 @@
         <!-- SHIFT EFFICIENCY & HANDOVER ACCOUNTABILITY TABLE -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-            <div>
-              <div class="font-bold text-slate-900 text-sm">Shift A vs Shift B vs Shift C Efficiency & Handover Accountability</div>
-              <div class="text-[11px] text-slate-500">Tracks tasks done, setup delays, and tasks rolled over to the next shift with 0 work done</div>
-            </div>
+            <div class="font-bold text-slate-900 text-sm">Shift A vs Shift B vs Shift C Efficiency</div>
             <span id="perf-table-badge" class="text-xs font-semibold bg-teal-50 text-teal-700 px-2 py-0.5 rounded">All Time</span>
           </div>
           <div class="overflow-x-auto custom-scroll">
@@ -563,15 +503,13 @@
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
               <div class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-amber-500"></i> Shift Incharge Scorecards</div>
-              <span class="text-xs text-slate-400">Attendance, Supervised Tasks & 5S</span>
             </div>
             <div id="perf-incharges" class="space-y-3"></div>
           </div>
 
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-              <div class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-blue-500"></i> Associate Individual Performance</div>
-              <span class="text-xs text-slate-400">Run Hrs, Setup Hrs, Tasks Done & 0-Work Passes</span>
+              <div class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-blue-500"></i> Associate Performance</div>
             </div>
             <div id="perf-associates" class="space-y-3"></div>
           </div>
@@ -603,7 +541,7 @@
       <!-- VIEW 7: AUDIT, SHORTFALL & HANDOVER LOGS -->
       <section id="view-history" class="space-y-4 hidden">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-          <h2 class="text-base font-bold text-slate-900">Audit, Setup Time, Shortfall & Zero-Work Logs</h2>
+          <h2 class="text-base font-bold text-slate-900">Audit Logs</h2>
           <button onclick="clearHistoryLog()" class="px-3 py-1.5 border border-slate-200 hover:bg-rose-50 text-rose-600 rounded-lg text-xs font-semibold">Clear Logs</button>
         </div>
 
@@ -614,7 +552,7 @@
                 <th class="p-3">Timestamp</th>
                 <th class="p-3">Type</th>
                 <th class="p-3">Task / DVP</th>
-                <th class="p-3">Details, Setup Time & Reasons</th>
+                <th class="p-3">Details</th>
               </tr>
             </thead>
             <tbody id="history-tbody" class="divide-y divide-slate-100"></tbody>
@@ -654,7 +592,7 @@
       <div class="p-5 space-y-3 text-xs">
         <div>
           <label class="font-semibold text-slate-700 block mb-1">TASK DESCRIPTION *</label>
-          <input type="text" id="extra-title" placeholder="e.g. Harness crimping, Pack teardown, Chamber calibration" class="w-full px-3 py-2 border border-slate-200 rounded font-semibold">
+          <input type="text" id="extra-title" placeholder="e.g. Harness crimping, Pack teardown" class="w-full px-3 py-2 border border-slate-200 rounded font-semibold">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -687,7 +625,7 @@
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <span class="text-[10px] uppercase tracking-wider font-bold text-teal-600">Observations, Setup & Shortfall History</span>
+          <span class="text-[10px] uppercase tracking-wider font-bold text-teal-600">Observations</span>
           <h3 id="obs-modal-title" class="font-bold text-slate-900 text-sm">Flow Observations</h3>
         </div>
         <button onclick="closeModal('modal-view-observations')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -759,7 +697,7 @@
 
         <div class="pt-3 border-t border-slate-100">
           <div class="flex items-center justify-between mb-2">
-            <span class="font-bold text-slate-800">Sequential Subtasks (Total Target + Per-Shift Target)</span>
+            <span class="font-bold text-slate-800">Sequential Subtasks</span>
             <button type="button" onclick="addEditSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Step</button>
           </div>
           <div id="edit-subtasks-container" class="space-y-2"></div>
@@ -836,17 +774,17 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">BACKGROUND</label>
-            <textarea id="flow-background" rows="2" placeholder="Cell batch details, hardware rev..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
+            <textarea id="flow-background" rows="2" class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
           </div>
           <div>
             <label class="font-semibold text-slate-700 block mb-1">OBJECTIVE</label>
-            <textarea id="flow-objective" rows="2" placeholder="Validation target, cycle cutoffs..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
+            <textarea id="flow-objective" rows="2" class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
           </div>
         </div>
 
         <div class="pt-2 border-t border-slate-100">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="font-bold text-slate-800">Test Steps (TL-1 to TL-10) + Daily Shift Target</span>
+            <span class="font-bold text-slate-800">Test Steps (TL-1 to TL-10)</span>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="loadTL1to10Template()" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded text-teal-800 font-semibold">Load TL-1 to TL-10</button>
               <button type="button" onclick="addFlowSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Step</button>
@@ -874,7 +812,7 @@
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div>
-          <span class="text-[10px] uppercase tracking-wider font-bold text-blue-600">Shift Time, Setup & Execution Verification</span>
+          <span class="text-[10px] uppercase tracking-wider font-bold text-blue-600">Shift Log</span>
           <h3 id="log-subtask-title" class="font-bold text-slate-900 text-sm">SUB-700001 | Pre-Capacity</h3>
         </div>
         <button onclick="closeModal('modal-log-progress')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -924,12 +862,10 @@
           <div>
             <label class="font-bold text-slate-700 block mb-1 text-[11px]">SETUP / START HRS *</label>
             <input type="number" id="log-setup-hrs" value="0.5" min="0" step="0.25" class="w-full px-2.5 py-2 border border-amber-300 bg-white rounded font-bold text-amber-800">
-            <span class="text-[9px] text-slate-500">Prep / Hookup delay</span>
           </div>
           <div>
             <label class="font-bold text-slate-700 block mb-1 text-[11px]">TEST RUN WORKED *</label>
             <input type="number" id="log-progress-val" oninput="handleLogStatusOrValueChange()" value="8" min="0" step="0.5" class="w-full px-2.5 py-2 border border-blue-300 bg-white rounded font-bold text-blue-900">
-            <span class="text-[9px] text-slate-500">Actual test output</span>
           </div>
           <div>
             <label class="font-bold text-slate-700 block mb-1 text-[11px]">UNIT</label>
@@ -937,20 +873,19 @@
           </div>
         </div>
 
-        <!-- ZERO-WORK ROLLOVER WARNING BOX (APPEARS IF 0 WORK DONE & ROLLING OVER) -->
+        <!-- ZERO-WORK ROLLOVER WARNING BOX -->
         <div id="zerowork-details" class="p-3 bg-rose-50 border border-rose-300 rounded-lg space-y-1.5 hidden">
           <div class="flex items-center gap-1.5 font-bold text-rose-900">
             <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-600"></i>
-            <span>ZERO EXECUTION WORK LOGGED — HANDOVER EXPLANATION REQUIRED *</span>
+            <span>ZERO EXECUTION WORK — REASON REQUIRED *</span>
           </div>
-          <p class="text-[11px] text-rose-700">You are passing this task to the next shift with <strong>0 test run hours/cycles</strong>. This will be recorded as a Zero-Work Rollover in the Performance Matrix.</p>
         </div>
 
         <!-- MANDATORY SHORTFALL REASON BOX -->
         <div id="shortfall-details" class="p-3 bg-amber-50 border border-amber-300 rounded-lg space-y-2 hidden">
           <div class="flex items-center gap-1.5 font-bold text-amber-900">
             <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600"></i>
-            <span>SHIFT TARGET SHORTFALL DETECTED — REASON REQUIRED *</span>
+            <span>SHORTFALL REASON REQUIRED *</span>
           </div>
           <select id="log-shortfall-category" class="w-full px-3 py-2 border border-amber-300 rounded font-semibold text-amber-950 bg-white">
             <option value="">-- Select Shortfall Category --</option>
@@ -963,18 +898,18 @@
             <option value="Passed Without Starting">Passed to Next Shift Without Starting</option>
             <option value="Test Completed Early">Test Reached Cutoff / Completed Early</option>
           </select>
-          <input type="text" id="log-shortfall-reason" placeholder="Explain why fewer hours/cycles ran or why setup took longer..." class="w-full px-3 py-2 border border-amber-300 rounded bg-white">
+          <input type="text" id="log-shortfall-reason" placeholder="Explain why fewer hours/cycles ran..." class="w-full px-3 py-2 border border-amber-300 rounded bg-white">
         </div>
 
         <!-- MANDATORY 3M BLOCKER REASON BOX -->
         <div id="blocker-details" class="p-3 bg-rose-50 border border-rose-300 rounded-lg space-y-2 hidden">
-          <label class="font-bold text-rose-800 block">3M BLOCKER CATEGORY & ROOT CAUSE *</label>
+          <label class="font-bold text-rose-800 block">3M BLOCKER CATEGORY & REASON *</label>
           <select id="log-3m-type" class="w-full px-3 py-2 border border-rose-300 rounded font-semibold text-rose-900 bg-white">
             <option value="Machine">Machine (Cycler / Chamber / Shaker)</option>
             <option value="Material">Material (Pack / Harness / Sensor)</option>
             <option value="Manpower">Manpower (Operator / Approval)</option>
           </select>
-          <input type="text" id="log-3m-reason" placeholder="Mandatory: Enter exact blocker reason..." class="w-full px-3 py-2 border border-rose-300 rounded bg-white">
+          <input type="text" id="log-3m-reason" placeholder="Enter blocker reason..." class="w-full px-3 py-2 border border-rose-300 rounded bg-white">
         </div>
 
         <div>
@@ -983,8 +918,8 @@
         </div>
 
         <div>
-          <label class="font-semibold text-slate-700 block mb-1">OBSERVATIONS & HANDOVER NOTES *</label>
-          <textarea id="log-notes" rows="2" placeholder="Setup time details, cell temp, voltage delta, handover notes..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
+          <label class="font-semibold text-slate-700 block mb-1">OBSERVATIONS *</label>
+          <textarea id="log-notes" rows="2" placeholder="Cell temp, voltage delta, handover notes..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
         </div>
       </div>
       <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2 shrink-0">
@@ -1102,12 +1037,6 @@
       if (subs.some(s => s.status === 'Blocked')) return 'Blocked';
       if (subs.some(s => s.status === 'Running' || s.status === 'Completed')) return 'Running';
       return 'To Do';
-    }
-
-    function getPackActiveShift(task) {
-      const subs = task.subtasks || [];
-      const activeSub = subs.find(s => s.status === 'Running') || subs.find(s => s.status === 'Blocked') || subs.find(s => !s.isLocked && s.status !== 'Completed') || subs[0];
-      return activeSub ? activeSub.shift : 'Shift A';
     }
 
     window.onload = function() {
@@ -1344,13 +1273,13 @@
       }
 
       const titleMap = {
-        'dashboard': 'Dashboard & DVP Overview',
+        'dashboard': 'Dashboard',
         'shift-ops': 'Shift Operations & 5S Check',
-        'planner': 'Task Planner (By DVP)',
+        'planner': 'Task Planner',
         'roster': '30-Day Shift Roster',
         'performance': 'Performance Matrix',
         'lab-view': 'Lab Floor View (18 Stations)',
-        'history': 'Audit, Shortfall & Zero-Work Logs'
+        'history': 'Audit Logs'
       };
       document.getElementById('view-title').innerText = titleMap[viewId] || 'Opti Lab';
 
@@ -1399,55 +1328,37 @@
     function renderDashboard() {
       const packSummaries = tasks.map(t => ({
         task: t,
-        status: getPackStatus(t),
-        activeShift: getPackActiveShift(t)
+        status: getPackStatus(t)
       }));
 
       const allDvpGroups = groupTasksByDvp(tasks);
       document.getElementById('metric-total-dvps').innerText = allDvpGroups.length;
       document.getElementById('metric-total-units').innerText = packSummaries.length;
+      document.getElementById('metric-running-total').innerText = packSummaries.filter(p => p.status === 'Running').length;
       document.getElementById('metric-verified-done').innerText = packSummaries.filter(p => p.status === 'Completed').length;
       document.getElementById('metric-blocked-total').innerText = packSummaries.filter(p => p.status === 'Blocked').length;
 
-      document.getElementById('stat-todo').innerText = packSummaries.filter(p => p.status === 'To Do').length;
-      document.getElementById('stat-progress').innerText = packSummaries.filter(p => p.status === 'Running').length;
-      document.getElementById('stat-blocked').innerText = packSummaries.filter(p => p.status === 'Blocked').length;
-      document.getElementById('stat-completed').innerText = packSummaries.filter(p => p.status === 'Completed').length;
-
-      ['Shift A', 'Shift B', 'Shift C'].forEach(sh => {
-        const key = sh.toLowerCase().replace(' ', '-');
-        const shPacks = packSummaries.filter(p => p.activeShift === sh);
-        const shRun = shPacks.filter(p => p.status === 'Running' || p.status === 'To Do').length;
-        const shBlk = shPacks.filter(p => p.status === 'Blocked').length;
-        const shDn = shPacks.filter(p => p.status === 'Completed').length;
-
-        let shTarget = 0, shLogged = 0, shSetup = 0;
-        tasks.forEach(t => {
-          (t.subtasks || []).forEach(s => {
-            if (s.shift === sh && !s.isLocked && s.status !== 'Completed') {
-              shTarget += parseFloat(s.shiftTarget || 8);
-            }
-          });
-        });
-        historyLogs.forEach(h => {
-          if (h.shift === sh) {
-            if (h.deltaVal) shLogged += parseFloat(h.deltaVal || 0);
-            if (h.setupVal) shSetup += parseFloat(h.setupVal || 0);
-          }
-        });
-
-        document.getElementById(`${key}-count`).innerText = `${shPacks.length} Packs`;
-        document.getElementById(`${key}-active`).innerText = shRun;
-        document.getElementById(`${key}-blocked`).innerText = shBlk;
-        document.getElementById(`${key}-done`).innerText = shDn;
-        const tgtEl = document.getElementById(`${key}-target`);
-        if (tgtEl) tgtEl.innerText = `${shLogged}h Run (${shSetup}h Setup) / ${shTarget}h`;
-      });
-
+      // 1. Render Platform Donut Charts on Top
       renderPlatformCard('EL', 'el');
       renderPlatformCard('450', '450');
       renderPlatformCard('DIESEL', 'diesel');
 
+      // 2. Render Planned Tasks per Shift (Simple Count Only)
+      ['Shift A', 'Shift B', 'Shift C'].forEach(sh => {
+        const key = sh.toLowerCase().replace(' ', '-');
+        let plannedTasksCount = 0;
+        tasks.forEach(t => {
+          (t.subtasks || []).forEach(s => {
+            if (s.shift === sh && !s.isLocked && s.status !== 'Completed') {
+              plannedTasksCount++;
+            }
+          });
+        });
+        const el = document.getElementById(`${key}-planned`);
+        if (el) el.innerText = plannedTasksCount;
+      });
+
+      // 3. Render DVP Status Table Below
       const dvpDropdown = document.getElementById('dash-dvp-dropdown');
       const prevDvpSelection = dvpDropdown.value;
       const uniqueDvps = [...new Set(tasks.map(t => (t.dvpName || '').trim()).filter(Boolean))];
@@ -1466,7 +1377,7 @@
       const sortedTasks = [...filteredTasks].sort((a, b) => (a.dvpName || '').localeCompare(b.dvpName || ''));
 
       if (sortedTasks.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">No DVP programs recorded yet. Go to <strong>Task Planner</strong> and click <strong>Add Pack to DVP</strong>.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">No DVP tasks added yet.</td></tr>`;
         return;
       }
 
@@ -1484,7 +1395,7 @@
                            (subDone === subTotal && subTotal > 0 ? { name: 'All TL Steps Done' } : { name: 'TL-1 Ready' });
 
         const taskObs = historyLogs.filter(h => h.taskId === t.id);
-        const latestObs = taskObs.length > 0 ? taskObs[0].notes : 'No observations logged yet.';
+        const latestObs = taskObs.length > 0 ? taskObs[0].notes : '-';
 
         const pltBadge = t.platform === 'EL' ? 'bg-teal-50 text-teal-700 border-teal-200' :
                          t.platform === '450' ? 'bg-blue-50 text-blue-700 border-blue-200' :
@@ -1527,12 +1438,12 @@
             <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${statusBadge}">${packState}</span>
           </td>
           <td class="p-3 align-top whitespace-nowrap">
-            ${t.driveLink ? `<a href="${t.driveLink}" target="_blank" class="px-2.5 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold inline-flex items-center gap-1">📁 Drive</a>` : '<span class="text-slate-400">No Link</span>'}
+            ${t.driveLink ? `<a href="${t.driveLink}" target="_blank" class="px-2.5 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold inline-flex items-center gap-1">📁 Drive</a>` : '<span class="text-slate-400">-</span>'}
           </td>
           <td class="p-3 align-top max-w-[240px]">
             <div class="flex items-start justify-between gap-2">
               <p class="text-[11px] text-slate-700 line-clamp-2" title="${latestObs}">${latestObs}</p>
-              <button onclick="openObservationsModal('${t.id}')" title="View All Observations" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-semibold text-[10px] shrink-0">
+              <button onclick="openObservationsModal('${t.id}')" title="View Observations" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-semibold text-[10px] shrink-0">
                 👁️ (${taskObs.length})
               </button>
             </div>
@@ -1547,7 +1458,7 @@
             <td colspan="9" class="p-3 pl-6 border-b border-slate-200">
               <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
                 <div class="px-3 py-1.5 bg-slate-100 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-600 flex justify-between">
-                  <span>Sequential Test Breakdown (TL-1 to TL-${subTotal}) — ${t.dvpName} (${t.binNo})</span>
+                  <span>TL-1 to TL-${subTotal} — ${t.dvpName} (${t.binNo})</span>
                   <span>Lead: ${t.leadEng || '-'}</span>
                 </div>
                 <div class="divide-y divide-slate-100">
@@ -1668,7 +1579,7 @@
               </div>` : ''}
             ${st.lastShortfall ? `
               <div class="p-1.5 bg-amber-50 border border-amber-200 rounded text-[11px] text-amber-900">
-                <span class="font-bold">Shortfall / Note:</span> ${st.lastShortfall}
+                <span class="font-bold">Note:</span> ${st.lastShortfall}
               </div>` : ''}
             <div class="pt-1 flex items-center justify-between">
               <span class="text-[10px] text-slate-400">Assoc: ${st.assoc || 'Unassigned'}</span>
@@ -1725,7 +1636,7 @@
       container.innerHTML = '';
 
       if (extraTasks.length === 0) {
-        container.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-2">No unplanned extra tasks logged yet.</div>`;
+        container.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-2">No extra tasks logged yet.</div>`;
         return;
       }
 
@@ -1919,7 +1830,7 @@
 
       const taskLogs = historyLogs.filter(h => h.taskId === taskId);
       if (taskLogs.length === 0) {
-        container.innerHTML = `<div class="p-4 text-center text-slate-400">No observations or shortfall reasons logged yet.</div>`;
+        container.innerHTML = `<div class="p-4 text-center text-slate-400">No observations logged yet.</div>`;
       } else {
         taskLogs.forEach(l => {
           const badgeClass = l.type === 'SHORTFALL' ? 'bg-amber-100 text-amber-800' :
@@ -2458,7 +2369,7 @@
 
       document.getElementById('perf-kpi-avg').innerText = `${attainmentPct}%`;
       document.getElementById('perf-kpi-hours').innerText = `${totalRunHours}h Run / ${totalSetupHours}h Setup`;
-      document.getElementById('perf-kpi-setup-ratio').innerText = `Setup / Prep Overhead: ${setupRatio}%`;
+      document.getElementById('perf-kpi-setup-ratio').innerText = `Setup Ratio: ${setupRatio}%`;
       document.getElementById('perf-kpi-cycles').innerText = `${completedTLSteps} TL / ${totalCycles} cyc`;
       document.getElementById('perf-kpi-att').innerText = `${attRate}% Present`;
       document.getElementById('perf-kpi-zerowork').innerText = `${totalZeroWorkPasses} Zero-Work Passes`;
@@ -2478,7 +2389,7 @@
       // 1. Project / Battery Pack TL-1 to TL-10 Progress & Time Spent Table
       const projTbl = document.getElementById('perf-project-table');
       projTbl.innerHTML = '';
-      document.getElementById('perf-proj-count').innerText = `${tasks.length} Battery Packs`;
+      document.getElementById('perf-proj-count').innerText = `${tasks.length} Packs`;
 
       if (tasks.length === 0) {
         projTbl.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">No battery pack projects added yet.</td></tr>`;
