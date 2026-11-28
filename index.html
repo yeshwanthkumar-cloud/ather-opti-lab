@@ -101,7 +101,6 @@
       
       <!-- VIEW 1: CLEAN DASHBOARD -->
       <section id="view-dashboard" class="space-y-5">
-        <!-- TOP SUMMARY BANNER -->
         <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-600 rounded-xl p-4 sm:p-5 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
           <h2 class="text-lg sm:text-xl font-bold">Ather Opti Lab</h2>
           <div class="grid grid-cols-5 sm:flex items-center gap-2 sm:gap-4 bg-white/10 backdrop-blur-sm px-3 sm:px-4 py-2.5 rounded-lg border border-white/10 shrink-0">
@@ -132,7 +131,7 @@
           </div>
         </div>
 
-        <!-- 1. 4 DONUT CHARTS ON TOP (EL, 450, DIESEL, FUNCTIONAL TASKS) -->
+        <!-- 1. 4 DONUT CHARTS ON TOP -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
             <div class="flex items-center justify-between">
@@ -371,7 +370,7 @@
         </div>
       </section>
 
-      <!-- VIEW 3: TASK PLANNER (GROUPED BY DVP + TL TEMPLATE BUILDER) -->
+      <!-- VIEW 3: TASK PLANNER -->
       <section id="view-planner" class="space-y-4 hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap items-center gap-2">
@@ -395,7 +394,7 @@
         <div id="planner-tasks-list" class="space-y-5"></div>
       </section>
 
-      <!-- VIEW 4: 30-DAY SHIFT ROSTER & ATTENDANCE -->
+      <!-- VIEW 4: 30-DAY SHIFT ROSTER & ATTENDANCE (ALIGNED TABLE) -->
       <section id="view-roster" class="space-y-4 hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div class="flex items-center gap-3">
@@ -409,16 +408,9 @@
 
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="overflow-x-auto custom-scroll">
-            <table class="w-full text-xs text-left border-collapse">
+            <table class="min-w-max text-xs text-left border-collapse">
               <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold tracking-wider uppercase text-[10px]">
-                <tr>
-                  <th class="p-3 sticky left-0 bg-slate-50 border-r border-slate-200 z-10 w-24">ID</th>
-                  <th class="p-3 sticky left-24 bg-slate-50 border-r border-slate-200 z-10 w-36">PERSONNEL</th>
-                  <th class="p-3 border-r border-slate-200 w-28">ROLE</th>
-                  <th class="p-3 border-r border-slate-200 w-24">DEF SHIFT</th>
-                  <th class="p-3 border-r border-slate-200 w-28 text-center">ATTENDANCE</th>
-                  <th id="roster-day-headers" class="p-0 flex"></th>
-                </tr>
+                <tr id="roster-header-row"></tr>
               </thead>
               <tbody id="roster-tbody" class="divide-y divide-slate-100"></tbody>
             </table>
@@ -440,7 +432,6 @@
           </div>
         </div>
 
-        <!-- TOP 5 EXECUTIVE KPI CARDS -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Top Performer</div>
@@ -469,7 +460,6 @@
           </div>
         </div>
 
-        <!-- PROJECT / BATTERY PACK TL & SUBTASK PROGRESS TABLE -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div class="font-bold text-slate-900 text-sm">DVP & Battery Pack Completion (TL & Subtasks)</div>
@@ -494,7 +484,6 @@
           </div>
         </div>
 
-        <!-- SHIFT EFFICIENCY & HANDOVER ACCOUNTABILITY TABLE -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex items-center justify-between">
             <div class="font-bold text-slate-900 text-sm">Shift A vs Shift B vs Shift C Efficiency</div>
@@ -519,7 +508,6 @@
           </div>
         </div>
 
-        <!-- INDIVIDUAL SCORECARDS (INCHARGES & ASSOCIATES) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -817,7 +805,7 @@
     </div>
   </div>
 
-  <!-- MODAL: CREATE MASTER TASK / FLOW (WITH DVP, TL DROPDOWN & TEST NAME) -->
+  <!-- MODAL: CREATE MASTER TASK / FLOW -->
   <div id="modal-create-flow" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
@@ -2529,16 +2517,21 @@
       closeModal('modal-log-progress');
     }
 
-    // 30-DAY ROSTER & ATTENDANCE
+    // 30-DAY ROSTER & ATTENDANCE (PROPER TABLE HEADER + STICKY COLUMN ALIGNMENT)
     function renderRoster() {
-      const headerBox = document.getElementById('roster-day-headers');
-      headerBox.innerHTML = '';
+      const headerRow = document.getElementById('roster-header-row');
+      let dayThHtml = '';
       for (let d = 1; d <= 30; d++) {
-        const th = document.createElement('div');
-        th.className = "w-9 text-center py-3 border-r border-slate-200 shrink-0";
-        th.innerText = `D${d}`;
-        headerBox.appendChild(th);
+        dayThHtml += `<th class="p-2 text-center border-r border-slate-200 w-10 min-w-[40px]">D${d}</th>`;
       }
+      headerRow.innerHTML = `
+        <th class="p-3 sticky left-0 bg-slate-50 border-r border-slate-200 z-20 w-24 min-w-[96px]">ID</th>
+        <th class="p-3 sticky left-[96px] bg-slate-50 border-r border-slate-200 z-20 w-36 min-w-[144px]">PERSONNEL</th>
+        <th class="p-3 border-r border-slate-200 w-28 min-w-[112px]">ROLE</th>
+        <th class="p-3 border-r border-slate-200 w-24 min-w-[96px]">DEF SHIFT</th>
+        <th class="p-3 border-r border-slate-200 w-28 min-w-[112px] text-center">ATTENDANCE</th>
+        ${dayThHtml}
+      `;
 
       const presentCount = roster.filter(r => r.present).length;
       document.getElementById('attendance-summary').innerText = `${presentCount} Present / ${roster.length} Total`;
@@ -2560,7 +2553,7 @@
         
         mem.days.forEach((shiftCode, idx) => {
           daysHtml += `
-            <td class="p-1 border-r border-slate-100 text-center w-9 shrink-0">
+            <td class="p-1.5 border-r border-slate-100 text-center w-10 min-w-[40px]">
               <button onclick="cycleShiftDay('${mem.id}', ${idx})" class="w-7 h-7 rounded text-[11px] font-bold ${
                 shiftCode === 'A' ? 'bg-amber-100 text-amber-800 border border-amber-200' :
                 shiftCode === 'B' ? 'bg-blue-100 text-blue-800 border border-blue-200' :
@@ -2572,16 +2565,16 @@
         });
 
         tr.innerHTML = `
-          <td class="p-3 font-mono font-bold text-slate-800 sticky left-0 bg-white border-r border-slate-200 z-10">${mem.id}</td>
-          <td class="p-3 font-bold text-slate-900 sticky left-24 bg-white border-r border-slate-200 z-10">${mem.name}</td>
-          <td class="p-3 border-r border-slate-200 text-slate-600">${mem.role}</td>
-          <td class="p-3 border-r border-slate-200 font-semibold text-blue-700">${mem.defaultShift}</td>
-          <td class="p-2 border-r border-slate-200 text-center">
+          <td class="p-3 font-mono font-bold text-slate-800 sticky left-0 bg-white border-r border-slate-200 z-10 w-24 min-w-[96px]">${mem.id}</td>
+          <td class="p-3 font-bold text-slate-900 sticky left-[96px] bg-white border-r border-slate-200 z-10 w-36 min-w-[144px]">${mem.name}</td>
+          <td class="p-3 border-r border-slate-200 text-slate-600 w-28 min-w-[112px]">${mem.role}</td>
+          <td class="p-3 border-r border-slate-200 font-semibold text-blue-700 w-24 min-w-[96px]">${mem.defaultShift}</td>
+          <td class="p-2 border-r border-slate-200 text-center w-28 min-w-[112px]">
             <button onclick="toggleAttendance('${mem.id}')" class="px-2.5 py-1 rounded text-[10px] font-bold ${mem.present ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-100 text-rose-800 border border-rose-200'}">
               ${mem.present ? 'PRESENT' : 'ABSENT'}
             </button>
           </td>
-          <td class="p-0 flex">${daysHtml}</td>
+          ${daysHtml}
         `;
         tbody.appendChild(tr);
       });
@@ -2690,7 +2683,6 @@
       document.getElementById('perf-kpi-top').innerText = bestName;
       document.getElementById('perf-kpi-top-sub').innerText = bestScore > 0 ? `${bestScore} Subtasks Done` : '0 Completed';
 
-      // 1. Project / Battery Pack TL & Subtask Progress Table
       const projTbl = document.getElementById('perf-project-table');
       projTbl.innerHTML = '';
       document.getElementById('perf-proj-count').innerText = `${tasks.length} Items`;
@@ -2733,7 +2725,6 @@
         });
       }
 
-      // 2. Shift Efficiency & Zero-Work Accountability Table
       const shiftTbl = document.getElementById('perf-shift-table');
       shiftTbl.innerHTML = '';
       ['Shift A', 'Shift B', 'Shift C'].forEach(sh => {
@@ -2776,7 +2767,6 @@
         shiftTbl.appendChild(tr);
       });
 
-      // 3. Individual Scorecards
       const inchargeBox = document.getElementById('perf-incharges');
       const assocBox = document.getElementById('perf-associates');
       inchargeBox.innerHTML = ''; assocBox.innerHTML = '';
