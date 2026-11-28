@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Ather Opti Lab - Daily Work Management</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-    body { font-family: 'Inter', sans-serif; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
     .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
     .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
@@ -18,26 +18,26 @@
 <body class="bg-slate-50 text-slate-800 flex h-screen overflow-hidden text-sm">
 
   <!-- MOBILE SIDEBAR BACKDROP -->
-  <div id="mobile-backdrop" onclick="toggleMobileMenu()" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+  <div id="mobile-backdrop" onclick="toggleMobileMenu()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
 
   <!-- SIDEBAR NAVIGATION -->
   <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 w-64 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 select-none z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
     <div>
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-teal-500 text-white flex items-center justify-center font-bold text-base shadow-sm shadow-teal-200">A</div>
+          <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center font-bold text-base shadow-sm shadow-teal-200">A</div>
           <div>
             <div class="font-bold text-slate-900 leading-tight">ATHER <span class="text-[10px] bg-teal-50 text-teal-700 font-semibold px-1.5 py-0.5 rounded border border-teal-200">OPTI LAB</span></div>
             <div class="text-[11px] text-slate-500">Daily Work Management</div>
           </div>
         </div>
-        <button onclick="toggleMobileMenu()" class="lg:hidden text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <nav class="p-3 space-y-1">
         <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 px-3 py-1">Core Modules</div>
         <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-teal-50 text-teal-700 transition-colors font-medium">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard & DVPs
         </button>
         <button onclick="switchView('shift-ops')" id="nav-shift-ops" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
           <i data-lucide="kanban" class="w-4 h-4"></i> Shift Ops & 5S Check
@@ -58,7 +58,7 @@
           <i data-lucide="cpu" class="w-4 h-4"></i> Lab Floor View (18 Stn)
         </button>
         <button onclick="switchView('history')" id="nav-history" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
-          <i data-lucide="history" class="w-4 h-4"></i> Audit & Handover Logs
+          <i data-lucide="history" class="w-4 h-4"></i> Audit & Shortfall Logs
         </button>
       </nav>
     </div>
@@ -77,18 +77,21 @@
   </aside>
 
   <!-- MAIN VIEWPORT -->
-  <main class="flex-1 flex flex-col overflow-hidden bg-slate-50">
-    <header class="bg-white border-b border-slate-200 px-4 lg:px-6 py-3 flex items-center justify-between gap-2 shrink-0">
-      <div class="flex items-center gap-2.5">
-        <button onclick="toggleMobileMenu()" class="lg:hidden p-1.5 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50">
+  <main class="flex-1 flex flex-col overflow-hidden bg-slate-50 pb-14 lg:pb-0">
+    <header class="bg-white border-b border-slate-200 px-3 lg:px-6 py-2.5 lg:py-3 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2">
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2 border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50">
           <i data-lucide="menu" class="w-4 h-4"></i>
         </button>
-        <h1 id="view-title" class="text-sm lg:text-base font-bold text-slate-900">Dashboard Overview</h1>
+        <div>
+          <h1 id="view-title" class="text-sm lg:text-base font-bold text-slate-900 leading-tight">Dashboard & DVP Overview</h1>
+          <span class="text-[10px] text-slate-500 sm:hidden">3-Shift Live Sync</span>
+        </div>
         <span class="hidden sm:inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">3-Shift Active</span>
       </div>
-      <div class="flex items-center gap-2">
-        <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Search BIN, Task ID..." class="px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs w-32 sm:w-48 focus:outline-none focus:border-teal-500">
-        <button onclick="importFromExcel()" title="Restore from .xlsx" class="px-2.5 py-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Search DVP, BIN..." class="px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs w-28 sm:w-48 focus:outline-none focus:border-teal-500">
+        <button onclick="importFromExcel()" title="Restore from .xlsx" class="p-1.5 sm:px-2.5 sm:py-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1">
           <i data-lucide="upload" class="w-3.5 h-3.5"></i> <span class="hidden md:inline">Load .xlsx</span>
         </button>
         <button onclick="exportExcel()" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs">
@@ -97,70 +100,76 @@
       </div>
     </header>
 
-    <div id="content-container" class="flex-1 overflow-y-auto p-4 lg:p-6 space-y-6 custom-scroll">
+    <div id="content-container" class="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-6 space-y-5 custom-scroll">
       
-      <!-- VIEW 1: DASHBOARD -->
-      <section id="view-dashboard" class="space-y-6">
-        <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-600 rounded-xl p-5 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <!-- VIEW 1: DASHBOARD & DVP BREAKDOWN -->
+      <section id="view-dashboard" class="space-y-5">
+        <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-600 rounded-xl p-4 sm:p-5 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div class="text-[10px] tracking-widest uppercase font-semibold text-blue-100">Daily Operations Summary</div>
-            <h2 class="text-xl font-bold mt-0.5">Ather Opti Lab Executive Console</h2>
+            <h2 class="text-lg sm:text-xl font-bold mt-0.5">Ather Opti Lab Executive Console</h2>
+            <p class="text-xs text-blue-100 mt-0.5">Grouped by DVP Test Program • 3-Shift Target Tracking</p>
           </div>
-          <div class="flex items-center gap-4 bg-white/10 backdrop-blur-sm px-4 py-2.5 rounded-lg border border-white/10 shrink-0">
-            <div class="text-center px-2">
-              <div id="metric-total-units" class="text-lg font-bold">0</div>
-              <div class="text-[10px] uppercase tracking-wider text-blue-100">Total Packs</div>
+          <div class="grid grid-cols-4 sm:flex items-center gap-2 sm:gap-4 bg-white/10 backdrop-blur-sm px-3 sm:px-4 py-2.5 rounded-lg border border-white/10 shrink-0">
+            <div class="text-center px-1 sm:px-2">
+              <div id="metric-total-dvps" class="text-base sm:text-lg font-bold">0</div>
+              <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Active DVPs</div>
             </div>
-            <div class="h-7 w-[1px] bg-white/20"></div>
-            <div class="text-center px-2">
-              <div id="metric-verified-done" class="text-lg font-bold text-emerald-300">0</div>
-              <div class="text-[10px] uppercase tracking-wider text-blue-100">Packs Done</div>
+            <div class="hidden sm:block h-7 w-[1px] bg-white/20"></div>
+            <div class="text-center px-1 sm:px-2">
+              <div id="metric-total-units" class="text-base sm:text-lg font-bold">0</div>
+              <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Total Packs</div>
             </div>
-            <div class="h-7 w-[1px] bg-white/20"></div>
-            <div class="text-center px-2">
-              <div id="metric-blocked-total" class="text-lg font-bold text-rose-300">0</div>
-              <div class="text-[10px] uppercase tracking-wider text-blue-100">Packs Blocked</div>
+            <div class="hidden sm:block h-7 w-[1px] bg-white/20"></div>
+            <div class="text-center px-1 sm:px-2">
+              <div id="metric-verified-done" class="text-base sm:text-lg font-bold text-emerald-300">0</div>
+              <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Packs Done</div>
+            </div>
+            <div class="hidden sm:block h-7 w-[1px] bg-white/20"></div>
+            <div class="text-center px-1 sm:px-2">
+              <div id="metric-blocked-total" class="text-base sm:text-lg font-bold text-rose-300">0</div>
+              <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Blocked</div>
             </div>
           </div>
         </div>
 
         <!-- 4 PACK-WISE METRIC CARDS -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 lg:gap-4">
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
             <div>
               <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Packs To Do</div>
-              <div id="stat-todo" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+              <div id="stat-todo" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">0</div>
             </div>
             <div class="p-2.5 bg-slate-50 text-slate-500 rounded-lg"><i data-lucide="layers" class="w-5 h-5"></i></div>
           </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
             <div>
               <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Packs Running</div>
-              <div id="stat-progress" class="text-2xl font-bold text-blue-600 mt-1">0</div>
+              <div id="stat-progress" class="text-xl sm:text-2xl font-bold text-blue-600 mt-1">0</div>
             </div>
             <div class="p-2.5 bg-blue-50 text-blue-600 rounded-lg"><i data-lucide="timer" class="w-5 h-5"></i></div>
           </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
             <div>
               <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Packs Blocked (3M)</div>
-              <div id="stat-blocked" class="text-2xl font-bold text-rose-600 mt-1">0</div>
+              <div id="stat-blocked" class="text-xl sm:text-2xl font-bold text-rose-600 mt-1">0</div>
             </div>
             <div class="p-2.5 bg-rose-50 text-rose-600 rounded-lg"><i data-lucide="alert-triangle" class="w-5 h-5"></i></div>
           </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div class="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
             <div>
               <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Packs Completed</div>
-              <div id="stat-completed" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+              <div id="stat-completed" class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1">0</div>
             </div>
             <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="check-circle" class="w-5 h-5"></i></div>
           </div>
         </div>
 
-        <!-- Shift Workload Cards -->
+        <!-- Shift Workload & Target Attainment Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span><span class="font-bold text-slate-900">Shift A Packs</span></div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span><span class="font-bold text-slate-900">Shift A</span></div>
               <span id="shift-a-count" class="text-xs bg-slate-100 px-2 py-0.5 rounded font-semibold text-slate-700">0 Packs</span>
             </div>
             <div class="grid grid-cols-3 gap-2 text-center text-xs">
@@ -168,11 +177,15 @@
               <div class="p-2 bg-rose-50/60 rounded border border-rose-100"><div id="shift-a-blocked" class="font-bold text-rose-700">0</div><div class="text-[10px] text-slate-500">BLOCKED</div></div>
               <div class="p-2 bg-emerald-50/60 rounded border border-emerald-100"><div id="shift-a-done" class="font-bold text-emerald-700">0</div><div class="text-[10px] text-slate-500">DONE</div></div>
             </div>
+            <div class="text-[11px] flex justify-between text-slate-600 pt-1 border-t border-slate-100">
+              <span>Shift Target vs Logged:</span>
+              <span id="shift-a-target" class="font-bold text-slate-900">0 / 0 hrs</span>
+            </div>
           </div>
 
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span><span class="font-bold text-slate-900">Shift B Packs</span></div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span><span class="font-bold text-slate-900">Shift B</span></div>
               <span id="shift-b-count" class="text-xs bg-slate-100 px-2 py-0.5 rounded font-semibold text-slate-700">0 Packs</span>
             </div>
             <div class="grid grid-cols-3 gap-2 text-center text-xs">
@@ -180,11 +193,15 @@
               <div class="p-2 bg-rose-50/60 rounded border border-rose-100"><div id="shift-b-blocked" class="font-bold text-rose-700">0</div><div class="text-[10px] text-slate-500">BLOCKED</div></div>
               <div class="p-2 bg-emerald-50/60 rounded border border-emerald-100"><div id="shift-b-done" class="font-bold text-emerald-700">0</div><div class="text-[10px] text-slate-500">DONE</div></div>
             </div>
+            <div class="text-[11px] flex justify-between text-slate-600 pt-1 border-t border-slate-100">
+              <span>Shift Target vs Logged:</span>
+              <span id="shift-b-target" class="font-bold text-slate-900">0 / 0 hrs</span>
+            </div>
           </div>
 
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span><span class="font-bold text-slate-900">Shift C Packs</span></div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span><span class="font-bold text-slate-900">Shift C</span></div>
               <span id="shift-c-count" class="text-xs bg-slate-100 px-2 py-0.5 rounded font-semibold text-slate-700">0 Packs</span>
             </div>
             <div class="grid grid-cols-3 gap-2 text-center text-xs">
@@ -192,7 +209,29 @@
               <div class="p-2 bg-rose-50/60 rounded border border-rose-100"><div id="shift-c-blocked" class="font-bold text-rose-700">0</div><div class="text-[10px] text-slate-500">BLOCKED</div></div>
               <div class="p-2 bg-emerald-50/60 rounded border border-emerald-100"><div id="shift-c-done" class="font-bold text-emerald-700">0</div><div class="text-[10px] text-slate-500">DONE</div></div>
             </div>
+            <div class="text-[11px] flex justify-between text-slate-600 pt-1 border-t border-slate-100">
+              <span>Shift Target vs Logged:</span>
+              <span id="shift-c-target" class="font-bold text-slate-900">0 / 0 hrs</span>
+            </div>
           </div>
+        </div>
+
+        <!-- DVP-WISE DROPDOWN / ACCORDION DIRECTORY ON DASHBOARD -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">DVP Test Programs & Pack Status (Click DVP to Expand Packs)</h3>
+              <p class="text-[11px] text-slate-500">Segregated by DVP Name — view all 5–6 packs inside each DVP</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="filterDashboardTable('ALL')" id="dash-tbl-all" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-900 text-white">All Platforms</button>
+              <button onclick="filterDashboardTable('EL')" id="dash-tbl-el" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">EL</button>
+              <button onclick="filterDashboardTable('450')" id="dash-tbl-450" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">450</button>
+              <button onclick="filterDashboardTable('DIESEL')" id="dash-tbl-diesel" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">DIESEL</button>
+            </div>
+          </div>
+
+          <div id="dashboard-dvp-accordion" class="p-3 sm:p-4 space-y-3 bg-slate-50/50"></div>
         </div>
 
         <!-- 3 PLATFORM DONUT CHARTS -->
@@ -202,7 +241,7 @@
               <div class="font-bold text-slate-900">EL Platform</div>
               <span id="el-pack-total" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
             </div>
-            <div class="flex items-center justify-center my-1"><div id="chart-el" class="relative w-32 h-32 flex items-center justify-center"></div></div>
+            <div class="flex items-center justify-center my-1"><div id="chart-el" class="relative w-28 h-28 flex items-center justify-center"></div></div>
             <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
               <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="el-run">0</span> Running</div>
               <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="el-blk">0</span> Blocked</div>
@@ -210,8 +249,7 @@
             </div>
             <div class="space-y-1 text-xs pt-2.5 border-t border-slate-100">
               <div class="flex justify-between text-slate-600"><span>Pack Completion:</span><span id="el-pct" class="font-semibold text-slate-900">0%</span></div>
-              <div class="flex justify-between text-slate-600"><span>Hours:</span><span id="el-hours" class="font-semibold text-slate-900">0 hrs</span></div>
-              <div class="flex justify-between text-slate-600"><span>Cycles:</span><span id="el-cycles" class="font-semibold text-slate-900">0 cyc</span></div>
+              <div class="flex justify-between text-slate-600"><span>Hours / Cycles:</span><span class="font-semibold text-slate-900"><span id="el-hours">0 hrs</span> / <span id="el-cycles">0 cyc</span></span></div>
             </div>
           </div>
 
@@ -220,7 +258,7 @@
               <div class="font-bold text-slate-900">450 / 450X Platform</div>
               <span id="450-pack-total" class="text-xs bg-blue-50 text-blue-700 border border-blue-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
             </div>
-            <div class="flex items-center justify-center my-1"><div id="chart-450" class="relative w-32 h-32 flex items-center justify-center"></div></div>
+            <div class="flex items-center justify-center my-1"><div id="chart-450" class="relative w-28 h-28 flex items-center justify-center"></div></div>
             <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
               <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="450-run">0</span> Running</div>
               <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="450-blk">0</span> Blocked</div>
@@ -228,8 +266,7 @@
             </div>
             <div class="space-y-1 text-xs pt-2.5 border-t border-slate-100">
               <div class="flex justify-between text-slate-600"><span>Pack Completion:</span><span id="450-pct" class="font-semibold text-slate-900">0%</span></div>
-              <div class="flex justify-between text-slate-600"><span>Hours:</span><span id="450-hours" class="font-semibold text-slate-900">0 hrs</span></div>
-              <div class="flex justify-between text-slate-600"><span>Cycles:</span><span id="450-cycles" class="font-semibold text-slate-900">0 cyc</span></div>
+              <div class="flex justify-between text-slate-600"><span>Hours / Cycles:</span><span class="font-semibold text-slate-900"><span id="450-hours">0 hrs</span> / <span id="450-cycles">0 cyc</span></span></div>
             </div>
           </div>
 
@@ -238,7 +275,7 @@
               <div class="font-bold text-slate-900">DIESEL Platform</div>
               <span id="diesel-pack-total" class="text-xs bg-amber-50 text-amber-700 border border-amber-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
             </div>
-            <div class="flex items-center justify-center my-1"><div id="chart-diesel" class="relative w-32 h-32 flex items-center justify-center"></div></div>
+            <div class="flex items-center justify-center my-1"><div id="chart-diesel" class="relative w-28 h-28 flex items-center justify-center"></div></div>
             <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
               <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="diesel-run">0</span> Running</div>
               <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="diesel-blk">0</span> Blocked</div>
@@ -246,40 +283,8 @@
             </div>
             <div class="space-y-1 text-xs pt-2.5 border-t border-slate-100">
               <div class="flex justify-between text-slate-600"><span>Pack Completion:</span><span id="diesel-pct" class="font-semibold text-slate-900">0%</span></div>
-              <div class="flex justify-between text-slate-600"><span>Hours:</span><span id="diesel-hours" class="font-semibold text-slate-900">0 hrs</span></div>
-              <div class="flex justify-between text-slate-600"><span>Cycles:</span><span id="diesel-cycles" class="font-semibold text-slate-900">0 cyc</span></div>
+              <div class="flex justify-between text-slate-600"><span>Hours / Cycles:</span><span class="font-semibold text-slate-900"><span id="diesel-hours">0 hrs</span> / <span id="diesel-cycles">0 cyc</span></span></div>
             </div>
-          </div>
-        </div>
-
-        <!-- FULL DATA SUMMARY TABLE IN DASHBOARD -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-            <h3 class="font-bold text-slate-900 text-sm">Full Pack Validation Summary</h3>
-            <div class="flex items-center gap-1.5">
-              <button onclick="filterDashboardTable('ALL')" id="dash-tbl-all" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-900 text-white">All</button>
-              <button onclick="filterDashboardTable('EL')" id="dash-tbl-el" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">EL</button>
-              <button onclick="filterDashboardTable('450')" id="dash-tbl-450" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">450</button>
-              <button onclick="filterDashboardTable('DIESEL')" id="dash-tbl-diesel" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">DIESEL</button>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto custom-scroll">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
-                <tr>
-                  <th class="p-3">Task ID / Platform</th>
-                  <th class="p-3">Pack Number (BIN)</th>
-                  <th class="p-3">Pack Status & Active Step</th>
-                  <th class="p-3">Start Date</th>
-                  <th class="p-3">End Date</th>
-                  <th class="p-3">Drive Link</th>
-                  <th class="p-3">Progress</th>
-                  <th class="p-3">Latest Observations</th>
-                </tr>
-              </thead>
-              <tbody id="dashboard-summary-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
           </div>
         </div>
       </section>
@@ -315,7 +320,7 @@
               <div class="flex items-center gap-2 font-bold text-slate-900"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> To Do</div>
               <span id="col-todo-count" class="text-xs bg-slate-100 px-2 py-0.5 rounded font-bold text-slate-600">0</span>
             </div>
-            <div id="col-todo-cards" class="space-y-3 min-h-[180px]"></div>
+            <div id="col-todo-cards" class="space-y-3 min-h-[160px]"></div>
           </div>
 
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
@@ -323,7 +328,7 @@
               <div class="flex items-center gap-2 font-bold text-blue-700"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse"></span> Running</div>
               <span id="col-progress-count" class="text-xs bg-blue-50 px-2 py-0.5 rounded font-bold text-blue-700">0</span>
             </div>
-            <div id="col-progress-cards" class="space-y-3 min-h-[180px]"></div>
+            <div id="col-progress-cards" class="space-y-3 min-h-[160px]"></div>
           </div>
 
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
@@ -331,7 +336,7 @@
               <div class="flex items-center gap-2 font-bold text-rose-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Blocked (3M)</div>
               <span id="col-blocked-count" class="text-xs bg-rose-50 px-2 py-0.5 rounded font-bold text-rose-700">0</span>
             </div>
-            <div id="col-blocked-cards" class="space-y-3 min-h-[180px]"></div>
+            <div id="col-blocked-cards" class="space-y-3 min-h-[160px]"></div>
           </div>
 
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
@@ -339,7 +344,7 @@
               <div class="flex items-center gap-2 font-bold text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Done</div>
               <span id="col-completed-count" class="text-xs bg-emerald-50 px-2 py-0.5 rounded font-bold text-emerald-700">0</span>
             </div>
-            <div id="col-completed-cards" class="space-y-3 min-h-[180px]"></div>
+            <div id="col-completed-cards" class="space-y-3 min-h-[160px]"></div>
           </div>
         </div>
 
@@ -353,7 +358,7 @@
         </div>
 
         <!-- LOCKED 12-POINT 5S WORKPLACE AUDIT -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div class="flex items-center gap-2">
               <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
@@ -373,26 +378,26 @@
           <div id="five-s-items" class="space-y-4"></div>
 
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-            <input type="text" id="five-s-auditor" placeholder="Shift Incharge / Associate Name" class="px-3 py-1.5 border border-slate-200 rounded text-xs w-full sm:w-64 focus:outline-none focus:border-teal-500">
-            <button onclick="submit5SAudit()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-xs">
+            <input type="text" id="five-s-auditor" placeholder="Shift Incharge / Associate Name" class="px-3 py-2 border border-slate-200 rounded text-xs w-full sm:w-64 focus:outline-none focus:border-teal-500">
+            <button onclick="submit5SAudit()" class="w-full sm:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-xs">
               Sign-Off & Submit 5S Audit
             </button>
           </div>
         </div>
       </section>
 
-      <!-- VIEW 3: TASK PLANNER -->
+      <!-- VIEW 3: TASK PLANNER (GROUPED BY DVP) -->
       <section id="view-planner" class="space-y-4 hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-base font-bold text-slate-900 mr-2">Task Planner</h2>
+            <h2 class="text-base font-bold text-slate-900 mr-2">Task Planner (Segregated by DVP)</h2>
             <button onclick="filterPlannerPlatform('ALL')" id="plt-filter-all" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white">All Platforms</button>
             <button onclick="filterPlannerPlatform('EL')" id="plt-filter-el" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">EL</button>
             <button onclick="filterPlannerPlatform('450')" id="plt-filter-450" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">450 / 450X</button>
             <button onclick="filterPlannerPlatform('DIESEL')" id="plt-filter-diesel" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">DIESEL</button>
           </div>
-          <button onclick="openCreateFlowModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs shadow-sm shadow-blue-200 flex items-center gap-1.5">
-            <i data-lucide="plus" class="w-4 h-4"></i> Create Flow
+          <button onclick="openCreateFlowModal()" class="w-full sm:w-auto justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs shadow-sm shadow-blue-200 flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Pack to DVP
           </button>
         </div>
 
@@ -430,8 +435,23 @@
         </div>
       </section>
 
-      <!-- VIEW 5: PERFORMANCE MATRIX -->
+      <!-- VIEW 5: PERFORMANCE MATRIX (WITH WEEKLY / MONTHLY DROPDOWN) -->
       <section id="view-performance" class="space-y-6 hidden">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Shift & Personnel Performance Matrix</h2>
+            <p class="text-xs text-slate-500">Filter metrics by Weekly, Monthly, or All-Time test logs</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="perf-period-select" class="text-xs font-bold text-slate-600 uppercase">Period:</label>
+            <select id="perf-period-select" onchange="renderPerformance()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-900 bg-slate-50 focus:outline-none focus:border-teal-600">
+              <option value="ALL">All Time (Cumulative)</option>
+              <option value="WEEKLY">Weekly (Last 7 Days)</option>
+              <option value="MONTHLY">Monthly (Last 30 Days)</option>
+            </select>
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Top Performer</div>
@@ -439,14 +459,14 @@
             <div id="perf-kpi-top-sub" class="text-[11px] text-teal-600 font-semibold">0 Completed</div>
           </div>
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Avg Completion</div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Target Attainment</div>
             <div id="perf-kpi-avg" class="text-xl font-bold text-blue-600 mt-0.5">0%</div>
-            <div class="text-[11px] text-slate-500">Across assigned steps</div>
+            <div id="perf-kpi-period-label" class="text-[11px] text-slate-500">All Time</div>
           </div>
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Total Test Hours</div>
             <div id="perf-kpi-hours" class="text-xl font-bold text-slate-900 mt-0.5">0 hrs</div>
-            <div class="text-[11px] text-slate-500">Logged across shifts</div>
+            <div class="text-[11px] text-slate-500">Logged in period</div>
           </div>
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Total Cycles</div>
@@ -463,7 +483,7 @@
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex items-center justify-between">
             <div class="font-bold text-slate-900 text-sm">Shift A vs Shift B vs Shift C Benchmark</div>
-            <span class="text-xs text-slate-400">Live Shift Comparison</span>
+            <span id="perf-table-badge" class="text-xs font-semibold bg-teal-50 text-teal-700 px-2 py-0.5 rounded">All Time</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left">
@@ -471,12 +491,11 @@
                 <tr>
                   <th class="p-3">Shift</th>
                   <th class="p-3">Present Staff</th>
-                  <th class="p-3">Assigned Steps</th>
-                  <th class="p-3">Completed</th>
+                  <th class="p-3">Target (Hrs/Cyc)</th>
+                  <th class="p-3">Logged Output</th>
+                  <th class="p-3">Shortfalls</th>
                   <th class="p-3">Blocked (3M)</th>
-                  <th class="p-3">Hours Logged</th>
-                  <th class="p-3">Cycles Logged</th>
-                  <th class="p-3">Efficiency</th>
+                  <th class="p-3">Target Efficiency</th>
                 </tr>
               </thead>
               <tbody id="perf-shift-table" class="divide-y divide-slate-100"></tbody>
@@ -525,10 +544,10 @@
         </div>
       </section>
 
-      <!-- VIEW 7: TASK HISTORY & OBSERVATIONS -->
+      <!-- VIEW 7: AUDIT, SHORTFALL & HANDOVER LOGS -->
       <section id="view-history" class="space-y-4 hidden">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-          <h2 class="text-base font-bold text-slate-900">Audit & Handover Logs</h2>
+          <h2 class="text-base font-bold text-slate-900">Audit, Shortfall & Handover Logs</h2>
           <button onclick="clearHistoryLog()" class="px-3 py-1.5 border border-slate-200 hover:bg-rose-50 text-rose-600 rounded-lg text-xs font-semibold">Clear Logs</button>
         </div>
 
@@ -538,8 +557,8 @@
               <tr>
                 <th class="p-3">Timestamp</th>
                 <th class="p-3">Type</th>
-                <th class="p-3">Task ID</th>
-                <th class="p-3">Details</th>
+                <th class="p-3">Task / DVP</th>
+                <th class="p-3">Details & Reasons</th>
               </tr>
             </thead>
             <tbody id="history-tbody" class="divide-y divide-slate-100"></tbody>
@@ -548,6 +567,25 @@
       </section>
 
     </div>
+
+    <!-- MOBILE BOTTOM QUICK NAVIGATION BAR -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 grid grid-cols-5 py-1.5 z-20 text-[10px] font-semibold text-slate-600">
+      <button onclick="switchView('dashboard')" class="flex flex-col items-center justify-center gap-0.5 py-1 text-teal-700">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Dashboard</span>
+      </button>
+      <button onclick="switchView('shift-ops')" class="flex flex-col items-center justify-center gap-0.5 py-1">
+        <i data-lucide="kanban" class="w-4 h-4"></i><span>Shift Ops</span>
+      </button>
+      <button onclick="switchView('planner')" class="flex flex-col items-center justify-center gap-0.5 py-1">
+        <i data-lucide="calendar-range" class="w-4 h-4"></i><span>Planner</span>
+      </button>
+      <button onclick="switchView('performance')" class="flex flex-col items-center justify-center gap-0.5 py-1">
+        <i data-lucide="trending-up" class="w-4 h-4"></i><span>Matrix</span>
+      </button>
+      <button onclick="switchView('lab-view')" class="flex flex-col items-center justify-center gap-0.5 py-1">
+        <i data-lucide="cpu" class="w-4 h-4"></i><span>18 Stn</span>
+      </button>
+    </nav>
   </main>
 
   <!-- MODAL: EXTRA TASK DONE -->
@@ -560,12 +598,12 @@
       <div class="p-5 space-y-3 text-xs">
         <div>
           <label class="font-semibold text-slate-700 block mb-1">TASK DESCRIPTION *</label>
-          <input type="text" id="extra-title" placeholder="e.g. Harness crimping, Pack teardown, Chamber calibration" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+          <input type="text" id="extra-title" placeholder="e.g. Harness crimping, Pack teardown, Chamber calibration" class="w-full px-3 py-2 border border-slate-200 rounded font-semibold">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">SHIFT *</label>
-            <select id="extra-shift" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+            <select id="extra-shift" class="w-full px-3 py-2 border border-slate-200 rounded font-semibold">
               <option value="Shift A">Shift A</option>
               <option value="Shift B">Shift B</option>
               <option value="Shift C">Shift C</option>
@@ -573,12 +611,12 @@
           </div>
           <div>
             <label class="font-semibold text-slate-700 block mb-1">HOURS SPENT *</label>
-            <input type="number" id="extra-hours" value="2" min="0.5" step="0.5" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+            <input type="number" id="extra-hours" value="2" min="0.5" step="0.5" class="w-full px-3 py-2 border border-slate-200 rounded font-semibold">
           </div>
         </div>
         <div>
           <label class="font-semibold text-slate-700 block mb-1">COMPLETED BY *</label>
-          <input type="text" id="extra-assoc" placeholder="Associate or Incharge Name" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+          <input type="text" id="extra-assoc" placeholder="Associate or Incharge Name" class="w-full px-3 py-2 border border-slate-200 rounded font-semibold">
         </div>
       </div>
       <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
@@ -588,12 +626,12 @@
     </div>
   </div>
 
-  <!-- MODAL: OBSERVATIONS VIEWER (EYE BUTTON) -->
+  <!-- MODAL: OBSERVATIONS VIEWER -->
   <div id="modal-view-observations" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <span class="text-[10px] uppercase tracking-wider font-bold text-teal-600">Observations</span>
+          <span class="text-[10px] uppercase tracking-wider font-bold text-teal-600">Observations & Shortfall History</span>
           <h3 id="obs-modal-title" class="font-bold text-slate-900 text-sm">Flow Observations</h3>
         </div>
         <button onclick="closeModal('modal-view-observations')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -605,16 +643,16 @@
     </div>
   </div>
 
-  <!-- MODAL: EDIT FLOW & SUBTASKS (TL-1 TO TL-10) -->
+  <!-- MODAL: EDIT FLOW & SUBTASKS -->
   <div id="modal-edit-flow" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-bold text-slate-900 text-sm">Edit Pack Flow & Subtasks (TL-1 to TL-10)</h3>
+        <h3 class="font-bold text-slate-900 text-sm">Edit Pack Flow & Subtasks</h3>
         <button onclick="closeModal('modal-edit-flow')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 space-y-3 text-xs overflow-y-auto custom-scroll">
         <input type="hidden" id="edit-flow-id">
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">BATTERY NUMBER (BIN) *</label>
             <input type="text" id="edit-flow-bin" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
@@ -628,7 +666,7 @@
             </select>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">DVP TEST NAME *</label>
             <input type="text" id="edit-flow-testname" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
@@ -644,7 +682,7 @@
             <input type="date" id="edit-flow-start" class="w-full px-3 py-1.5 border border-slate-200 rounded">
           </div>
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">END DATE (AUTO ON COMPLETION)</label>
+            <label class="font-semibold text-slate-700 block mb-1">END DATE</label>
             <input type="date" id="edit-flow-end" class="w-full px-3 py-1.5 border border-slate-200 rounded">
           </div>
         </div>
@@ -665,7 +703,7 @@
 
         <div class="pt-3 border-t border-slate-100">
           <div class="flex items-center justify-between mb-2">
-            <span class="font-bold text-slate-800">Edit / Add Sequential Subtasks</span>
+            <span class="font-bold text-slate-800">Sequential Subtasks (Total Target + Per-Shift Target)</span>
             <button type="button" onclick="addEditSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Step</button>
           </div>
           <div id="edit-subtasks-container" class="space-y-2"></div>
@@ -678,11 +716,11 @@
     </div>
   </div>
 
-  <!-- MODAL: CREATE MASTER TASK / FLOW -->
+  <!-- MODAL: CREATE MASTER TASK / FLOW (WITH DVP AUTOCOMPLETE & SHIFT TARGETS) -->
   <div id="modal-create-flow" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-bold text-slate-900 text-sm">Create Pack Validation Flow</h3>
+        <h3 class="font-bold text-slate-900 text-sm">Add Battery Pack to DVP Program</h3>
         <button onclick="closeModal('modal-create-flow')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 overflow-y-auto space-y-3.5 text-xs custom-scroll">
@@ -701,10 +739,11 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">BATTERY NUMBER (BIN / PACK ID) *</label>
-            <input type="text" id="flow-bin-no" placeholder="e.g. STB-3955 / EL-Gen-0-97 / DSL-1042" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+            <label class="font-semibold text-slate-700 block mb-1">DVP TEST NAME (GROUP HEADER) *</label>
+            <input type="text" id="flow-test-name" list="existing-dvp-list" placeholder="Select existing DVP or type new DVP name..." class="w-full px-3 py-1.5 border border-teal-300 bg-teal-50/30 rounded font-bold text-slate-900">
+            <datalist id="existing-dvp-list"></datalist>
           </div>
           <div>
             <label class="font-semibold text-slate-700 block mb-1">BATTERY PLATFORM TYPE *</label>
@@ -716,10 +755,10 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">DVP TEST NAME *</label>
-            <input type="text" id="flow-test-name" placeholder="e.g. Aggressive Thermal Profile" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+            <label class="font-semibold text-slate-700 block mb-1">BATTERY NUMBER (BIN / PACK ID) *</label>
+            <input type="text" id="flow-bin-no" placeholder="e.g. STB-3955 / EL-Gen-0-97" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
           </div>
           <div>
             <label class="font-semibold text-slate-700 block mb-1">LEAD ENGINEER *</label>
@@ -734,72 +773,135 @@
           </div>
           <div>
             <label class="font-semibold text-slate-700 block mb-1">GOOGLE DRIVE FOLDER LINK</label>
-            <input type="url" id="flow-drive-link" placeholder="https://drive.google.com/drive/folders/..." class="w-full px-3 py-1.5 border border-slate-200 rounded">
+            <input type="url" id="flow-drive-link" placeholder="https://drive.google.com/..." class="w-full px-3 py-1.5 border border-slate-200 rounded">
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">BACKGROUND</label>
-            <textarea id="flow-background" rows="2" placeholder="Cell batch details, hardware rev, prior test context..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
+            <textarea id="flow-background" rows="2" placeholder="Cell batch details, hardware rev..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
           </div>
           <div>
             <label class="font-semibold text-slate-700 block mb-1">OBJECTIVE</label>
-            <textarea id="flow-objective" rows="2" placeholder="Validation target, cycle cutoffs, acceptance criteria..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
+            <textarea id="flow-objective" rows="2" placeholder="Validation target, cycle cutoffs..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
           </div>
         </div>
 
         <div class="pt-2 border-t border-slate-100">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="font-bold text-slate-800">Sequential Subtask Steps (Type or Load TL-1 to TL-10)</span>
+            <span class="font-bold text-slate-800">Sequential Steps (Total Target + Daily Shift Target)</span>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="loadTL1to10Template()" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded text-teal-800 font-semibold">Load TL-1 to TL-10</button>
               <button type="button" onclick="addFlowSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Step</button>
             </div>
+          </div>
+          <div class="grid grid-cols-12 gap-1.5 text-[10px] font-bold text-slate-400 uppercase px-1 mb-1">
+            <div class="col-span-5">Step Name</div>
+            <div class="col-span-2">Total</div>
+            <div class="col-span-2">Shift Tgt</div>
+            <div class="col-span-2">Unit</div>
+            <div class="col-span-1"></div>
           </div>
           <div id="flow-subtasks-container" class="space-y-2"></div>
         </div>
       </div>
       <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2 shrink-0">
         <button onclick="closeModal('modal-create-flow')" class="px-4 py-1.5 border border-slate-200 rounded text-slate-700 font-semibold">Cancel</button>
-        <button onclick="saveNewFlow()" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold">Save Flow</button>
+        <button onclick="saveNewFlow()" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold">Save Pack Flow</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: UPDATE STEP PROGRESS, 3M BLOCKER & ROLLOVER -->
+  <!-- MODAL: UPDATE STEP PROGRESS, SHIFT TARGET SHORTFALL & 3M BLOCKER -->
   <div id="modal-log-progress" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden">
-      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div>
-          <span class="text-[10px] uppercase tracking-wider font-bold text-blue-600">Step Progress Log</span>
+          <span class="text-[10px] uppercase tracking-wider font-bold text-blue-600">Shift Progress & Target Verification</span>
           <h3 id="log-subtask-title" class="font-bold text-slate-900 text-sm">SUB-700001 | Pre-Capacity</h3>
         </div>
         <button onclick="closeModal('modal-log-progress')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="p-5 space-y-3.5 text-xs">
-        <div>
-          <label class="font-semibold text-slate-700 block mb-1">STATION *</label>
-          <select id="log-station" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
-            <option value="Chamber-1">Chamber-1 (Thermal)</option>
-            <option value="Chamber-2">Chamber-2 (Thermal)</option>
-            <option value="Chamber-3">Chamber-3 (Thermal)</option>
-            <option value="Chamber-4">Chamber-4 (Thermal)</option>
-            <option value="Chamber-5">Chamber-5 (Thermal)</option>
-            <option value="Chamber-6">Chamber-6 (Thermal)</option>
-            <option value="EA-Cycler-1">EA-Cycler-1</option>
-            <option value="EA-Cycler-2">EA-Cycler-2</option>
-            <option value="EA-Cycler-3">EA-Cycler-3</option>
-            <option value="EA-Cycler-4">EA-Cycler-4</option>
-            <option value="EA-Cycler-5">EA-Cycler-5</option>
-            <option value="ITECH-Cycler-1">ITECH-Cycler-1</option>
-            <option value="ITECH-Cycler-2">ITECH-Cycler-2</option>
-            <option value="NEWARE-Cycler-1">NEWARE-Cycler-1</option>
-            <option value="NEWARE-Cycler-2">NEWARE-Cycler-2</option>
-            <option value="Shaker-1">Shaker-1 (Vibration)</option>
-            <option value="Shaker-2">Shaker-2 (Vibration)</option>
-            <option value="Shaker-3">Shaker-3 (Vibration)</option>
+      <div class="p-4 sm:p-5 space-y-3.5 text-xs overflow-y-auto custom-scroll">
+        <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between">
+          <span class="text-slate-600 font-semibold">Assigned Shift Target:</span>
+          <span id="log-shift-target-badge" class="font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded border border-indigo-200">8 Hours / Shift</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">STATION *</label>
+            <select id="log-station" class="w-full px-3 py-2 border border-slate-200 rounded font-semibold">
+              <option value="Chamber-1">Chamber-1 (Thermal)</option>
+              <option value="Chamber-2">Chamber-2 (Thermal)</option>
+              <option value="Chamber-3">Chamber-3 (Thermal)</option>
+              <option value="Chamber-4">Chamber-4 (Thermal)</option>
+              <option value="Chamber-5">Chamber-5 (Thermal)</option>
+              <option value="Chamber-6">Chamber-6 (Thermal)</option>
+              <option value="EA-Cycler-1">EA-Cycler-1</option>
+              <option value="EA-Cycler-2">EA-Cycler-2</option>
+              <option value="EA-Cycler-3">EA-Cycler-3</option>
+              <option value="EA-Cycler-4">EA-Cycler-4</option>
+              <option value="EA-Cycler-5">EA-Cycler-5</option>
+              <option value="ITECH-Cycler-1">ITECH-Cycler-1</option>
+              <option value="ITECH-Cycler-2">ITECH-Cycler-2</option>
+              <option value="NEWARE-Cycler-1">NEWARE-Cycler-1</option>
+              <option value="NEWARE-Cycler-2">NEWARE-Cycler-2</option>
+              <option value="Shaker-1">Shaker-1 (Vibration)</option>
+              <option value="Shaker-2">Shaker-2 (Vibration)</option>
+              <option value="Shaker-3">Shaker-3 (Vibration)</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">STATUS *</label>
+            <select id="log-status" onchange="handleLogStatusOrValueChange()" class="w-full px-3 py-2 border border-slate-200 rounded font-semibold">
+              <option value="Running">Running 🟢 (Rolls Over)</option>
+              <option value="Completed">Completed ✅ (Unlocks Next)</option>
+              <option value="Blocked">Blocked 🔴 (Requires 3M Reason)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">HOURS / CYCLES RUN IN SHIFT *</label>
+            <input type="number" id="log-progress-val" oninput="handleLogStatusOrValueChange()" value="8" min="0" step="0.5" class="w-full px-3 py-2 border border-slate-300 rounded font-bold text-slate-900">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">UNIT</label>
+            <input type="text" id="log-progress-unit" value="Hours" readonly class="w-full px-3 py-2 border border-slate-200 rounded bg-slate-50 font-semibold text-slate-600">
+          </div>
+        </div>
+
+        <!-- MANDATORY SHORTFALL REASON BOX (APPEARS IF LOGGED < SHIFT TARGET) -->
+        <div id="shortfall-details" class="p-3 bg-amber-50 border border-amber-300 rounded-lg space-y-2 hidden">
+          <div class="flex items-center gap-1.5 font-bold text-amber-900">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600"></i>
+            <span>SHIFT TARGET SHORTFALL DETECTED — REASON REQUIRED *</span>
+          </div>
+          <select id="log-shortfall-category" class="w-full px-3 py-2 border border-amber-300 rounded font-semibold text-amber-950 bg-white">
+            <option value="">-- Select Shortfall Category --</option>
+            <option value="Setup / Harnessing Delay">Setup / Harnessing / Fixture Delay</option>
+            <option value="Chamber Thermal Stabilization">Chamber Thermal Stabilization / Soak</option>
+            <option value="Cycler / Equipment Fault">Cycler / Equipment Fault or Calibration</option>
+            <option value="BMS / CAN Communication Error">BMS / CAN Communication Error</option>
+            <option value="Power / Facility Interruption">Power / Facility Interruption</option>
+            <option value="Manpower / Shift Handover Delay">Manpower / Shift Handover Delay</option>
+            <option value="Test Completed Early">Test Reached Cutoff / Completed Early</option>
           </select>
+          <input type="text" id="log-shortfall-reason" placeholder="Explain why fewer hours/cycles ran in this shift..." class="w-full px-3 py-2 border border-amber-300 rounded bg-white">
+        </div>
+
+        <!-- MANDATORY 3M BLOCKER REASON BOX -->
+        <div id="blocker-details" class="p-3 bg-rose-50 border border-rose-300 rounded-lg space-y-2 hidden">
+          <label class="font-bold text-rose-800 block">3M BLOCKER CATEGORY & ROOT CAUSE *</label>
+          <select id="log-3m-type" class="w-full px-3 py-2 border border-rose-300 rounded font-semibold text-rose-900 bg-white">
+            <option value="Machine">Machine (Cycler / Chamber / Shaker)</option>
+            <option value="Material">Material (Pack / Harness / Sensor)</option>
+            <option value="Manpower">Manpower (Operator / Approval)</option>
+          </select>
+          <input type="text" id="log-3m-reason" placeholder="Mandatory: Enter exact blocker reason..." class="w-full px-3 py-2 border border-rose-300 rounded bg-white">
         </div>
 
         <div>
@@ -808,43 +910,13 @@
         </div>
 
         <div>
-          <label class="font-semibold text-slate-700 block mb-1">STATUS *</label>
-          <select id="log-status" onchange="toggleBlockerFields(this.value)" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
-            <option value="Running">Running 🟢 (Rolls Over to Next Shift)</option>
-            <option value="Completed">Completed ✅ (Unlocks Next Step)</option>
-            <option value="Blocked">Blocked 🔴 (Requires 3M Reason)</option>
-          </select>
-        </div>
-
-        <div id="blocker-details" class="p-3 bg-rose-50 border border-rose-200 rounded-lg space-y-2 hidden">
-          <label class="font-bold text-rose-800 block">3M BLOCKER CATEGORY *</label>
-          <select id="log-3m-type" class="w-full px-3 py-1.5 border border-rose-300 rounded font-semibold text-rose-900 bg-white">
-            <option value="Machine">Machine</option>
-            <option value="Material">Material</option>
-            <option value="Manpower">Manpower</option>
-          </select>
-          <input type="text" id="log-3m-reason" placeholder="Root cause..." class="w-full px-3 py-1.5 border border-rose-300 rounded bg-white">
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="font-semibold text-slate-700 block mb-1">ADD PROGRESS *</label>
-            <input type="number" id="log-progress-val" value="1" min="0" step="0.5" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
-          </div>
-          <div>
-            <label class="font-semibold text-slate-700 block mb-1">UNIT</label>
-            <input type="text" id="log-progress-unit" value="Hours" readonly class="w-full px-3 py-1.5 border border-slate-200 rounded bg-slate-50 font-semibold text-slate-600">
-          </div>
-        </div>
-
-        <div>
           <label class="font-semibold text-slate-700 block mb-1">OBSERVATIONS & HANDOVER NOTES *</label>
-          <textarea id="log-notes" rows="3" placeholder="Cell temp, voltage delta, handover observations..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
+          <textarea id="log-notes" rows="2" placeholder="Cell temp, voltage delta, handover observations..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
         </div>
       </div>
       <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2 shrink-0">
-        <button onclick="closeModal('modal-log-progress')" class="px-4 py-1.5 border border-slate-200 rounded text-slate-700 font-semibold">Cancel</button>
-        <button onclick="commitStepProgress()" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold">Save Log</button>
+        <button onclick="closeModal('modal-log-progress')" class="px-4 py-2 border border-slate-200 rounded text-slate-700 font-semibold">Cancel</button>
+        <button onclick="commitStepProgress()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold">Save Shift Log</button>
       </div>
     </div>
   </div>
@@ -892,9 +964,9 @@
   <input type="file" id="excel-import-input" accept=".xlsx,.xls" class="hidden" onchange="handleExcelImport(event)">
 
   <script>
-    // SUPABASE CREDENTIALS PRE-CONFIGURED FOR PERMANENT AUTO-SAVE
+    // PERMANENT SUPABASE CLOUD CREDENTIALS
     const SUPABASE_URL = "https://fzugxwgcthjiutbsnezg.supabase.co".replace(/\/$/, '');
-    const SUPABASE_KEY = "sb_publishable__KXY45FwfS5jHOZ07Kz5_w_ClBKm9q2";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ6dWd4d2djdGhqaXV0YnNuZXpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjYyODgsImV4cCI6MjExMTM0MjI4OH0.Y5qd8DxCyfKUS_FvUEw3HauDhqkwmE5vx2Tn-QVy2bg";
 
     let tasks = JSON.parse(localStorage.getItem('ather_tasks') || '[]');
     let roster = JSON.parse(localStorage.getItem('ather_roster') || '[]');
@@ -902,6 +974,7 @@
     let extraTasks = JSON.parse(localStorage.getItem('ather_extra_tasks') || '[]');
     let fiveSState = JSON.parse(localStorage.getItem('ather_5s_state') || '{}');
     let expandedFlows = JSON.parse(localStorage.getItem('ather_expanded_flows') || '{}');
+    let expandedDvps = JSON.parse(localStorage.getItem('ather_expanded_dvps') || '{}');
 
     let currentShiftFilter = 'ALL';
     let currentPlatformFilter = 'ALL';
@@ -969,9 +1042,6 @@
       if (SUPABASE_URL && SUPABASE_URL.startsWith('http') && SUPABASE_KEY && SUPABASE_KEY.length > 20) {
         syncFromSupabase(false);
         setInterval(() => { if (!isSyncing) syncFromSupabase(false); }, 5000);
-      } else {
-        document.getElementById('sync-indicator').className = "w-2.5 h-2.5 rounded-full bg-amber-400";
-        document.getElementById('sync-status-text').innerText = "Add Supabase Keys";
       }
     };
 
@@ -989,6 +1059,7 @@
       localStorage.setItem('ather_extra_tasks', JSON.stringify(extraTasks));
       localStorage.setItem('ather_5s_state', JSON.stringify(fiveSState));
       localStorage.setItem('ather_expanded_flows', JSON.stringify(expandedFlows));
+      localStorage.setItem('ather_expanded_dvps', JSON.stringify(expandedDvps));
       renderAllViews();
 
       if (pushCloud && SUPABASE_URL && SUPABASE_URL.startsWith('http')) {
@@ -1065,7 +1136,7 @@
       } catch (e) {
         indicator.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
         statusTxt.innerText = "Sync Error";
-        if (showAlert) alert("Could not sync. Ensure the SQL query ran cleanly in Supabase.");
+        if (showAlert) alert("Could not sync. Ensure the SQL table policy is active.");
       }
     }
 
@@ -1078,33 +1149,33 @@
         const pct = subs.length === 0 ? 0 : Math.round((done / subs.length) * 100);
         const latestObs = historyLogs.find(h => h.taskId === t.id)?.notes || '';
         return {
+          "DVP Test": t.dvpName,
+          "Platform": t.platform,
           "Task ID": t.id,
           "Priority": t.priority,
-          "Platform": t.platform,
           "Pack BIN": t.binNo,
           "Pack Status": getPackStatus(t),
-          "DVP Test": t.dvpName,
           "Lead Engineer": t.leadEng || '',
           "Start Date": t.startDate || '',
           "End Date": t.endDate || 'Ongoing',
           "Drive Link": t.driveLink || '',
           "Progress (%)": pct,
-          "Background": t.background || '',
-          "Objective": t.objective || '',
           "Latest Observation": latestObs
         };
       });
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows.length ? summaryRows : [{ Info: "No tasks yet" }]), "Pack_Summary");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows.length ? summaryRows : [{ Info: "No tasks yet" }]), "DVP_Pack_Summary");
 
       const subRows = [];
       tasks.forEach(t => {
         (t.subtasks || []).forEach(st => {
           subRows.push({
+            "DVP Test": t.dvpName,
             "Task ID": t.id,
             "Pack BIN": t.binNo,
             "Platform": t.platform,
             "Subtask": st.name,
-            "Target": st.targetVal,
+            "Total Target": st.targetVal,
+            "Shift Target": st.shiftTarget || 8,
             "Logged": st.loggedVal || 0,
             "Unit": st.unit,
             "Status": st.isLocked ? "LOCKED" : st.status,
@@ -1114,7 +1185,7 @@
             "Incharge": st.inc || '',
             "Associate": st.assoc || '',
             "3M Category": st.blockerType || '',
-            "3M Reason": st.blockerReason || ''
+            "3M / Shortfall Reason": st.blockerReason || st.lastShortfall || ''
           });
         });
       });
@@ -1198,13 +1269,13 @@
       }
 
       const titleMap = {
-        'dashboard': 'Dashboard Overview',
+        'dashboard': 'Dashboard & DVP Overview',
         'shift-ops': 'Shift Operations & 5S Check',
-        'planner': 'Task Planner',
+        'planner': 'Task Planner (By DVP)',
         'roster': '30-Day Shift Roster',
         'performance': 'Performance Matrix',
         'lab-view': 'Lab Floor View (18 Stations)',
-        'history': 'Audit & Handover Logs'
+        'history': 'Audit, Shortfall & Handover Logs'
       };
       document.getElementById('view-title').innerText = titleMap[viewId] || 'Opti Lab';
 
@@ -1215,7 +1286,12 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    // DASHBOARD
+    // DASHBOARD & DVP ACCORDION
+    function toggleDvpExpand(dvpKey) {
+      expandedDvps[dvpKey] = !expandedDvps[dvpKey];
+      saveState(false);
+    }
+
     function filterDashboardTable(plt) {
       currentDashTableFilter = plt;
       document.querySelectorAll('.dash-tbl-tab').forEach(b => {
@@ -1232,6 +1308,24 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function groupTasksByDvp(taskList) {
+      const groups = {};
+      taskList.forEach(t => {
+        const dvpTitle = (t.dvpName || 'General DVP').trim();
+        const key = `${t.platform}::${dvpTitle.toLowerCase()}`;
+        if (!groups[key]) {
+          groups[key] = {
+            key,
+            dvpName: dvpTitle,
+            platform: t.platform,
+            packs: []
+          };
+        }
+        groups[key].packs.push(t);
+      });
+      return Object.values(groups);
+    }
+
     function renderDashboard() {
       const packSummaries = tasks.map(t => ({
         task: t,
@@ -1239,20 +1333,16 @@
         activeShift: getPackActiveShift(t)
       }));
 
-      const totalPacks = packSummaries.length;
-      const donePacks = packSummaries.filter(p => p.status === 'Completed').length;
-      const runningPacks = packSummaries.filter(p => p.status === 'Running').length;
-      const blockedPacks = packSummaries.filter(p => p.status === 'Blocked').length;
-      const todoPacks = packSummaries.filter(p => p.status === 'To Do').length;
+      const allDvpGroups = groupTasksByDvp(tasks);
+      document.getElementById('metric-total-dvps').innerText = allDvpGroups.length;
+      document.getElementById('metric-total-units').innerText = packSummaries.length;
+      document.getElementById('metric-verified-done').innerText = packSummaries.filter(p => p.status === 'Completed').length;
+      document.getElementById('metric-blocked-total').innerText = packSummaries.filter(p => p.status === 'Blocked').length;
 
-      document.getElementById('metric-total-units').innerText = totalPacks;
-      document.getElementById('metric-verified-done').innerText = donePacks;
-      document.getElementById('metric-blocked-total').innerText = blockedPacks;
-
-      document.getElementById('stat-todo').innerText = todoPacks;
-      document.getElementById('stat-progress').innerText = runningPacks;
-      document.getElementById('stat-blocked').innerText = blockedPacks;
-      document.getElementById('stat-completed').innerText = donePacks;
+      document.getElementById('stat-todo').innerText = packSummaries.filter(p => p.status === 'To Do').length;
+      document.getElementById('stat-progress').innerText = packSummaries.filter(p => p.status === 'Running').length;
+      document.getElementById('stat-blocked').innerText = packSummaries.filter(p => p.status === 'Blocked').length;
+      document.getElementById('stat-completed').innerText = packSummaries.filter(p => p.status === 'Completed').length;
 
       ['Shift A', 'Shift B', 'Shift C'].forEach(sh => {
         const key = sh.toLowerCase().replace(' ', '-');
@@ -1261,95 +1351,157 @@
         const shBlk = shPacks.filter(p => p.status === 'Blocked').length;
         const shDn = shPacks.filter(p => p.status === 'Completed').length;
 
-        const countEl = document.getElementById(`${key}-count`);
-        const actEl = document.getElementById(`${key}-active`);
-        const blkEl = document.getElementById(`${key}-blocked`);
-        const dnEl = document.getElementById(`${key}-done`);
+        let shTarget = 0, shLogged = 0;
+        tasks.forEach(t => {
+          (t.subtasks || []).forEach(s => {
+            if (s.shift === sh && !s.isLocked && s.status !== 'Completed') {
+              shTarget += parseFloat(s.shiftTarget || 8);
+            }
+          });
+        });
+        historyLogs.forEach(h => {
+          if (h.shift === sh && h.deltaVal) shLogged += parseFloat(h.deltaVal || 0);
+        });
 
-        if (countEl) countEl.innerText = `${shPacks.length} Packs`;
-        if (actEl) actEl.innerText = shRun;
-        if (blkEl) blkEl.innerText = shBlk;
-        if (dnEl) dnEl.innerText = shDn;
+        document.getElementById(`${key}-count`).innerText = `${shPacks.length} Packs`;
+        document.getElementById(`${key}-active`).innerText = shRun;
+        document.getElementById(`${key}-blocked`).innerText = shBlk;
+        document.getElementById(`${key}-done`).innerText = shDn;
+        const tgtEl = document.getElementById(`${key}-target`);
+        if (tgtEl) tgtEl.innerText = `${shLogged} / ${shTarget} hrs`;
       });
 
       renderPlatformCard('EL', 'el');
       renderPlatformCard('450', '450');
       renderPlatformCard('DIESEL', 'diesel');
 
-      const tbody = document.getElementById('dashboard-summary-tbody');
-      if (!tbody) return;
-      tbody.innerHTML = '';
+      // DVP Accordion Rendering
+      const dvpContainer = document.getElementById('dashboard-dvp-accordion');
+      dvpContainer.innerHTML = '';
 
       const filteredTasks = currentDashTableFilter === 'ALL' ? tasks : tasks.filter(t => t.platform === currentDashTableFilter);
+      const dvpGroups = groupTasksByDvp(filteredTasks);
 
-      if (filteredTasks.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">No battery flows recorded yet. Add flows in the Task Planner tab.</td></tr>`;
+      if (dvpGroups.length === 0) {
+        dvpContainer.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs bg-white rounded-lg border border-slate-200">No DVP programs recorded yet. Go to <strong>Task Planner</strong> and click <strong>Add Pack to DVP</strong>.</div>`;
         return;
       }
 
-      filteredTasks.forEach(t => {
-        const subs = t.subtasks || [];
-        const subTotal = subs.length;
-        const subDone = subs.filter(s => s.status === 'Completed').length;
-        const pct = subTotal === 0 ? 0 : Math.round((subDone / subTotal) * 100);
-        const packState = getPackStatus(t);
+      dvpGroups.forEach(grp => {
+        const isOpen = !!expandedDvps[grp.key];
+        const totalP = grp.packs.length;
+        const doneP = grp.packs.filter(p => getPackStatus(p) === 'Completed').length;
+        const runP = grp.packs.filter(p => getPackStatus(p) === 'Running').length;
+        const blkP = grp.packs.filter(p => getPackStatus(p) === 'Blocked').length;
+        const avgDvpPct = Math.round(grp.packs.reduce((acc, t) => {
+          const subs = t.subtasks || [];
+          const d = subs.filter(s => s.status === 'Completed').length;
+          return acc + (subs.length ? (d / subs.length) * 100 : 0);
+        }, 0) / totalP);
 
-        const activeStep = subs.find(s => s.status === 'Running') || subs.find(s => s.status === 'Blocked') || subs.find(s => !s.isLocked && s.status !== 'Completed') || (subDone === subTotal && subTotal > 0 ? { name: 'All Steps Done', status: 'Completed' } : { name: 'Not Started', status: 'To Do' });
-
-        const taskObs = historyLogs.filter(h => h.taskId === t.id);
-        const latestObs = taskObs.length > 0 ? taskObs[0].notes : 'No observations logged yet.';
-
-        const pltBadge = t.platform === 'EL' ? 'bg-teal-50 text-teal-700 border-teal-200' :
-                         t.platform === '450' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+        const pltBadge = grp.platform === 'EL' ? 'bg-teal-50 text-teal-700 border-teal-200' :
+                         grp.platform === '450' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                          'bg-amber-50 text-amber-700 border-amber-200';
 
-        const statusBadge = packState === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                            packState === 'Running' ? 'bg-blue-50 text-blue-700 border-blue-200' :
-                            packState === 'Blocked' ? 'bg-rose-50 text-rose-700 border-rose-200' :
-                            'bg-slate-100 text-slate-700 border-slate-200';
+        const card = document.createElement('div');
+        card.className = "bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden";
 
-        const tr = document.createElement('tr');
-        tr.className = "hover:bg-slate-50/70";
-        tr.innerHTML = `
-          <td class="p-3">
-            <div class="font-mono font-bold text-blue-700">${t.id}</div>
-            <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-bold border ${pltBadge}">${t.platform}</span>
-          </td>
-          <td class="p-3">
-            <span class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${t.binNo}</span>
-            <div class="text-[10px] text-slate-500 mt-1">Lead: ${t.leadEng || '-'}</div>
-          </td>
-          <td class="p-3">
-            <div class="flex items-center gap-1.5">
-              <span class="font-bold text-slate-900">${t.dvpName}</span>
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${statusBadge}">${packState}</span>
+        card.innerHTML = `
+          <button onclick="toggleDvpExpand('${grp.key}')" class="w-full p-3.5 sm:p-4 text-left hover:bg-slate-50/80 transition flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-md bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-700 text-xs shrink-0">
+                ${isOpen ? '▾' : '▸'}
+              </span>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-slate-900 text-sm">${grp.dvpName}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${pltBadge}">${grp.platform}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">${totalP} Packs</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap gap-3">
+                  <span class="text-blue-600 font-semibold">${runP} Running</span>
+                  <span class="text-rose-600 font-semibold">${blkP} Blocked</span>
+                  <span class="text-emerald-600 font-semibold">${doneP} Completed</span>
+                </div>
+              </div>
             </div>
-            <div class="text-[11px] text-slate-600 mt-0.5">Step: <strong class="text-slate-800">${activeStep.name}</strong></div>
-          </td>
-          <td class="p-3 font-mono text-slate-700">${t.startDate || '-'}</td>
-          <td class="p-3 font-mono text-slate-700">${t.endDate ? t.endDate : '<span class="text-slate-400 italic">Ongoing</span>'}</td>
-          <td class="p-3">
-            ${t.driveLink ? `<a href="${t.driveLink}" target="_blank" class="px-2.5 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold inline-flex items-center gap-1">📁 Drive</a>` : '<span class="text-slate-400">No Link</span>'}
-          </td>
-          <td class="p-3 min-w-[130px]">
-            <div class="flex items-center justify-between text-[11px] mb-1">
-              <span class="font-bold text-slate-800">${pct}%</span>
-              <span class="text-slate-500">${subDone}/${subTotal} Steps</span>
+
+            <div class="flex items-center gap-3 ml-auto">
+              <div class="w-24 sm:w-32 bg-slate-200 rounded-full h-2 overflow-hidden">
+                <div class="bg-teal-500 h-full rounded-full" style="width: ${avgDvpPct}%"></div>
+              </div>
+              <span class="font-bold text-xs text-slate-800 w-10 text-right">${avgDvpPct}%</span>
             </div>
-            <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-              <div class="bg-teal-500 h-full rounded-full" style="width: ${pct}%"></div>
-            </div>
-          </td>
-          <td class="p-3 max-w-[240px]">
-            <div class="flex items-start justify-between gap-2">
-              <p class="text-[11px] text-slate-700 line-clamp-2" title="${latestObs}">${latestObs}</p>
-              <button onclick="openObservationsModal('${t.id}')" title="View All Observations" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-semibold text-[10px] shrink-0">
-                👁️ (${taskObs.length})
-              </button>
-            </div>
-          </td>
+          </button>
+
+          <div class="${isOpen ? 'block' : 'hidden'} border-t border-slate-200 overflow-x-auto custom-scroll">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <tr>
+                  <th class="p-3">Pack (BIN) & Task ID</th>
+                  <th class="p-3">Pack Status & Active Step</th>
+                  <th class="p-3">Schedule</th>
+                  <th class="p-3">Drive</th>
+                  <th class="p-3">Progress</th>
+                  <th class="p-3">Latest Observation / Reason</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${grp.packs.map(t => {
+                  const subs = t.subtasks || [];
+                  const subTotal = subs.length;
+                  const subDone = subs.filter(s => s.status === 'Completed').length;
+                  const pct = subTotal === 0 ? 0 : Math.round((subDone / subTotal) * 100);
+                  const packState = getPackStatus(t);
+                  const activeStep = subs.find(s => s.status === 'Running') || subs.find(s => s.status === 'Blocked') || subs.find(s => !s.isLocked && s.status !== 'Completed') || (subDone === subTotal && subTotal > 0 ? { name: 'All Steps Done' } : { name: 'Not Started' });
+                  const taskObs = historyLogs.filter(h => h.taskId === t.id);
+                  const latestObs = taskObs.length > 0 ? taskObs[0].notes : 'No observations yet.';
+
+                  const statusBadge = packState === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                                      packState === 'Running' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                                      packState === 'Blocked' ? 'bg-rose-50 text-rose-700 border-rose-200' :
+                                      'bg-slate-100 text-slate-700 border-slate-200';
+
+                  return `
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="p-3">
+                        <span class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${t.binNo}</span>
+                        <div class="font-mono text-[10px] text-blue-700 font-bold mt-1">${t.id} • Lead: ${t.leadEng || '-'}</div>
+                      </td>
+                      <td class="p-3">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${statusBadge}">${packState}</span>
+                        <div class="text-[11px] text-slate-700 mt-1">Step: <strong>${activeStep.name}</strong></div>
+                      </td>
+                      <td class="p-3 font-mono text-[11px] text-slate-600">
+                        <div>Start: ${t.startDate || '-'}</div>
+                        <div>End: ${t.endDate || 'Ongoing'}</div>
+                      </td>
+                      <td class="p-3">
+                        ${t.driveLink ? `<a href="${t.driveLink}" target="_blank" class="px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold inline-flex items-center gap-1">📁 Drive</a>` : '<span class="text-slate-400">-</span>'}
+                      </td>
+                      <td class="p-3 min-w-[120px]">
+                        <div class="flex items-center justify-between text-[11px] mb-1">
+                          <span class="font-bold text-slate-800">${pct}%</span>
+                          <span class="text-slate-500">${subDone}/${subTotal}</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                          <div class="bg-teal-500 h-full rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                      </td>
+                      <td class="p-3 max-w-[230px]">
+                        <div class="flex items-start justify-between gap-2">
+                          <p class="text-[11px] text-slate-700 line-clamp-2" title="${latestObs}">${latestObs}</p>
+                          <button onclick="openObservationsModal('${t.id}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-semibold text-[10px] shrink-0">👁️ (${taskObs.length})</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
         `;
-        tbody.appendChild(tr);
+        dvpContainer.appendChild(card);
       });
     }
 
@@ -1429,20 +1581,25 @@
               <span class="font-mono font-bold text-slate-900">${task.binNo}</span>
               <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">${st.shift || 'No Shift'}</span>
             </div>
+            <div class="text-[10px] font-bold text-teal-700 uppercase">${task.dvpName}</div>
             <div class="font-semibold text-slate-800">${st.name}</div>
-            <div class="text-[11px] text-slate-500">${task.dvpName} | Stn: <strong class="text-slate-700">${st.station || '-'}</strong></div>
+            <div class="text-[11px] text-slate-500">Stn: <strong class="text-slate-700">${st.station || '-'}</strong> • Shift Tgt: <strong class="text-indigo-700">${st.shiftTarget || 8} ${st.unit}</strong></div>
             <div class="flex items-center justify-between pt-1 border-t border-slate-100">
-              <span class="font-bold text-teal-700">${st.loggedVal || 0} / ${st.targetVal} ${st.unit}</span>
+              <span class="font-bold text-teal-700">Total: ${st.loggedVal || 0} / ${st.targetVal} ${st.unit}</span>
               <span class="text-[10px] text-slate-400">${st.date || ''}</span>
             </div>
             ${st.status === 'Blocked' ? `
               <div class="p-1.5 bg-rose-50 border border-rose-200 rounded text-[11px] text-rose-800">
                 <span class="font-bold">[${st.blockerType || '3M'}]:</span> ${st.blockerReason || ''}
               </div>` : ''}
+            ${st.lastShortfall ? `
+              <div class="p-1.5 bg-amber-50 border border-amber-200 rounded text-[11px] text-amber-900">
+                <span class="font-bold">Shortfall:</span> ${st.lastShortfall}
+              </div>` : ''}
             <div class="pt-1 flex items-center justify-between">
               <span class="text-[10px] text-slate-400">Assoc: ${st.assoc || 'Unassigned'}</span>
-              <button onclick="openLogModal('${task.id}', '${st.id}')" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-[11px] font-semibold">
-                ✏️ Log
+              <button onclick="openLogModal('${task.id}', '${st.id}')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-[11px] font-semibold">
+                ✏️ Log Shift
               </button>
             </div>
           `;
@@ -1478,11 +1635,12 @@
       const item = {
         id: `EXT-${Math.floor(1000 + Math.random() * 9000)}`,
         title, shift, hours, assoc,
+        isoDate: new Date().toISOString().slice(0, 10),
         date: new Date().toLocaleDateString()
       };
 
       extraTasks.unshift(item);
-      logHistoryEvent("EXTRA_TASK", item.id, `${title} (${hours} hrs) by ${assoc} in ${shift}`);
+      logHistoryEvent("EXTRA_TASK", item.id, `${title} (${hours} hrs) by ${assoc} in ${shift}`, shift, hours);
       saveState();
       closeModal('modal-extra-task');
     }
@@ -1520,7 +1678,7 @@
       alert("Handover note posted.");
     }
 
-    // TASK PLANNER
+    // TASK PLANNER (GROUPED BY DVP)
     function filterPlannerPlatform(plt) {
       currentPlatformFilter = plt;
       document.querySelectorAll('.plt-filter-btn').forEach(b => {
@@ -1546,33 +1704,43 @@
       container.innerHTML = '';
 
       if (tasks.length === 0) {
-        container.innerHTML = `<div class="text-center p-8 bg-white border border-slate-200 rounded-xl text-slate-400 text-xs">No battery flows created. Click <strong>Create Flow</strong> to add one.</div>`;
+        container.innerHTML = `<div class="text-center p-8 bg-white border border-slate-200 rounded-xl text-slate-400 text-xs">No DVP flows created yet. Click <strong>Add Pack to DVP</strong> to add packs.</div>`;
         return;
       }
 
-      const platforms = currentPlatformFilter === 'ALL' ? ['EL', '450', 'DIESEL'] : [currentPlatformFilter];
-      let renderedAny = false;
+      const filtered = currentPlatformFilter === 'ALL' ? tasks : tasks.filter(t => t.platform === currentPlatformFilter);
+      const dvpGroups = groupTasksByDvp(filtered);
 
-      platforms.forEach(plt => {
-        const pltTasks = tasks.filter(t => t.platform === plt);
-        if (pltTasks.length === 0) return;
-        renderedAny = true;
+      if (dvpGroups.length === 0) {
+        container.innerHTML = `<div class="text-center p-8 bg-white border border-slate-200 rounded-xl text-slate-400 text-xs">No packs under this platform filter.</div>`;
+        return;
+      }
 
+      dvpGroups.forEach(grp => {
         const section = document.createElement('div');
-        section.className = "space-y-2.5";
+        section.className = "bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden";
 
-        const badgeColor = plt === 'EL' ? 'bg-teal-100 text-teal-800 border-teal-200' :
-                           plt === '450' ? 'bg-blue-100 text-blue-800 border-blue-200' :
+        const badgeColor = grp.platform === 'EL' ? 'bg-teal-100 text-teal-800 border-teal-200' :
+                           grp.platform === '450' ? 'bg-blue-100 text-blue-800 border-blue-200' :
                            'bg-amber-100 text-amber-800 border-amber-200';
 
         section.innerHTML = `
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded text-xs font-bold border ${badgeColor}">${plt === '450' ? '450 / 450X Platform' : plt + ' Platform'}</span>
-            <span class="text-xs text-slate-400 font-semibold">(${pltTasks.length} Packs)</span>
+          <div class="p-3.5 bg-slate-100/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeColor}">${grp.platform}</span>
+              <h3 class="font-bold text-slate-900 text-sm">${grp.dvpName}</h3>
+              <span class="text-xs font-bold text-purple-700 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded">${grp.packs.length} Packs</span>
+            </div>
+            <button onclick="openCreateFlowModal('${grp.dvpName.replace(/'/g, "\\'")}', '${grp.platform}')" class="px-2.5 py-1 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded text-xs font-semibold">
+              + Add Pack to this DVP
+            </button>
           </div>
+          <div class="p-3 space-y-3 bg-slate-50/40" id="dvp-packs-${grp.key.replace(/[^a-zA-Z0-9]/g, '_')}"></div>
         `;
 
-        pltTasks.forEach(task => {
+        const packsWrapper = section.querySelector('div:last-child');
+
+        grp.packs.forEach(task => {
           const subtasks = task.subtasks || [];
           const total = subtasks.length;
           const done = subtasks.filter(s => s.status === 'Completed').length;
@@ -1580,62 +1748,47 @@
           const isExpanded = !!expandedFlows[task.id];
 
           const card = document.createElement('div');
-          card.className = "bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden";
+          card.className = "bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden";
           
           card.innerHTML = `
-            <div class="p-3.5 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="p-3 bg-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="flex flex-wrap items-center gap-2">
-                <button onclick="toggleFlowExpand('${task.id}')" class="px-2.5 py-1 bg-white border border-slate-300 hover:bg-slate-100 rounded text-[11px] font-bold text-slate-700 shadow-2xs">
+                <button onclick="toggleFlowExpand('${task.id}')" class="px-2.5 py-1 bg-slate-50 border border-slate-300 hover:bg-slate-100 rounded text-[11px] font-bold text-slate-700">
                   ${isExpanded ? '− Hide' : `+ (${total} Steps)`}
                 </button>
+                <span class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${task.binNo}</span>
                 <span class="font-mono font-bold text-blue-700">${task.id}</span>
                 <span class="px-1.5 py-0.5 rounded font-bold ${task.priority === 'P1' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}">${task.priority}</span>
-                <span class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${task.binNo}</span>
-                <span class="font-semibold text-slate-900">${task.dvpName}</span>
                 ${task.driveLink ? `<a href="${task.driveLink}" target="_blank" class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-semibold">📁 Drive</a>` : ''}
               </div>
 
               <div class="flex items-center gap-2">
                 <span class="text-slate-500 hidden sm:inline">Lead: <strong class="text-slate-800">${task.leadEng || '-'}</strong></span>
                 <div class="flex items-center gap-1.5">
-                  <div class="w-16 bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                  <div class="w-14 bg-slate-200 rounded-full h-1.5 overflow-hidden">
                     <div class="bg-teal-500 h-full rounded-full" style="width: ${pct}%"></div>
                   </div>
                   <span class="font-bold text-slate-700">${pct}%</span>
                 </div>
-                <button onclick="openObservationsModal('${task.id}')" title="View Observations" class="px-2 py-1 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded font-semibold text-[11px]">👁️ Obs</button>
-                <button onclick="openEditFlowModal('${task.id}')" title="Edit Flow & Subtasks" class="px-2 py-1 bg-white border border-slate-300 hover:bg-blue-50 text-blue-700 rounded font-semibold text-[11px]">✏️ Edit</button>
+                <button onclick="openObservationsModal('${task.id}')" title="View Observations" class="px-2 py-1 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded font-semibold text-[11px]">👁️</button>
+                <button onclick="openEditFlowModal('${task.id}')" title="Edit Flow" class="px-2 py-1 bg-white border border-slate-300 hover:bg-blue-50 text-blue-700 rounded font-semibold text-[11px]">✏️</button>
                 <button onclick="deleteFlow('${task.id}')" title="Delete Flow" class="px-2 py-1 bg-white border border-slate-200 hover:bg-rose-50 text-rose-600 rounded font-semibold text-[11px]">🗑️</button>
               </div>
             </div>
-
-            ${(task.background || task.objective || task.startDate || task.endDate) ? `
-              <div class="px-4 py-2.5 bg-slate-50/40 border-b border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                <div>
-                  <span class="text-[10px] font-bold uppercase text-slate-400 block">Schedule</span>
-                  <span class="text-slate-700 font-medium">Start: ${task.startDate || '-'} • End: ${task.endDate || 'Ongoing'}</span>
-                </div>
-                <div>
-                  <span class="text-[10px] font-bold uppercase text-slate-400 block">Background</span>
-                  <span class="text-slate-700">${task.background || '-'}</span>
-                </div>
-                <div>
-                  <span class="text-[10px] font-bold uppercase text-slate-400 block">Objective</span>
-                  <span class="text-slate-700">${task.objective || '-'}</span>
-                </div>
-              </div>
-            ` : ''}
 
             <div class="p-3 space-y-2 ${isExpanded ? 'block' : 'hidden'}">
               ${subtasks.map(st => {
                 const isLocked = st.isLocked;
                 return `
-                  <div class="flex flex-wrap items-center justify-between p-2 rounded-lg border ${isLocked ? 'bg-slate-50/70 border-slate-200 opacity-60' : 'bg-white border-slate-200'} text-xs gap-2">
-                    <div class="flex items-center gap-2 min-w-[200px]">
-                      <span class="w-1 h-5 rounded bg-purple-400 shrink-0"></span>
+                  <div class="flex flex-wrap items-center justify-between p-2.5 rounded-lg border ${isLocked ? 'bg-slate-50/70 border-slate-200 opacity-60' : 'bg-white border-slate-200'} text-xs gap-2">
+                    <div class="flex items-center gap-2 min-w-[210px]">
+                      <span class="w-1 h-6 rounded bg-purple-400 shrink-0"></span>
                       <div>
                         <div class="font-semibold text-slate-900">${st.name}</div>
-                        <div class="text-[10px] text-slate-500">Target: <strong class="text-slate-700">${st.targetVal} ${st.unit}</strong> | Done: <strong class="text-teal-700">${st.loggedVal || 0} ${st.unit}</strong></div>
+                        <div class="text-[10px] text-slate-500">
+                          Total: <strong class="text-slate-700">${st.loggedVal || 0}/${st.targetVal} ${st.unit}</strong> • 
+                          Shift Tgt: <strong class="text-indigo-700">${st.shiftTarget || 8} ${st.unit}</strong>
+                        </div>
                       </div>
                     </div>
 
@@ -1675,37 +1828,36 @@
               }).join('')}
             </div>
           `;
-          section.appendChild(card);
+          packsWrapper.appendChild(card);
         });
 
         container.appendChild(section);
       });
-
-      if (!renderedAny) {
-        container.innerHTML = `<div class="text-center p-8 bg-white border border-slate-200 rounded-xl text-slate-400 text-xs">No packs under this platform filter.</div>`;
-      }
     }
 
     function openObservationsModal(taskId) {
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
-      document.getElementById('obs-modal-title').innerText = `${task.id} (${task.binNo})`;
+      document.getElementById('obs-modal-title').innerText = `${task.dvpName} • ${task.binNo} (${task.id})`;
       const container = document.getElementById('obs-modal-content');
       container.innerHTML = '';
 
       const taskLogs = historyLogs.filter(h => h.taskId === taskId);
       if (taskLogs.length === 0) {
-        container.innerHTML = `<div class="p-4 text-center text-slate-400">No observations logged yet.</div>`;
+        container.innerHTML = `<div class="p-4 text-center text-slate-400">No observations or shortfall reasons logged yet.</div>`;
       } else {
         taskLogs.forEach(l => {
+          const badgeClass = l.type === 'SHORTFALL' ? 'bg-amber-100 text-amber-800' :
+                             l.type === 'BLOCKED_3M' ? 'bg-rose-100 text-rose-800' :
+                             'bg-slate-200 text-slate-800';
           const item = document.createElement('div');
           item.className = "p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1";
           item.innerHTML = `
             <div class="flex items-center justify-between text-[11px]">
-              <span class="font-bold text-slate-800">${l.type}</span>
+              <span class="px-1.5 py-0.5 rounded font-bold ${badgeClass}">${l.type}</span>
               <span class="text-slate-400 font-mono">${l.timestamp}</span>
             </div>
-            <p class="text-slate-700 text-xs">${l.notes}</p>
+            <p class="text-slate-800 text-xs leading-relaxed">${l.notes}</p>
           `;
           container.appendChild(item);
         });
@@ -1733,18 +1885,18 @@
       const subContainer = document.getElementById('edit-subtasks-container');
       subContainer.innerHTML = '';
       (task.subtasks || []).forEach(st => {
-        addEditSubtaskRow(st.name, st.targetVal, st.unit, st.id, st.loggedVal, st.status, st.date, st.shift, st.station, st.assoc, st.inc);
+        addEditSubtaskRow(st.name, st.targetVal, st.shiftTarget || 8, st.unit, st.id, st.loggedVal, st.status, st.date, st.shift, st.station, st.assoc, st.inc);
       });
 
       document.getElementById('modal-edit-flow').classList.remove('hidden');
       document.getElementById('modal-edit-flow').classList.add('flex');
     }
 
-    function addEditSubtaskRow(name = '', target = 24, unit = 'Hours', existingId = '', loggedVal = 0, status = 'To Do', date = '', shift = 'Shift A', station = 'Chamber-1', assoc = 'Unassigned', inc = 'Unassigned') {
+    function addEditSubtaskRow(name = '', target = 24, shiftTarget = 8, unit = 'Hours', existingId = '', loggedVal = 0, status = 'To Do', date = '', shift = 'Shift A', station = 'Chamber-1', assoc = 'Unassigned', inc = 'Unassigned') {
       const container = document.getElementById('edit-subtasks-container');
       const idx = container.children.length + 1;
       const row = document.createElement('div');
-      row.className = "flex items-center gap-2 text-xs";
+      row.className = "grid grid-cols-12 items-center gap-1.5 text-xs";
       row.dataset.subId = existingId || `SUB-${Math.floor(100000 + Math.random() * 900000)}`;
       row.dataset.loggedVal = loggedVal;
       row.dataset.status = status;
@@ -1755,14 +1907,14 @@
       row.dataset.inc = inc;
 
       row.innerHTML = `
-        <span class="w-10 font-mono font-bold text-slate-400 shrink-0">TL-${idx}</span>
-        <input type="text" placeholder="Subtask Name (e.g. TL-${idx} Pre-Capacity)" value="${name}" class="edit-sub-name flex-1 px-2.5 py-1.5 border border-slate-200 rounded font-medium">
-        <input type="number" placeholder="Target" value="${target}" class="edit-sub-target w-20 px-2 py-1.5 border border-slate-200 rounded">
-        <select class="edit-sub-unit w-24 px-2 py-1.5 border border-slate-200 rounded">
-          <option value="Hours" ${unit === 'Hours' ? 'selected' : ''}>Hours</option>
-          <option value="Cycles" ${unit === 'Cycles' ? 'selected' : ''}>Cycles</option>
+        <input type="text" placeholder="Step ${idx}" value="${name}" class="edit-sub-name col-span-5 px-2 py-1.5 border border-slate-200 rounded font-medium">
+        <input type="number" title="Total Target" value="${target}" class="edit-sub-target col-span-2 px-2 py-1.5 border border-slate-200 rounded">
+        <input type="number" title="Shift Target" value="${shiftTarget}" class="edit-sub-shift-target col-span-2 px-2 py-1.5 border border-indigo-200 bg-indigo-50/40 rounded font-semibold">
+        <select class="edit-sub-unit col-span-2 px-1.5 py-1.5 border border-slate-200 rounded">
+          <option value="Hours" ${unit === 'Hours' ? 'selected' : ''}>Hrs</option>
+          <option value="Cycles" ${unit === 'Cycles' ? 'selected' : ''}>Cyc</option>
         </select>
-        <button type="button" onclick="this.parentElement.remove()" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded font-bold">✕</button>
+        <button type="button" onclick="this.parentElement.remove()" class="col-span-1 py-1 text-rose-600 hover:bg-rose-50 rounded font-bold">✕</button>
       `;
       container.appendChild(row);
     }
@@ -1788,6 +1940,7 @@
       rows.forEach((r) => {
         const name = r.querySelector('.edit-sub-name').value.trim();
         const targetVal = parseFloat(r.querySelector('.edit-sub-target').value) || 1;
+        const shiftTarget = parseFloat(r.querySelector('.edit-sub-shift-target').value) || 8;
         const unit = r.querySelector('.edit-sub-unit').value;
         const status = r.dataset.status || 'To Do';
 
@@ -1800,7 +1953,7 @@
 
           updatedSubtasks.push({
             id: r.dataset.subId,
-            name, targetVal, unit,
+            name, targetVal, shiftTarget, unit,
             loggedVal: parseFloat(r.dataset.loggedVal) || 0,
             status,
             isLocked,
@@ -1818,26 +1971,33 @@
         task.endDate = new Date().toISOString().slice(0, 10);
       }
       expandedFlows[task.id] = true;
+      expandedDvps[`${task.platform}::${task.dvpName.toLowerCase()}`] = true;
       logHistoryEvent("EDIT_FLOW", taskId, `Updated flow details and ${updatedSubtasks.length} subtasks`);
       saveState();
       closeModal('modal-edit-flow');
     }
 
     // CREATE FLOW MODAL
-    function openCreateFlowModal() {
+    function openCreateFlowModal(prefillDvp = '', prefillPlatform = 'EL') {
       const today = new Date().toISOString().slice(0,10);
       document.getElementById('flow-task-id').value = `TSK-${Math.floor(100000 + Math.random() * 900000)}`;
       document.getElementById('flow-bin-no').value = '';
-      document.getElementById('flow-test-name').value = '';
+      document.getElementById('flow-test-name').value = prefillDvp;
+      document.getElementById('flow-platform').value = prefillPlatform;
       document.getElementById('flow-lead-eng').value = '';
       document.getElementById('flow-start-date').value = today;
       document.getElementById('flow-drive-link').value = '';
       document.getElementById('flow-background').value = '';
       document.getElementById('flow-objective').value = '';
 
+      // Populate existing DVP names in autocomplete list
+      const datalist = document.getElementById('existing-dvp-list');
+      const uniqueDvps = [...new Set(tasks.map(t => t.dvpName).filter(Boolean))];
+      datalist.innerHTML = uniqueDvps.map(d => `<option value="${d}">`).join('');
+
       const container = document.getElementById('flow-subtasks-container');
       container.innerHTML = '';
-      addFlowSubtaskRow("TL-1: ", 24, "Hours");
+      addFlowSubtaskRow("TL-1: ", 24, 8, "Hours");
 
       document.getElementById('modal-create-flow').classList.remove('hidden');
       document.getElementById('modal-create-flow').classList.add('flex');
@@ -1847,24 +2007,24 @@
       const container = document.getElementById('flow-subtasks-container');
       container.innerHTML = '';
       for (let i = 1; i <= 10; i++) {
-        addFlowSubtaskRow(`TL-${i}: `, 24, "Hours");
+        addFlowSubtaskRow(`TL-${i}: `, 24, 8, "Hours");
       }
     }
 
-    function addFlowSubtaskRow(name = '', target = 24, unit = 'Hours') {
+    function addFlowSubtaskRow(name = '', target = 24, shiftTarget = 8, unit = 'Hours') {
       const container = document.getElementById('flow-subtasks-container');
       const idx = container.children.length + 1;
       const row = document.createElement('div');
-      row.className = "flex items-center gap-2 text-xs";
+      row.className = "grid grid-cols-12 items-center gap-1.5 text-xs";
       row.innerHTML = `
-        <span class="w-10 font-mono font-bold text-slate-400 shrink-0">#${idx}</span>
-        <input type="text" placeholder="Type step name (e.g. TL-${idx} Pre-Capacity)" value="${name}" class="sub-name flex-1 px-2.5 py-1.5 border border-slate-200 rounded font-medium">
-        <input type="number" placeholder="Target" value="${target}" class="sub-target w-20 px-2 py-1.5 border border-slate-200 rounded">
-        <select class="sub-unit w-24 px-2 py-1.5 border border-slate-200 rounded">
-          <option value="Hours" ${unit === 'Hours' ? 'selected' : ''}>Hours</option>
-          <option value="Cycles" ${unit === 'Cycles' ? 'selected' : ''}>Cycles</option>
+        <input type="text" placeholder="Step #${idx}" value="${name}" class="sub-name col-span-5 px-2 py-1.5 border border-slate-200 rounded font-medium">
+        <input type="number" placeholder="Total" value="${target}" class="sub-target col-span-2 px-2 py-1.5 border border-slate-200 rounded">
+        <input type="number" placeholder="Shift" value="${shiftTarget}" class="sub-shift-target col-span-2 px-2 py-1.5 border border-indigo-200 bg-indigo-50/40 rounded font-semibold">
+        <select class="sub-unit col-span-2 px-1.5 py-1.5 border border-slate-200 rounded">
+          <option value="Hours" ${unit === 'Hours' ? 'selected' : ''}>Hrs</option>
+          <option value="Cycles" ${unit === 'Cycles' ? 'selected' : ''}>Cyc</option>
         </select>
-        <button type="button" onclick="this.parentElement.remove()" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded font-bold">✕</button>
+        <button type="button" onclick="this.parentElement.remove()" class="col-span-1 py-1 text-rose-600 hover:bg-rose-50 rounded font-bold">✕</button>
       `;
       container.appendChild(row);
     }
@@ -1882,7 +2042,7 @@
       const priority = document.getElementById('flow-priority').value;
 
       if (!taskId || !binNo || !dvpName) {
-        alert("Enter Task ID, Battery Number, and DVP Test Name.");
+        alert("Enter Task ID, DVP Test Name, and Battery Number.");
         return;
       }
 
@@ -1891,11 +2051,12 @@
       rows.forEach((r, idx) => {
         const name = r.querySelector('.sub-name').value.trim();
         const targetVal = parseFloat(r.querySelector('.sub-target').value) || 1;
+        const shiftTarget = parseFloat(r.querySelector('.sub-shift-target').value) || 8;
         const unit = r.querySelector('.sub-unit').value;
         if (name) {
           subtasks.push({
             id: `SUB-${Math.floor(100000 + Math.random() * 900000)}`,
-            name, targetVal, unit,
+            name, targetVal, shiftTarget, unit,
             loggedVal: 0,
             status: 'To Do',
             isLocked: idx > 0,
@@ -1918,13 +2079,14 @@
       });
 
       expandedFlows[taskId] = true;
-      logHistoryEvent("CREATE_FLOW", taskId, `Created ${dvpName} for ${binNo} (${platform}) with ${subtasks.length} steps`);
+      expandedDvps[`${platform}::${dvpName.toLowerCase()}`] = true;
+      logHistoryEvent("CREATE_FLOW", taskId, `Added ${binNo} (${platform}) under DVP "${dvpName}" with ${subtasks.length} steps`);
       saveState();
       closeModal('modal-create-flow');
     }
 
     function deleteFlow(taskId) {
-      if (!confirm(`Delete flow ${taskId}?`)) return;
+      if (!confirm(`Delete pack flow ${taskId}?`)) return;
       tasks = tasks.filter(t => t.id !== taskId);
       delete expandedFlows[taskId];
       saveState();
@@ -1939,48 +2101,84 @@
       saveState();
     }
 
-    // LOGGING & ROLLOVER
+    // LOGGING, SHIFT TARGET SHORTFALL & 3M BLOCKER ENFORCEMENT
     function openLogModal(taskId, subtaskId) {
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
       const st = (task.subtasks || []).find(s => s.id === subtaskId);
       if (!st) return;
 
-      activeLogContext = { taskId, subtaskId };
+      const shiftTarget = parseFloat(st.shiftTarget || 8);
+      activeLogContext = { taskId, subtaskId, shiftTarget };
 
-      document.getElementById('log-subtask-title').innerText = `${st.id} | ${st.name}`;
+      document.getElementById('log-subtask-title').innerText = `${task.binNo} | ${st.name}`;
+      document.getElementById('log-shift-target-badge').innerText = `${shiftTarget} ${st.unit || 'Hours'} / Shift`;
       document.getElementById('log-station').value = st.station || 'Chamber-1';
       document.getElementById('log-status').value = st.status === 'To Do' ? 'Running' : st.status;
       document.getElementById('log-progress-unit').value = st.unit || 'Hours';
-      document.getElementById('log-progress-val').value = '1';
+      document.getElementById('log-progress-val').value = shiftTarget;
+      document.getElementById('log-shortfall-category').value = '';
+      document.getElementById('log-shortfall-reason').value = '';
+      document.getElementById('log-3m-reason').value = '';
       document.getElementById('log-notes').value = '';
       
-      toggleBlockerFields(document.getElementById('log-status').value);
+      handleLogStatusOrValueChange();
 
       document.getElementById('modal-log-progress').classList.remove('hidden');
       document.getElementById('modal-log-progress').classList.add('flex');
+      if (window.lucide) lucide.createIcons();
     }
 
-    function toggleBlockerFields(status) {
+    function handleLogStatusOrValueChange() {
+      if (!activeLogContext) return;
+      const status = document.getElementById('log-status').value;
+      const enteredVal = parseFloat(document.getElementById('log-progress-val').value) || 0;
       const blockerBox = document.getElementById('blocker-details');
+      const shortfallBox = document.getElementById('shortfall-details');
+
       if (status === 'Blocked') blockerBox.classList.remove('hidden');
       else blockerBox.classList.add('hidden');
+
+      if (enteredVal < activeLogContext.shiftTarget && status !== 'Completed') {
+        shortfallBox.classList.remove('hidden');
+      } else {
+        shortfallBox.classList.add('hidden');
+      }
     }
 
     function commitStepProgress() {
       if (!activeLogContext) return;
-      const { taskId, subtaskId } = activeLogContext;
+      const { taskId, subtaskId, shiftTarget } = activeLogContext;
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
       const subtaskIdx = (task.subtasks || []).findIndex(s => s.id === subtaskId);
       if (subtaskIdx === -1) return;
 
       const st = task.subtasks[subtaskIdx];
+      const currentShift = st.shift || 'Shift A';
       const station = document.getElementById('log-station').value;
       const grafana = document.getElementById('log-grafana-link').value.trim();
       const status = document.getElementById('log-status').value;
       const addProgress = parseFloat(document.getElementById('log-progress-val').value) || 0;
       const notes = document.getElementById('log-notes').value.trim();
+
+      const shortfallCat = document.getElementById('log-shortfall-category').value;
+      const shortfallReason = document.getElementById('log-shortfall-reason').value.trim();
+      const blockerType = document.getElementById('log-3m-type').value;
+      const blockerReason = document.getElementById('log-3m-reason').value.trim();
+
+      // Mandatory Blocker Reason Validation
+      if (status === 'Blocked' && !blockerReason) {
+        alert("Please enter the mandatory 3M Blocker Reason before saving.");
+        return;
+      }
+
+      // Mandatory Shortfall Reason Validation
+      const hasShortfall = addProgress < shiftTarget && status !== 'Completed';
+      if (hasShortfall && (!shortfallCat || !shortfallReason)) {
+        alert(`Logged output (${addProgress} ${st.unit}) is below the shift target (${shiftTarget} ${st.unit}). Please select a Shortfall Category and enter the reason.`);
+        return;
+      }
 
       st.station = station;
       st.grafanaLink = grafana || st.grafanaLink;
@@ -1988,30 +2186,41 @@
       st.status = status;
 
       if (status === 'Blocked') {
-        st.blockerType = document.getElementById('log-3m-type').value;
-        st.blockerReason = document.getElementById('log-3m-reason').value.trim();
+        st.blockerType = blockerType;
+        st.blockerReason = blockerReason;
       } else {
         st.blockerType = null;
         st.blockerReason = null;
       }
 
+      if (hasShortfall) {
+        st.lastShortfall = `[${shortfallCat}] ${shortfallReason} (${addProgress}/${shiftTarget} ${st.unit})`;
+        logHistoryEvent("SHORTFALL", taskId, `${currentShift} Shortfall on ${task.binNo} (${st.name}): logged ${addProgress}/${shiftTarget} ${st.unit} — [${shortfallCat}] ${shortfallReason}`, currentShift, 0, true);
+      } else {
+        st.lastShortfall = null;
+      }
+
       if (status === 'Running') {
         const shiftRotation = { 'Shift A': 'Shift B', 'Shift B': 'Shift C', 'Shift C': 'Shift A' };
-        const nextShift = shiftRotation[st.shift] || 'Shift A';
+        const nextShift = shiftRotation[currentShift] || 'Shift A';
         st.shift = nextShift;
-        logHistoryEvent("ROLLOVER", taskId, `${st.name} rolled over to ${nextShift}. ${notes}`);
+        logHistoryEvent("ROLLOVER", taskId, `${task.binNo} (${st.name}) rolled from ${currentShift} to ${nextShift}. ${notes}`, currentShift, addProgress);
       } else if (status === 'Completed') {
         if (subtaskIdx + 1 < task.subtasks.length) {
           task.subtasks[subtaskIdx + 1].isLocked = false;
-          logHistoryEvent("UNLOCKED", taskId, `${task.subtasks[subtaskIdx + 1].name} unlocked`);
+          logHistoryEvent("UNLOCKED", taskId, `${task.subtasks[subtaskIdx + 1].name} unlocked for ${task.binNo}`, currentShift, 0);
         }
         if (getPackStatus(task) === 'Completed') {
           task.endDate = new Date().toISOString().slice(0, 10);
-          logHistoryEvent("PACK_COMPLETED", taskId, `All steps completed for ${task.binNo}. End date logged: ${task.endDate}`);
+          logHistoryEvent("PACK_COMPLETED", taskId, `All steps completed for ${task.binNo} (${task.dvpName}). End date: ${task.endDate}`, currentShift, 0);
         }
       }
 
-      logHistoryEvent(status === 'Blocked' ? 'BLOCKED_3M' : 'LOG', taskId, `[${station}] +${addProgress} ${st.unit} (${status}). ${notes}`);
+      const logSummary = status === 'Blocked'
+        ? `[${station}] BLOCKED (${blockerType}: ${blockerReason}) | +${addProgress} ${st.unit}. ${notes}`
+        : `[${station}] +${addProgress}/${shiftTarget} ${st.unit} (${status}) in ${currentShift}. ${notes}`;
+
+      logHistoryEvent(status === 'Blocked' ? 'BLOCKED_3M' : 'LOG', taskId, logSummary, currentShift, addProgress);
       saveState();
       closeModal('modal-log-progress');
     }
@@ -2114,27 +2323,47 @@
       closeModal('modal-add-member');
     }
 
-    // PERFORMANCE MATRIX
+    // PERFORMANCE MATRIX (WITH WEEKLY / MONTHLY FILTER)
+    function isWithinPeriod(isoDateStr, period) {
+      if (period === 'ALL' || !isoDateStr) return true;
+      const itemDate = new Date(isoDateStr);
+      if (isNaN(itemDate.getTime())) return true;
+      const now = new Date();
+      const diffDays = (now - itemDate) / (1000 * 60 * 60 * 24);
+      if (period === 'WEEKLY') return diffDays <= 7;
+      if (period === 'MONTHLY') return diffDays <= 30;
+      return true;
+    }
+
     function renderPerformance() {
+      const period = document.getElementById('perf-period-select')?.value || 'ALL';
+      const periodLabels = { 'ALL': 'All Time', 'WEEKLY': 'Weekly (7 Days)', 'MONTHLY': 'Monthly (30 Days)' };
+      document.getElementById('perf-kpi-period-label').innerText = periodLabels[period];
+      document.getElementById('perf-table-badge').innerText = periodLabels[period];
+
       let allSubs = [];
-      tasks.forEach(t => (t.subtasks || []).forEach(s => allSubs.push(s)));
+      tasks.forEach(t => (t.subtasks || []).forEach(s => {
+        if (isWithinPeriod(s.date || t.startDate, period)) allSubs.push(s);
+      }));
 
-      const totalAssigned = allSubs.length;
-      const totalCompleted = allSubs.filter(s => s.status === 'Completed').length;
-      const avgComp = totalAssigned === 0 ? 0 : Math.round((totalCompleted / totalAssigned) * 100);
+      const filteredExtras = extraTasks.filter(e => isWithinPeriod(e.isoDate, period));
+      const filteredLogs = historyLogs.filter(h => isWithinPeriod(h.isoDate, period));
 
-      let totalHours = 0, totalCycles = 0;
+      let totalTarget = 0, totalHours = 0, totalCycles = 0;
       allSubs.forEach(s => {
         const val = parseFloat(s.loggedVal || 0);
+        totalTarget += parseFloat(s.shiftTarget || 8);
         if ((s.unit || '').toLowerCase().includes('cyc')) totalCycles += val;
         else totalHours += val;
       });
-      extraTasks.forEach(e => totalHours += parseFloat(e.hours || 0));
+      filteredExtras.forEach(e => totalHours += parseFloat(e.hours || 0));
+
+      const attainmentPct = totalTarget === 0 ? 0 : Math.min(100, Math.round(((totalHours + totalCycles) / totalTarget) * 100));
 
       const presentCount = roster.filter(r => r.present).length;
       const attRate = roster.length === 0 ? 0 : Math.round((presentCount / roster.length) * 100);
 
-      document.getElementById('perf-kpi-avg').innerText = `${avgComp}%`;
+      document.getElementById('perf-kpi-avg').innerText = `${attainmentPct}%`;
       document.getElementById('perf-kpi-hours').innerText = `${totalHours} hrs`;
       document.getElementById('perf-kpi-cycles').innerText = `${totalCycles} cyc`;
       document.getElementById('perf-kpi-att').innerText = `${attRate}%`;
@@ -2142,7 +2371,7 @@
       let bestName = "-", bestScore = -1;
       roster.forEach(mem => {
         const done = allSubs.filter(s => (s.assoc === mem.name || s.inc === mem.name) && s.status === 'Completed').length;
-        const ext = extraTasks.filter(e => e.assoc === mem.name).length;
+        const ext = filteredExtras.filter(e => e.assoc === mem.name).length;
         if (done + ext > bestScore && (done + ext) > 0) {
           bestScore = done + ext;
           bestName = mem.name;
@@ -2156,27 +2385,29 @@
       ['Shift A', 'Shift B', 'Shift C'].forEach(sh => {
         const staffPresent = roster.filter(r => r.defaultShift === sh && r.present).length;
         const shSubs = allSubs.filter(s => s.shift === sh);
-        const shDone = shSubs.filter(s => s.status === 'Completed').length;
         const shBlk = shSubs.filter(s => s.status === 'Blocked').length;
-        let shHrs = 0, shCyc = 0;
+        const shShortfalls = filteredLogs.filter(l => l.type === 'SHORTFALL' && l.shift === sh).length;
+
+        let shTarget = 0, shHrs = 0, shCyc = 0;
         shSubs.forEach(s => {
+          shTarget += parseFloat(s.shiftTarget || 8);
           const v = parseFloat(s.loggedVal || 0);
           if ((s.unit || '').toLowerCase().includes('cyc')) shCyc += v;
           else shHrs += v;
         });
-        extraTasks.filter(e => e.shift === sh).forEach(e => shHrs += parseFloat(e.hours || 0));
-        const eff = shSubs.length === 0 ? 0 : Math.round((shDone / shSubs.length) * 100);
+        filteredExtras.filter(e => e.shift === sh).forEach(e => shHrs += parseFloat(e.hours || 0));
+
+        const eff = shTarget === 0 ? (shHrs + shCyc > 0 ? 100 : 0) : Math.min(100, Math.round(((shHrs + shCyc) / shTarget) * 100));
 
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-50";
         tr.innerHTML = `
           <td class="p-3 font-bold text-slate-900">${sh}</td>
           <td class="p-3 text-slate-700">${staffPresent} Present</td>
-          <td class="p-3 text-slate-700">${shSubs.length}</td>
-          <td class="p-3 font-bold text-emerald-700">${shDone}</td>
+          <td class="p-3 font-semibold text-indigo-700">${shTarget} hrs/cyc</td>
+          <td class="p-3 font-semibold text-slate-800">${shHrs} hrs / ${shCyc} cyc</td>
+          <td class="p-3 font-bold ${shShortfalls > 0 ? 'text-amber-600' : 'text-slate-400'}">${shShortfalls}</td>
           <td class="p-3 font-bold text-rose-600">${shBlk}</td>
-          <td class="p-3 font-semibold text-slate-800">${shHrs} hrs</td>
-          <td class="p-3 font-semibold text-slate-800">${shCyc} cyc</td>
           <td class="p-3">
             <div class="flex items-center gap-2">
               <div class="w-16 bg-slate-200 rounded-full h-1.5"><div class="bg-blue-600 h-full rounded-full" style="width:${eff}%"></div></div>
@@ -2199,7 +2430,7 @@
         const subList = allSubs.filter(s => s.inc === inc.name);
         const done = subList.filter(s => s.status === 'Completed').length;
         const blk = subList.filter(s => s.status === 'Blocked').length;
-        const audits = historyLogs.filter(h => h.type === '5S_AUDIT' && h.notes.includes(inc.name)).length;
+        const audits = filteredLogs.filter(h => h.type === '5S_AUDIT' && h.notes.includes(inc.name)).length;
         const rate = subList.length === 0 ? 100 : Math.round((done / subList.length) * 100);
 
         const item = document.createElement('div');
@@ -2226,7 +2457,7 @@
       associates.forEach(asc => {
         const subList = allSubs.filter(s => s.assoc === asc.name);
         const done = subList.filter(s => s.status === 'Completed').length;
-        const ext = extraTasks.filter(e => e.assoc === asc.name);
+        const ext = filteredExtras.filter(e => e.assoc === asc.name);
         let hrs = 0, cyc = 0;
         subList.forEach(s => {
           const v = parseFloat(s.loggedVal || 0);
@@ -2286,6 +2517,7 @@
             </span>
           </div>
           <div class="text-xs space-y-1">
+            <div class="text-slate-500">DVP: <strong class="text-teal-700">${parentTask ? parentTask.dvpName : '-'}</strong></div>
             <div class="text-slate-500">Pack: <strong class="text-slate-800">${parentTask ? parentTask.binNo : '-'}</strong></div>
             <div class="text-slate-500">Step: <strong class="text-slate-800">${runningSub ? runningSub.name : 'Ready'}</strong></div>
             <div class="text-slate-500">Logged: <strong class="text-teal-700">${runningSub ? `${runningSub.loggedVal} ${runningSub.unit}` : '0'}</strong></div>
@@ -2358,16 +2590,17 @@
 
       if (!auditor) { alert("Enter your name before signing off 5S."); return; }
 
-      logHistoryEvent("5S_AUDIT", "5S-AUDIT", `${shift} 5S signed off (${score}) by ${auditor}`);
+      logHistoryEvent("5S_AUDIT", "5S-AUDIT", `${shift} 5S signed off (${score}) by ${auditor}`, shift, 0);
       saveState();
       alert(`${shift} 5S Audit submitted (${score}).`);
     }
 
     // HISTORY LOGS
-    function logHistoryEvent(type, taskId, notes) {
+    function logHistoryEvent(type, taskId, notes, shift = '', deltaVal = 0) {
       historyLogs.unshift({
         timestamp: new Date().toLocaleString(),
-        type, taskId, notes
+        isoDate: new Date().toISOString().slice(0, 10),
+        type, taskId, notes, shift, deltaVal
       });
     }
 
@@ -2378,12 +2611,15 @@
         tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">No logs recorded yet.</td></tr>`;
         return;
       }
-      historyLogs.slice(0, 60).forEach(log => {
+      historyLogs.slice(0, 80).forEach(log => {
+        const badgeStyle = log.type === 'SHORTFALL' ? 'bg-amber-100 text-amber-800' :
+                           log.type === 'BLOCKED_3M' ? 'bg-rose-100 text-rose-800' :
+                           'bg-slate-100 text-slate-700';
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-50";
         tr.innerHTML = `
           <td class="p-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${log.timestamp}</td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">${log.type}</span></td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeStyle}">${log.type}</span></td>
           <td class="p-3 font-mono font-bold text-slate-800">${log.taskId}</td>
           <td class="p-3 text-slate-800 font-medium">${log.notes}</td>
         `;
@@ -2399,7 +2635,7 @@
 
     function handleSearch(term) {
       const q = term.toLowerCase().trim();
-      document.querySelectorAll('#col-todo-cards > div, #col-progress-cards > div, #col-blocked-cards > div, #col-completed-cards > div, #dashboard-summary-tbody > tr').forEach(c => {
+      document.querySelectorAll('#col-todo-cards > div, #col-progress-cards > div, #col-blocked-cards > div, #col-completed-cards > div, #dashboard-dvp-accordion > div').forEach(c => {
         c.style.display = c.innerText.toLowerCase().includes(q) ? '' : 'none';
       });
     }
