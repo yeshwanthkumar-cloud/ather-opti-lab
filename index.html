@@ -99,9 +99,9 @@
 
     <div id="content-container" class="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-6 space-y-5 custom-scroll">
       
-      <!-- VIEW 1: CLEAN DASHBOARD (DONUTS ON TOP -> PLANNED SHIFT TASKS -> DVP TABLE BELOW) -->
+      <!-- VIEW 1: CLEAN DASHBOARD -->
       <section id="view-dashboard" class="space-y-5">
-        <!-- TOP SUMMARY BANNER (SINGLE SOURCE OF COUNTS, NO SUBTITLES) -->
+        <!-- TOP SUMMARY BANNER -->
         <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-600 rounded-xl p-4 sm:p-5 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
           <h2 class="text-lg sm:text-xl font-bold">Ather Opti Lab</h2>
           <div class="grid grid-cols-5 sm:flex items-center gap-2 sm:gap-4 bg-white/10 backdrop-blur-sm px-3 sm:px-4 py-2.5 rounded-lg border border-white/10 shrink-0">
@@ -112,7 +112,7 @@
             <div class="hidden sm:block h-7 w-[1px] bg-white/20"></div>
             <div class="text-center px-1 sm:px-2">
               <div id="metric-total-units" class="text-base sm:text-lg font-bold">0</div>
-              <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Packs</div>
+              <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Packs / Tasks</div>
             </div>
             <div class="hidden sm:block h-7 w-[1px] bg-white/20"></div>
             <div class="text-center px-1 sm:px-2">
@@ -132,56 +132,69 @@
           </div>
         </div>
 
-        <!-- 1. 3 PLATFORM DONUT CHARTS ON TOP -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+        <!-- 1. 4 DONUT CHARTS ON TOP (EL, 450, DIESEL, FUNCTIONAL TASKS) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
             <div class="flex items-center justify-between">
               <div class="font-bold text-slate-900">EL Platform</div>
               <span id="el-pack-total" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
             </div>
-            <div class="flex items-center justify-center my-1"><div id="chart-el" class="relative w-28 h-28 flex items-center justify-center"></div></div>
-            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
-              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="el-run">0</span> Running</div>
-              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="el-blk">0</span> Blocked</div>
+            <div class="flex items-center justify-center my-1"><div id="chart-el" class="relative w-24 h-24 flex items-center justify-center"></div></div>
+            <div class="grid grid-cols-3 gap-1 text-center text-[10px]">
+              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="el-run">0</span> Run</div>
+              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="el-blk">0</span> Blk</div>
               <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="el-done">0</span> Done</div>
             </div>
-            <div class="space-y-1 text-xs pt-2.5 border-t border-slate-100">
+            <div class="text-xs pt-2 border-t border-slate-100">
               <div class="flex justify-between text-slate-600"><span>Completion:</span><span id="el-pct" class="font-semibold text-slate-900">0%</span></div>
-              <div class="flex justify-between text-slate-600"><span>Hours / Cycles:</span><span class="font-semibold text-slate-900"><span id="el-hours">0 hrs</span> / <span id="el-cycles">0 cyc</span></span></div>
             </div>
           </div>
 
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
             <div class="flex items-center justify-between">
-              <div class="font-bold text-slate-900">450 / 450X Platform</div>
+              <div class="font-bold text-slate-900">450 / 450X</div>
               <span id="450-pack-total" class="text-xs bg-blue-50 text-blue-700 border border-blue-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
             </div>
-            <div class="flex items-center justify-center my-1"><div id="chart-450" class="relative w-28 h-28 flex items-center justify-center"></div></div>
-            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
-              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="450-run">0</span> Running</div>
-              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="450-blk">0</span> Blocked</div>
+            <div class="flex items-center justify-center my-1"><div id="chart-450" class="relative w-24 h-24 flex items-center justify-center"></div></div>
+            <div class="grid grid-cols-3 gap-1 text-center text-[10px]">
+              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="450-run">0</span> Run</div>
+              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="450-blk">0</span> Blk</div>
               <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="450-done">0</span> Done</div>
             </div>
-            <div class="space-y-1 text-xs pt-2.5 border-t border-slate-100">
+            <div class="text-xs pt-2 border-t border-slate-100">
               <div class="flex justify-between text-slate-600"><span>Completion:</span><span id="450-pct" class="font-semibold text-slate-900">0%</span></div>
-              <div class="flex justify-between text-slate-600"><span>Hours / Cycles:</span><span class="font-semibold text-slate-900"><span id="450-hours">0 hrs</span> / <span id="450-cycles">0 cyc</span></span></div>
             </div>
           </div>
 
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
             <div class="flex items-center justify-between">
-              <div class="font-bold text-slate-900">DIESEL Platform</div>
+              <div class="font-bold text-slate-900">DIESEL</div>
               <span id="diesel-pack-total" class="text-xs bg-amber-50 text-amber-700 border border-amber-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
             </div>
-            <div class="flex items-center justify-center my-1"><div id="chart-diesel" class="relative w-28 h-28 flex items-center justify-center"></div></div>
-            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
-              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="diesel-run">0</span> Running</div>
-              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="diesel-blk">0</span> Blocked</div>
+            <div class="flex items-center justify-center my-1"><div id="chart-diesel" class="relative w-24 h-24 flex items-center justify-center"></div></div>
+            <div class="grid grid-cols-3 gap-1 text-center text-[10px]">
+              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="diesel-run">0</span> Run</div>
+              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="diesel-blk">0</span> Blk</div>
               <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="diesel-done">0</span> Done</div>
             </div>
-            <div class="space-y-1 text-xs pt-2.5 border-t border-slate-100">
+            <div class="text-xs pt-2 border-t border-slate-100">
               <div class="flex justify-between text-slate-600"><span>Completion:</span><span id="diesel-pct" class="font-semibold text-slate-900">0%</span></div>
-              <div class="flex justify-between text-slate-600"><span>Hours / Cycles:</span><span class="font-semibold text-slate-900"><span id="diesel-hours">0 hrs</span> / <span id="diesel-cycles">0 cyc</span></span></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="font-bold text-slate-900">Functional Tasks</div>
+              <span id="functional-pack-total" class="text-xs bg-purple-50 text-purple-700 border border-purple-200 font-semibold px-2 py-0.5 rounded">0 Tasks</span>
+            </div>
+            <div class="flex items-center justify-center my-1"><div id="chart-functional" class="relative w-24 h-24 flex items-center justify-center"></div></div>
+            <div class="grid grid-cols-3 gap-1 text-center text-[10px]">
+              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="functional-run">0</span> Run</div>
+              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="functional-blk">0</span> Blk</div>
+              <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="functional-done">0</span> Done</div>
+            </div>
+            <div class="text-xs pt-2 border-t border-slate-100">
+              <div class="flex justify-between text-slate-600"><span>Completion:</span><span id="functional-pct" class="font-semibold text-slate-900">0%</span></div>
             </div>
           </div>
         </div>
@@ -235,6 +248,7 @@
                 <button onclick="filterDashboardTable('EL')" id="dash-tbl-el" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">EL</button>
                 <button onclick="filterDashboardTable('450')" id="dash-tbl-450" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">450</button>
                 <button onclick="filterDashboardTable('DIESEL')" id="dash-tbl-diesel" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">DIESEL</button>
+                <button onclick="filterDashboardTable('FUNCTIONAL')" id="dash-tbl-functional" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Functional Tasks</button>
               </div>
             </div>
           </div>
@@ -366,9 +380,10 @@
             <button onclick="filterPlannerPlatform('EL')" id="plt-filter-el" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">EL</button>
             <button onclick="filterPlannerPlatform('450')" id="plt-filter-450" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">450 / 450X</button>
             <button onclick="filterPlannerPlatform('DIESEL')" id="plt-filter-diesel" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">DIESEL</button>
+            <button onclick="filterPlannerPlatform('FUNCTIONAL')" id="plt-filter-functional" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Functional Tasks</button>
           </div>
           <button onclick="openCreateFlowModal()" class="w-full sm:w-auto justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs shadow-sm shadow-blue-200 flex items-center gap-1.5">
-            <i data-lucide="plus" class="w-4 h-4"></i> Add Pack to DVP
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Pack / Functional Task
           </button>
         </div>
 
@@ -453,7 +468,7 @@
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div class="font-bold text-slate-900 text-sm">DVP & Battery Pack Completion (TL-1 to TL-10)</div>
-            <span id="perf-proj-count" class="text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded">0 Packs</span>
+            <span id="perf-proj-count" class="text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded">0 Items</span>
           </div>
           <div class="overflow-x-auto custom-scroll">
             <table class="w-full text-xs text-left">
@@ -641,28 +656,29 @@
   <div id="modal-edit-flow" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-bold text-slate-900 text-sm">Edit Pack Flow & Subtasks (TL-1 to TL-10)</h3>
+        <h3 class="font-bold text-slate-900 text-sm">Edit Pack / Functional Task Flow</h3>
         <button onclick="closeModal('modal-edit-flow')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 space-y-3 text-xs overflow-y-auto custom-scroll">
         <input type="hidden" id="edit-flow-id">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">DVP NAME *</label>
+            <label class="font-semibold text-slate-700 block mb-1">DVP / FUNCTIONAL GROUP NAME *</label>
             <input type="text" id="edit-flow-testname" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
           </div>
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">PACK NUMBER (BIN) *</label>
+            <label class="font-semibold text-slate-700 block mb-1">PACK NUMBER / TASK ID *</label>
             <input type="text" id="edit-flow-bin" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">PLATFORM TYPE *</label>
+            <label class="font-semibold text-slate-700 block mb-1">CATEGORY / PLATFORM *</label>
             <select id="edit-flow-platform" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
               <option value="EL">EL</option>
               <option value="450">450 / 450X</option>
               <option value="DIESEL">DIESEL</option>
+              <option value="FUNCTIONAL">Functional Tasks</option>
             </select>
           </div>
           <div>
@@ -714,7 +730,7 @@
   <div id="modal-create-flow" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-bold text-slate-900 text-sm">Add Battery Pack to DVP Program</h3>
+        <h3 class="font-bold text-slate-900 text-sm">Add Battery Pack / Functional Task</h3>
         <button onclick="closeModal('modal-create-flow')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 overflow-y-auto space-y-3.5 text-xs custom-scroll">
@@ -735,28 +751,29 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">DVP NAME *</label>
-            <input type="text" id="flow-test-name" list="existing-dvp-list" placeholder="Select existing DVP or type new DVP name..." class="w-full px-3 py-1.5 border border-teal-300 bg-teal-50/30 rounded font-bold text-slate-900">
+            <label class="font-semibold text-slate-700 block mb-1">DVP / FUNCTIONAL GROUP NAME *</label>
+            <input type="text" id="flow-test-name" list="existing-dvp-list" placeholder="Select existing DVP or type new name..." class="w-full px-3 py-1.5 border border-teal-300 bg-teal-50/30 rounded font-bold text-slate-900">
             <datalist id="existing-dvp-list"></datalist>
           </div>
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">BATTERY PLATFORM TYPE *</label>
+            <label class="font-semibold text-slate-700 block mb-1">CATEGORY / PLATFORM *</label>
             <select id="flow-platform" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
-              <option value="EL">EL Platform</option>
+              <option value="EL">EL</option>
               <option value="450">450 / 450X</option>
               <option value="DIESEL">DIESEL</option>
+              <option value="FUNCTIONAL">Functional Tasks</option>
             </select>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">PACK NUMBER (BIN / PACK ID) *</label>
-            <input type="text" id="flow-bin-no" placeholder="e.g. STB-3955 / EL-Gen-0-97" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+            <label class="font-semibold text-slate-700 block mb-1">PACK NUMBER / TASK REF *</label>
+            <input type="text" id="flow-bin-no" placeholder="e.g. STB-3955 / FUNC-01" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
           </div>
           <div>
             <label class="font-semibold text-slate-700 block mb-1">LEAD ENGINEER *</label>
-            <input type="text" id="flow-lead-eng" placeholder="Validation Engineer Name" class="w-full px-3 py-1.5 border border-slate-200 rounded">
+            <input type="text" id="flow-lead-eng" placeholder="Engineer Name" class="w-full px-3 py-1.5 border border-slate-200 rounded">
           </div>
         </div>
 
@@ -802,12 +819,12 @@
       </div>
       <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2 shrink-0">
         <button onclick="closeModal('modal-create-flow')" class="px-4 py-1.5 border border-slate-200 rounded text-slate-700 font-semibold">Cancel</button>
-        <button onclick="saveNewFlow()" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold">Save Pack Flow</button>
+        <button onclick="saveNewFlow()" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold">Save Flow</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: UPDATE STEP PROGRESS (WITH SETUP/PREP HRS, RUN HRS, SHORTFALL & 3M BLOCKER) -->
+  <!-- MODAL: UPDATE STEP PROGRESS -->
   <div id="modal-log-progress" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between shrink-0">
@@ -857,7 +874,6 @@
           </div>
         </div>
 
-        <!-- SETUP / PREP HRS vs ACTUAL EXECUTION HRS -->
         <div class="grid grid-cols-3 gap-2.5 bg-blue-50/40 p-2.5 rounded-lg border border-blue-100">
           <div>
             <label class="font-bold text-slate-700 block mb-1 text-[11px]">SETUP / START HRS *</label>
@@ -873,7 +889,6 @@
           </div>
         </div>
 
-        <!-- ZERO-WORK ROLLOVER WARNING BOX -->
         <div id="zerowork-details" class="p-3 bg-rose-50 border border-rose-300 rounded-lg space-y-1.5 hidden">
           <div class="flex items-center gap-1.5 font-bold text-rose-900">
             <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-600"></i>
@@ -881,7 +896,6 @@
           </div>
         </div>
 
-        <!-- MANDATORY SHORTFALL REASON BOX -->
         <div id="shortfall-details" class="p-3 bg-amber-50 border border-amber-300 rounded-lg space-y-2 hidden">
           <div class="flex items-center gap-1.5 font-bold text-amber-900">
             <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600"></i>
@@ -901,7 +915,6 @@
           <input type="text" id="log-shortfall-reason" placeholder="Explain why fewer hours/cycles ran..." class="w-full px-3 py-2 border border-amber-300 rounded bg-white">
         </div>
 
-        <!-- MANDATORY 3M BLOCKER REASON BOX -->
         <div id="blocker-details" class="p-3 bg-rose-50 border border-rose-300 rounded-lg space-y-2 hidden">
           <label class="font-bold text-rose-800 block">3M BLOCKER CATEGORY & REASON *</label>
           <select id="log-3m-type" class="w-full px-3 py-2 border border-rose-300 rounded font-semibold text-rose-900 bg-white">
@@ -1029,6 +1042,11 @@
         ]
       }
     ];
+
+    function formatPlatformLabel(plt) {
+      if (plt === 'FUNCTIONAL') return 'Functional Tasks';
+      return plt;
+    }
 
     function getPackStatus(task) {
       const subs = task.subtasks || [];
@@ -1165,7 +1183,7 @@
           "Observations": latestObs,
           "Setup/Prep Hrs": totalSetup,
           "Test Run Output": totalRun,
-          "Platform": t.platform,
+          "Category / Platform": formatPlatformLabel(t.platform),
           "Task ID": t.id
         };
       });
@@ -1302,7 +1320,7 @@
         b.classList.remove('bg-slate-900', 'text-white');
         b.classList.add('bg-slate-100', 'text-slate-700');
       });
-      const idMap = { 'ALL': 'dash-tbl-all', 'EL': 'dash-tbl-el', '450': 'dash-tbl-450', 'DIESEL': 'dash-tbl-diesel' };
+      const idMap = { 'ALL': 'dash-tbl-all', 'EL': 'dash-tbl-el', '450': 'dash-tbl-450', 'DIESEL': 'dash-tbl-diesel', 'FUNCTIONAL': 'dash-tbl-functional' };
       const active = document.getElementById(idMap[plt]);
       if (active) {
         active.classList.add('bg-slate-900', 'text-white');
@@ -1338,12 +1356,13 @@
       document.getElementById('metric-verified-done').innerText = packSummaries.filter(p => p.status === 'Completed').length;
       document.getElementById('metric-blocked-total').innerText = packSummaries.filter(p => p.status === 'Blocked').length;
 
-      // 1. Render Platform Donut Charts on Top
-      renderPlatformCard('EL', 'el');
-      renderPlatformCard('450', '450');
-      renderPlatformCard('DIESEL', 'diesel');
+      // 1. Render 4 Donut Charts on Top (EL, 450, DIESEL, FUNCTIONAL)
+      renderPlatformCard('EL', 'el', 'Packs');
+      renderPlatformCard('450', '450', 'Packs');
+      renderPlatformCard('DIESEL', 'diesel', 'Packs');
+      renderPlatformCard('FUNCTIONAL', 'functional', 'Tasks');
 
-      // 2. Render Planned Tasks per Shift (Simple Count Only)
+      // 2. Render Planned Tasks per Shift
       ['Shift A', 'Shift B', 'Shift C'].forEach(sh => {
         const key = sh.toLowerCase().replace(' ', '-');
         let plannedTasksCount = 0;
@@ -1377,7 +1396,7 @@
       const sortedTasks = [...filteredTasks].sort((a, b) => (a.dvpName || '').localeCompare(b.dvpName || ''));
 
       if (sortedTasks.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">No DVP tasks added yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">No DVP or functional tasks added yet.</td></tr>`;
         return;
       }
 
@@ -1392,13 +1411,14 @@
         const activeStep = subs.find(s => s.status === 'Running') ||
                            subs.find(s => s.status === 'Blocked') ||
                            subs.find(s => !s.isLocked && s.status !== 'Completed') ||
-                           (subDone === subTotal && subTotal > 0 ? { name: 'All TL Steps Done' } : { name: 'TL-1 Ready' });
+                           (subDone === subTotal && subTotal > 0 ? { name: 'All Steps Done' } : { name: 'TL-1 Ready' });
 
         const taskObs = historyLogs.filter(h => h.taskId === t.id);
         const latestObs = taskObs.length > 0 ? taskObs[0].notes : '-';
 
         const pltBadge = t.platform === 'EL' ? 'bg-teal-50 text-teal-700 border-teal-200' :
                          t.platform === '450' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                         t.platform === 'FUNCTIONAL' ? 'bg-purple-50 text-purple-700 border-purple-200' :
                          'bg-amber-50 text-amber-700 border-amber-200';
 
         const statusBadge = packState === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
@@ -1411,7 +1431,7 @@
         tr.innerHTML = `
           <td class="p-3 align-top">
             <div class="font-bold text-slate-900">${t.dvpName}</div>
-            <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-bold border ${pltBadge}">${t.platform}</span>
+            <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-bold border ${pltBadge}">${formatPlatformLabel(t.platform)}</span>
           </td>
           <td class="p-3 align-top whitespace-nowrap">
             <span class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${t.binNo}</span>
@@ -1420,7 +1440,7 @@
           <td class="p-3 align-top">
             <div class="font-semibold text-slate-800">${activeStep.name}</div>
             <button onclick="toggleTableRowExpand('${t.id}')" class="mt-1 px-2 py-0.5 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 border border-slate-200 rounded text-[10px] font-bold inline-flex items-center gap-1">
-              ${isRowExpanded ? '▾ Hide TL-1 to 10' : `▸ View TL-1 to ${subTotal}`}
+              ${isRowExpanded ? '▾ Hide Steps' : `▸ View Steps (${subTotal})`}
             </button>
           </td>
           <td class="p-3 align-top font-mono text-slate-700 whitespace-nowrap">${t.startDate || '-'}</td>
@@ -1458,7 +1478,7 @@
             <td colspan="9" class="p-3 pl-6 border-b border-slate-200">
               <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
                 <div class="px-3 py-1.5 bg-slate-100 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-600 flex justify-between">
-                  <span>TL-1 to TL-${subTotal} — ${t.dvpName} (${t.binNo})</span>
+                  <span>Steps (${subTotal}) — ${t.dvpName} (${t.binNo})</span>
                   <span>Lead: ${t.leadEng || '-'}</span>
                 </div>
                 <div class="divide-y divide-slate-100">
@@ -1490,7 +1510,7 @@
       });
     }
 
-    function renderPlatformCard(platform, prefix) {
+    function renderPlatformCard(platform, prefix, unitLabel = 'Packs') {
       const pltTasks = tasks.filter(t => t.platform === platform);
       const totalPacks = pltTasks.length;
       const runPacks = pltTasks.filter(t => getPackStatus(t) === 'Running').length;
@@ -1499,33 +1519,22 @@
 
       const pct = totalPacks === 0 ? 0 : Math.round((donePacks / totalPacks) * 100);
 
-      let totalHours = 0;
-      let totalCycles = 0;
-      pltTasks.forEach(t => {
-        (t.subtasks || []).forEach(s => {
-          const val = parseFloat(s.loggedVal || 0);
-          if ((s.unit || '').toLowerCase().includes('cyc')) totalCycles += val;
-          else totalHours += val;
-        });
-      });
-
-      document.getElementById(`${prefix}-pack-total`).innerText = `${totalPacks} Packs`;
+      document.getElementById(`${prefix}-pack-total`).innerText = `${totalPacks} ${unitLabel}`;
       document.getElementById(`${prefix}-run`).innerText = runPacks;
       document.getElementById(`${prefix}-blk`).innerText = blkPacks;
       document.getElementById(`${prefix}-done`).innerText = donePacks;
-      document.getElementById(`${prefix}-pct`).innerText = `${pct}% (${donePacks}/${totalPacks} Packs)`;
-      document.getElementById(`${prefix}-hours`).innerText = `${totalHours} hrs`;
-      document.getElementById(`${prefix}-cycles`).innerText = `${totalCycles} cyc`;
+      document.getElementById(`${prefix}-pct`).innerText = `${pct}% (${donePacks}/${totalPacks})`;
 
       const chartEl = document.getElementById(`chart-${prefix}`);
-      const circumference = 2 * Math.PI * 38;
+      const circumference = 2 * Math.PI * 36;
       const strokeDash = (pct / 100) * circumference;
+      const strokeColor = platform === 'FUNCTIONAL' ? '#9333ea' : '#0d9488';
       chartEl.innerHTML = `
         <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-          <circle cx="50" cy="50" r="38" stroke="#f1f5f9" stroke-width="11" fill="none" />
-          <circle cx="50" cy="50" r="38" stroke="${pct > 0 ? '#0d9488' : '#cbd5e1'}" stroke-width="11" stroke-dasharray="${strokeDash} ${circumference}" stroke-linecap="round" fill="none" />
+          <circle cx="50" cy="50" r="36" stroke="#f1f5f9" stroke-width="11" fill="none" />
+          <circle cx="50" cy="50" r="36" stroke="${pct > 0 ? strokeColor : '#cbd5e1'}" stroke-width="11" stroke-dasharray="${strokeDash} ${circumference}" stroke-linecap="round" fill="none" />
         </svg>
-        <span class="absolute text-sm font-bold text-slate-800">${pct}%</span>
+        <span class="absolute text-xs font-bold text-slate-800">${pct}%</span>
       `;
     }
 
@@ -1566,7 +1575,7 @@
               <span class="font-mono font-bold text-slate-900">${task.binNo}</span>
               <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">${st.shift || 'No Shift'}</span>
             </div>
-            <div class="text-[10px] font-bold text-teal-700 uppercase">${task.dvpName}</div>
+            <div class="text-[10px] font-bold text-teal-700 uppercase">${task.dvpName} (${formatPlatformLabel(task.platform)})</div>
             <div class="font-semibold text-slate-800">${st.name}</div>
             <div class="text-[11px] text-slate-500">Stn: <strong class="text-slate-700">${st.station || '-'}</strong> • Shift Tgt: <strong class="text-indigo-700">${st.shiftTarget || 8} ${st.unit}</strong></div>
             <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px]">
@@ -1663,14 +1672,14 @@
       alert("Handover note posted.");
     }
 
-    // TASK PLANNER (GROUPED BY DVP)
+    // TASK PLANNER
     function filterPlannerPlatform(plt) {
       currentPlatformFilter = plt;
       document.querySelectorAll('.plt-filter-btn').forEach(b => {
         b.classList.remove('bg-slate-900', 'text-white');
         b.classList.add('bg-slate-100', 'text-slate-700');
       });
-      const idMap = { 'ALL': 'plt-filter-all', 'EL': 'plt-filter-el', '450': 'plt-filter-450', 'DIESEL': 'plt-filter-diesel' };
+      const idMap = { 'ALL': 'plt-filter-all', 'EL': 'plt-filter-el', '450': 'plt-filter-450', 'DIESEL': 'plt-filter-diesel', 'FUNCTIONAL': 'plt-filter-functional' };
       const btn = document.getElementById(idMap[plt]);
       if (btn) {
         btn.classList.add('bg-slate-900', 'text-white');
@@ -1689,7 +1698,7 @@
       container.innerHTML = '';
 
       if (tasks.length === 0) {
-        container.innerHTML = `<div class="text-center p-8 bg-white border border-slate-200 rounded-xl text-slate-400 text-xs">No DVP flows created yet. Click <strong>Add Pack to DVP</strong> to add packs.</div>`;
+        container.innerHTML = `<div class="text-center p-8 bg-white border border-slate-200 rounded-xl text-slate-400 text-xs">No flows created yet. Click <strong>Add Pack / Functional Task</strong> to create one.</div>`;
         return;
       }
 
@@ -1697,7 +1706,7 @@
       const dvpGroups = groupTasksByDvp(filtered);
 
       if (dvpGroups.length === 0) {
-        container.innerHTML = `<div class="text-center p-8 bg-white border border-slate-200 rounded-xl text-slate-400 text-xs">No packs under this platform filter.</div>`;
+        container.innerHTML = `<div class="text-center p-8 bg-white border border-slate-200 rounded-xl text-slate-400 text-xs">No items under this filter.</div>`;
         return;
       }
 
@@ -1707,17 +1716,18 @@
 
         const badgeColor = grp.platform === 'EL' ? 'bg-teal-100 text-teal-800 border-teal-200' :
                            grp.platform === '450' ? 'bg-blue-100 text-blue-800 border-blue-200' :
+                           grp.platform === 'FUNCTIONAL' ? 'bg-purple-100 text-purple-800 border-purple-200' :
                            'bg-amber-100 text-amber-800 border-amber-200';
 
         section.innerHTML = `
           <div class="p-3.5 bg-slate-100/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeColor}">${grp.platform}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeColor}">${formatPlatformLabel(grp.platform)}</span>
               <h3 class="font-bold text-slate-900 text-sm">${grp.dvpName}</h3>
-              <span class="text-xs font-bold text-purple-700 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded">${grp.packs.length} Packs</span>
+              <span class="text-xs font-bold text-purple-700 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded">${grp.packs.length} Items</span>
             </div>
             <button onclick="openCreateFlowModal('${grp.dvpName.replace(/'/g, "\\'")}', '${grp.platform}')" class="px-2.5 py-1 bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 rounded text-xs font-semibold">
-              + Add Pack to this DVP
+              + Add to this Group
             </button>
           </div>
           <div class="p-3 space-y-3 bg-slate-50/40"></div>
@@ -1960,7 +1970,7 @@
       }
       expandedFlows[task.id] = true;
       expandedTableRows[task.id] = true;
-      logHistoryEvent("EDIT_FLOW", taskId, `Updated flow details and ${updatedSubtasks.length} subtasks`);
+      logHistoryEvent("EDIT_FLOW", taskId, `Updated flow details and ${updatedSubtasks.length} steps`);
       saveState();
       closeModal('modal-edit-flow');
     }
@@ -2029,7 +2039,7 @@
       const priority = document.getElementById('flow-priority').value;
 
       if (!taskId || !binNo || !dvpName) {
-        alert("Enter Task ID, DVP Name, and Pack Number.");
+        alert("Enter Task ID, DVP/Group Name, and Pack Number / Task Ref.");
         return;
       }
 
@@ -2058,7 +2068,7 @@
       });
 
       if (subtasks.length === 0) {
-        alert("Add at least one test step (TL-1 to TL-10).");
+        alert("Add at least one test step.");
         return;
       }
 
@@ -2067,13 +2077,13 @@
       });
 
       expandedFlows[taskId] = true;
-      logHistoryEvent("CREATE_FLOW", taskId, `Added Pack ${binNo} (${platform}) under DVP "${dvpName}" with ${subtasks.length} steps`);
+      logHistoryEvent("CREATE_FLOW", taskId, `Added ${binNo} (${formatPlatformLabel(platform)}) under "${dvpName}" with ${subtasks.length} steps`);
       saveState();
       closeModal('modal-create-flow');
     }
 
     function deleteFlow(taskId) {
-      if (!confirm(`Delete pack flow ${taskId}?`)) return;
+      if (!confirm(`Delete flow ${taskId}?`)) return;
       tasks = tasks.filter(t => t.id !== taskId);
       delete expandedFlows[taskId];
       delete expandedTableRows[taskId];
@@ -2212,7 +2222,7 @@
         }
         if (getPackStatus(task) === 'Completed') {
           task.endDate = new Date().toISOString().slice(0, 10);
-          logHistoryEvent("PACK_COMPLETED", taskId, `All TL steps completed for ${task.binNo} (${task.dvpName}). End date: ${task.endDate}`, currentShift, 0, 0, currentAssoc, currentInc, false);
+          logHistoryEvent("PACK_COMPLETED", taskId, `All steps completed for ${task.binNo} (${task.dvpName}). End date: ${task.endDate}`, currentShift, 0, 0, currentAssoc, currentInc, false);
         }
       }
 
@@ -2389,10 +2399,10 @@
       // 1. Project / Battery Pack TL-1 to TL-10 Progress & Time Spent Table
       const projTbl = document.getElementById('perf-project-table');
       projTbl.innerHTML = '';
-      document.getElementById('perf-proj-count').innerText = `${tasks.length} Packs`;
+      document.getElementById('perf-proj-count').innerText = `${tasks.length} Items`;
 
       if (tasks.length === 0) {
-        projTbl.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">No battery pack projects added yet.</td></tr>`;
+        projTbl.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">No projects added yet.</td></tr>`;
       } else {
         tasks.forEach(t => {
           const subs = t.subtasks || [];
@@ -2411,9 +2421,9 @@
           const tr = document.createElement('tr');
           tr.className = "hover:bg-slate-50";
           tr.innerHTML = `
-            <td class="p-3 font-bold text-slate-900">${t.dvpName} <span class="text-[10px] text-slate-500">(${t.platform})</span></td>
+            <td class="p-3 font-bold text-slate-900">${t.dvpName} <span class="text-[10px] text-slate-500">(${formatPlatformLabel(t.platform)})</span></td>
             <td class="p-3"><span class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${t.binNo}</span></td>
-            <td class="p-3 font-bold text-slate-800">${doneCount} / ${totalCount} TL Tests</td>
+            <td class="p-3 font-bold text-slate-800">${doneCount} / ${totalCount} Steps</td>
             <td class="p-3 min-w-[120px]">
               <div class="flex items-center gap-2">
                 <div class="w-16 bg-slate-200 rounded-full h-1.5"><div class="bg-teal-500 h-full rounded-full" style="width:${pct}%"></div></div>
@@ -2539,7 +2549,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 pt-1">
             <span>Run: <strong class="text-blue-700">${hrs}h / ${cyc}c</strong></span>
             <span>Setup: <strong class="text-amber-700">${setupH}h</strong></span>
-            <span>TL Done: <strong>${done}/${subList.length}</strong> (+${ext.length} Ext)</span>
+            <span>Steps Done: <strong>${done}/${subList.length}</strong> (+${ext.length} Ext)</span>
             <span class="${ascZeroWork > 0 ? 'text-rose-600 font-bold' : ''}">0-Work Passes: <strong>${ascZeroWork}</strong></span>
           </div>
         `;
@@ -2576,8 +2586,8 @@
             </span>
           </div>
           <div class="text-xs space-y-1">
-            <div class="text-slate-500">DVP: <strong class="text-teal-700">${parentTask ? parentTask.dvpName : '-'}</strong></div>
-            <div class="text-slate-500">Pack: <strong class="text-slate-800">${parentTask ? parentTask.binNo : '-'}</strong></div>
+            <div class="text-slate-500">Group: <strong class="text-teal-700">${parentTask ? parentTask.dvpName : '-'}</strong></div>
+            <div class="text-slate-500">Pack / Ref: <strong class="text-slate-800">${parentTask ? parentTask.binNo : '-'}</strong></div>
             <div class="text-slate-500">Step: <strong class="text-slate-800">${runningSub ? runningSub.name : 'Ready'}</strong></div>
             <div class="text-slate-500">Run / Setup: <strong class="text-teal-700">${runningSub ? `${runningSub.loggedVal} ${runningSub.unit} (${runningSub.setupHrs || 0}h setup)` : '0'}</strong></div>
           </div>
