@@ -440,7 +440,7 @@
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Top Performer</div>
             <div id="perf-kpi-top" class="text-sm font-bold text-slate-900 mt-1 truncate">-</div>
-            <div id="perf-kpi-top-sub" class="text-[11px] text-teal-600 font-semibold">0 TL Steps Done</div>
+            <div id="perf-kpi-top-sub" class="text-[11px] text-teal-600 font-semibold">0 Subtasks Done</div>
           </div>
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Shift Target Efficiency</div>
@@ -453,9 +453,9 @@
             <div id="perf-kpi-setup-ratio" class="text-[11px] text-amber-600 font-semibold">Setup Ratio: 0%</div>
           </div>
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Total TL Steps & Cycles</div>
-            <div id="perf-kpi-cycles" class="text-lg font-bold text-slate-900 mt-0.5">0 TL / 0 cyc</div>
-            <div class="text-[11px] text-slate-500">Completed steps & cycles</div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Subtasks & Cycles</div>
+            <div id="perf-kpi-cycles" class="text-lg font-bold text-slate-900 mt-0.5">0 Done / 0 cyc</div>
+            <div class="text-[11px] text-slate-500">Completed subtasks & cycles</div>
           </div>
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Attendance & Zero-Work</div>
@@ -464,10 +464,10 @@
           </div>
         </div>
 
-        <!-- PROJECT / BATTERY PACK TL-1 TO TL-10 PROGRESS & TIME SPENT TABLE -->
+        <!-- PROJECT / BATTERY PACK TL & SUBTASK PROGRESS TABLE -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-            <div class="font-bold text-slate-900 text-sm">DVP & Battery Pack Completion (TL-1 to TL-10)</div>
+            <div class="font-bold text-slate-900 text-sm">DVP & Battery Pack Completion (TL & Subtasks)</div>
             <span id="perf-proj-count" class="text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded">0 Items</span>
           </div>
           <div class="overflow-x-auto custom-scroll">
@@ -476,11 +476,12 @@
                 <tr>
                   <th class="p-3">DVP Name</th>
                   <th class="p-3">Battery Pack (BIN)</th>
-                  <th class="p-3">TL-1 to 10 Tests Done</th>
+                  <th class="p-3">Selected TL</th>
+                  <th class="p-3">Subtasks Done</th>
                   <th class="p-3">Completion %</th>
                   <th class="p-3">Test Run Time</th>
                   <th class="p-3">Setup / Prep Time</th>
-                  <th class="p-3">Total Time on Project</th>
+                  <th class="p-3">Total Time</th>
                 </tr>
               </thead>
               <tbody id="perf-project-table" class="divide-y divide-slate-100"></tbody>
@@ -500,7 +501,7 @@
                 <tr>
                   <th class="p-3">Shift</th>
                   <th class="p-3">Present Staff</th>
-                  <th class="p-3">Tasks / TL Done</th>
+                  <th class="p-3">Subtasks Done</th>
                   <th class="p-3">Test Run Output</th>
                   <th class="p-3">Setup / Prep Hrs</th>
                   <th class="p-3">Passed w/ 0 Work</th>
@@ -667,11 +668,11 @@
             <input type="text" id="edit-flow-testname" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
           </div>
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">PACK NUMBER / TASK ID *</label>
+            <label class="font-semibold text-slate-700 block mb-1">PACK NUMBER / TASK REF *</label>
             <input type="text" id="edit-flow-bin" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">CATEGORY / PLATFORM *</label>
             <select id="edit-flow-platform" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
@@ -680,6 +681,23 @@
               <option value="DIESEL">DIESEL</option>
               <option value="FUNCTIONAL">Functional Tasks</option>
             </select>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">TEST LEVEL (TL) *</label>
+            <select id="edit-flow-tl-select" onchange="toggleCustomTL('edit')" class="w-full px-3 py-1.5 border border-teal-300 bg-teal-50/40 rounded font-bold text-slate-900">
+              <option value="TL-1">TL-1</option>
+              <option value="TL-2">TL-2</option>
+              <option value="TL-3">TL-3</option>
+              <option value="TL-4">TL-4</option>
+              <option value="TL-5">TL-5</option>
+              <option value="TL-6">TL-6</option>
+              <option value="TL-7">TL-7</option>
+              <option value="TL-8">TL-8</option>
+              <option value="TL-9">TL-9</option>
+              <option value="TL-10">TL-10</option>
+              <option value="OTHER">Other TL...</option>
+            </select>
+            <input type="text" id="edit-flow-tl-custom" placeholder="Enter custom TL (e.g. TL-11)" class="mt-1.5 w-full px-3 py-1.5 border border-slate-300 rounded font-semibold hidden">
           </div>
           <div>
             <label class="font-semibold text-slate-700 block mb-1">LEAD ENGINEER *</label>
@@ -712,9 +730,12 @@
         </div>
 
         <div class="pt-3 border-t border-slate-100">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-bold text-slate-800">Sequential Subtasks</span>
-            <button type="button" onclick="addEditSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Step</button>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="font-bold text-slate-800">Subtasks for Selected TL (10 Subtasks)</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="load10SubtasksForTL('edit')" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded text-teal-800 font-semibold">Load 10 Subtasks</button>
+              <button type="button" onclick="addEditSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Subtask</button>
+            </div>
           </div>
           <div id="edit-subtasks-container" class="space-y-2"></div>
         </div>
@@ -726,7 +747,7 @@
     </div>
   </div>
 
-  <!-- MODAL: CREATE MASTER TASK / FLOW -->
+  <!-- MODAL: CREATE MASTER TASK / FLOW (WITH TL-1..10 DROPDOWN + 10 SUBTASKS) -->
   <div id="modal-create-flow" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
@@ -766,10 +787,27 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">PACK NUMBER / TASK REF *</label>
             <input type="text" id="flow-bin-no" placeholder="e.g. STB-3955 / FUNC-01" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">SELECT TEST LEVEL (TL) *</label>
+            <select id="flow-tl-select" onchange="onCreateTLChange()" class="w-full px-3 py-1.5 border border-indigo-300 bg-indigo-50/40 rounded font-bold text-indigo-950">
+              <option value="TL-1">TL-1</option>
+              <option value="TL-2">TL-2</option>
+              <option value="TL-3">TL-3</option>
+              <option value="TL-4">TL-4</option>
+              <option value="TL-5">TL-5</option>
+              <option value="TL-6">TL-6</option>
+              <option value="TL-7">TL-7</option>
+              <option value="TL-8">TL-8</option>
+              <option value="TL-9">TL-9</option>
+              <option value="TL-10">TL-10</option>
+              <option value="OTHER">Other TL...</option>
+            </select>
+            <input type="text" id="flow-tl-custom" oninput="syncSubtaskPrefixesWithTL('create')" placeholder="Type custom TL (e.g. TL-11)" class="mt-1.5 w-full px-3 py-1.5 border border-slate-300 rounded font-semibold hidden">
           </div>
           <div>
             <label class="font-semibold text-slate-700 block mb-1">LEAD ENGINEER *</label>
@@ -801,14 +839,14 @@
 
         <div class="pt-2 border-t border-slate-100">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="font-bold text-slate-800">Test Steps (TL-1 to TL-10)</span>
+            <span class="font-bold text-slate-800">Subtasks Under Selected TL (10 Subtasks)</span>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="loadTL1to10Template()" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded text-teal-800 font-semibold">Load TL-1 to TL-10</button>
-              <button type="button" onclick="addFlowSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Step</button>
+              <button type="button" onclick="load10SubtasksForTL('create')" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded text-teal-800 font-semibold">Load 10 Subtasks</button>
+              <button type="button" onclick="addFlowSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Subtask</button>
             </div>
           </div>
           <div class="grid grid-cols-12 gap-1.5 text-[10px] font-bold text-slate-400 uppercase px-1 mb-1">
-            <div class="col-span-5">Test Name (TL-1 to 10)</div>
+            <div class="col-span-5">Subtask Name (1 to 10)</div>
             <div class="col-span-2">Total</div>
             <div class="col-span-2">Shift Tgt</div>
             <div class="col-span-2">Unit</div>
@@ -830,7 +868,7 @@
       <div class="p-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div>
           <span class="text-[10px] uppercase tracking-wider font-bold text-blue-600">Shift Log</span>
-          <h3 id="log-subtask-title" class="font-bold text-slate-900 text-sm">SUB-700001 | Pre-Capacity</h3>
+          <h3 id="log-subtask-title" class="font-bold text-slate-900 text-sm">SUB-700001 | Subtask 1</h3>
         </div>
         <button onclick="closeModal('modal-log-progress')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
@@ -1167,14 +1205,15 @@
         const subs = t.subtasks || [];
         const done = subs.filter(s => s.status === 'Completed').length;
         const pct = subs.length === 0 ? 0 : Math.round((done / subs.length) * 100);
-        const activeStep = subs.find(s => s.status === 'Running') || subs.find(s => s.status === 'Blocked') || subs.find(s => !s.isLocked && s.status !== 'Completed') || (done === subs.length && subs.length > 0 ? { name: 'All Steps Completed' } : { name: 'Not Started' });
+        const tlLabel = t.testLevel || 'TL-1';
+        const activeStep = subs.find(s => s.status === 'Running') || subs.find(s => s.status === 'Blocked') || subs.find(s => !s.isLocked && s.status !== 'Completed') || (done === subs.length && subs.length > 0 ? { name: 'All Subtasks Done' } : { name: 'Subtask 1 Ready' });
         const totalSetup = subs.reduce((acc, s) => acc + parseFloat(s.setupHrs || 0), 0);
         const totalRun = subs.reduce((acc, s) => acc + parseFloat(s.loggedVal || 0), 0);
         const latestObs = historyLogs.find(h => h.taskId === t.id)?.notes || '';
         return {
           "DVP Name": t.dvpName,
           "Pack Number": t.binNo,
-          "Test Name (TL-1 to 10)": `${activeStep.name} (${done}/${subs.length} Steps)`,
+          "Test Name (TL-1 to 10)": `${tlLabel} — ${activeStep.name} (${done}/${subs.length})`,
           "Start Date": t.startDate || '',
           "End Date": t.endDate || 'Ongoing',
           "Progress": `${pct}%`,
@@ -1195,7 +1234,8 @@
           subRows.push({
             "DVP Name": t.dvpName,
             "Pack Number": t.binNo,
-            "Test Name (TL-1 to 10)": st.name,
+            "Test Level": t.testLevel || 'TL-1',
+            "Subtask Name": st.name,
             "Total Target": st.targetVal,
             "Shift Target": st.shiftTarget || 8,
             "Setup / Prep Hrs": st.setupHrs || 0,
@@ -1211,7 +1251,7 @@
           });
         });
       });
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(subRows.length ? subRows : [{ Info: "No subtasks yet" }]), "TL1_to_TL10_Detail");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(subRows.length ? subRows : [{ Info: "No subtasks yet" }]), "TL_Subtasks_Detail");
 
       const rosterRows = roster.map(r => ({
         "Employee ID": r.id,
@@ -1356,13 +1396,11 @@
       document.getElementById('metric-verified-done').innerText = packSummaries.filter(p => p.status === 'Completed').length;
       document.getElementById('metric-blocked-total').innerText = packSummaries.filter(p => p.status === 'Blocked').length;
 
-      // 1. Render 4 Donut Charts on Top (EL, 450, DIESEL, FUNCTIONAL)
       renderPlatformCard('EL', 'el', 'Packs');
       renderPlatformCard('450', '450', 'Packs');
       renderPlatformCard('DIESEL', 'diesel', 'Packs');
       renderPlatformCard('FUNCTIONAL', 'functional', 'Tasks');
 
-      // 2. Render Planned Tasks per Shift
       ['Shift A', 'Shift B', 'Shift C'].forEach(sh => {
         const key = sh.toLowerCase().replace(' ', '-');
         let plannedTasksCount = 0;
@@ -1377,7 +1415,6 @@
         if (el) el.innerText = plannedTasksCount;
       });
 
-      // 3. Render DVP Status Table Below
       const dvpDropdown = document.getElementById('dash-dvp-dropdown');
       const prevDvpSelection = dvpDropdown.value;
       const uniqueDvps = [...new Set(tasks.map(t => (t.dvpName || '').trim()).filter(Boolean))];
@@ -1407,11 +1444,12 @@
         const pct = subTotal === 0 ? 0 : Math.round((subDone / subTotal) * 100);
         const packState = getPackStatus(t);
         const isRowExpanded = !!expandedTableRows[t.id];
+        const tlLabel = t.testLevel || 'TL-1';
 
         const activeStep = subs.find(s => s.status === 'Running') ||
                            subs.find(s => s.status === 'Blocked') ||
                            subs.find(s => !s.isLocked && s.status !== 'Completed') ||
-                           (subDone === subTotal && subTotal > 0 ? { name: 'All Steps Done' } : { name: 'TL-1 Ready' });
+                           (subDone === subTotal && subTotal > 0 ? { name: 'All Subtasks Done' } : { name: 'Subtask 1 Ready' });
 
         const taskObs = historyLogs.filter(h => h.taskId === t.id);
         const latestObs = taskObs.length > 0 ? taskObs[0].notes : '-';
@@ -1438,9 +1476,12 @@
             <div class="font-mono text-[10px] text-slate-400 mt-1">${t.id}</div>
           </td>
           <td class="p-3 align-top">
-            <div class="font-semibold text-slate-800">${activeStep.name}</div>
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">${tlLabel}</span>
+              <span class="font-semibold text-slate-800">${activeStep.name}</span>
+            </div>
             <button onclick="toggleTableRowExpand('${t.id}')" class="mt-1 px-2 py-0.5 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 border border-slate-200 rounded text-[10px] font-bold inline-flex items-center gap-1">
-              ${isRowExpanded ? '▾ Hide Steps' : `▸ View Steps (${subTotal})`}
+              ${isRowExpanded ? '▾ Hide Subtasks' : `▸ View Subtasks (${subTotal})`}
             </button>
           </td>
           <td class="p-3 align-top font-mono text-slate-700 whitespace-nowrap">${t.startDate || '-'}</td>
@@ -1478,7 +1519,7 @@
             <td colspan="9" class="p-3 pl-6 border-b border-slate-200">
               <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
                 <div class="px-3 py-1.5 bg-slate-100 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-600 flex justify-between">
-                  <span>Steps (${subTotal}) — ${t.dvpName} (${t.binNo})</span>
+                  <span>${tlLabel} Subtasks (${subTotal}) — ${t.dvpName} (${t.binNo})</span>
                   <span>Lead: ${t.leadEng || '-'}</span>
                 </div>
                 <div class="divide-y divide-slate-100">
@@ -1564,6 +1605,7 @@
       let todoCnt = 0, progCnt = 0, blkCnt = 0, compCnt = 0;
 
       tasks.forEach(task => {
+        const tlLabel = task.testLevel || 'TL-1';
         (task.subtasks || []).forEach(st => {
           if (st.isLocked) return;
           if (currentShiftFilter !== 'ALL' && st.shift !== currentShiftFilter) return;
@@ -1572,7 +1614,10 @@
           card.className = "p-3 bg-white border border-slate-200 rounded-lg shadow-2xs space-y-2 text-xs";
           card.innerHTML = `
             <div class="flex items-center justify-between">
-              <span class="font-mono font-bold text-slate-900">${task.binNo}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono font-bold text-slate-900">${task.binNo}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${tlLabel}</span>
+              </div>
               <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">${st.shift || 'No Shift'}</span>
             </div>
             <div class="text-[10px] font-bold text-teal-700 uppercase">${task.dvpName} (${formatPlatformLabel(task.platform)})</div>
@@ -1741,6 +1786,7 @@
           const done = subtasks.filter(s => s.status === 'Completed').length;
           const pct = total === 0 ? 0 : Math.round((done / total) * 100);
           const isExpanded = !!expandedFlows[task.id];
+          const tlLabel = task.testLevel || 'TL-1';
 
           const card = document.createElement('div');
           card.className = "bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden";
@@ -1749,8 +1795,9 @@
             <div class="p-3 bg-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="toggleFlowExpand('${task.id}')" class="px-2.5 py-1 bg-slate-50 border border-slate-300 hover:bg-slate-100 rounded text-[11px] font-bold text-slate-700">
-                  ${isExpanded ? '− Hide' : `+ (${total} Steps)`}
+                  ${isExpanded ? '− Hide' : `+ (${total} Subtasks)`}
                 </button>
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">${tlLabel}</span>
                 <span class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${task.binNo}</span>
                 <span class="font-mono font-bold text-blue-700">${task.id}</span>
                 <span class="px-1.5 py-0.5 rounded font-bold ${task.priority === 'P1' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}">${task.priority}</span>
@@ -1834,7 +1881,7 @@
     function openObservationsModal(taskId) {
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
-      document.getElementById('obs-modal-title').innerText = `${task.dvpName} • ${task.binNo} (${task.id})`;
+      document.getElementById('obs-modal-title').innerText = `${task.dvpName} • ${task.binNo} (${task.testLevel || 'TL-1'})`;
       const container = document.getElementById('obs-modal-content');
       container.innerHTML = '';
 
@@ -1863,6 +1910,58 @@
       document.getElementById('modal-view-observations').classList.add('flex');
     }
 
+    // TL DROPDOWN & 10-SUBTASK GENERATOR HELPERS
+    function getSelectedTL(mode) {
+      const sel = document.getElementById(mode === 'create' ? 'flow-tl-select' : 'edit-flow-tl-select').value;
+      if (sel === 'OTHER') {
+        const custom = document.getElementById(mode === 'create' ? 'flow-tl-custom' : 'edit-flow-tl-custom').value.trim();
+        return custom || 'Other TL';
+      }
+      return sel;
+    }
+
+    function toggleCustomTL(mode) {
+      const sel = document.getElementById(mode === 'create' ? 'flow-tl-select' : 'edit-flow-tl-select').value;
+      const customInput = document.getElementById(mode === 'create' ? 'flow-tl-custom' : 'edit-flow-tl-custom');
+      if (sel === 'OTHER') customInput.classList.remove('hidden');
+      else customInput.classList.add('hidden');
+    }
+
+    function onCreateTLChange() {
+      toggleCustomTL('create');
+      syncSubtaskPrefixesWithTL('create');
+    }
+
+    function syncSubtaskPrefixesWithTL(mode) {
+      const tl = getSelectedTL(mode);
+      const containerId = mode === 'create' ? '#flow-subtasks-container' : '#edit-subtasks-container';
+      const inputSelector = mode === 'create' ? '.sub-name' : '.edit-sub-name';
+      document.querySelectorAll(`${containerId} ${inputSelector}`).forEach((inp, idx) => {
+        const val = inp.value;
+        const colonIdx = val.indexOf(':');
+        if (colonIdx !== -1 && val.slice(0, colonIdx).includes('Subtask')) {
+          inp.value = `${tl} | Subtask ${idx + 1}:${val.slice(colonIdx + 1)}`;
+        }
+      });
+    }
+
+    function load10SubtasksForTL(mode) {
+      const tl = getSelectedTL(mode);
+      if (mode === 'create') {
+        const container = document.getElementById('flow-subtasks-container');
+        container.innerHTML = '';
+        for (let i = 1; i <= 10; i++) {
+          addFlowSubtaskRow(`${tl} | Subtask ${i}: `, 24, 8, "Hours");
+        }
+      } else {
+        const container = document.getElementById('edit-subtasks-container');
+        container.innerHTML = '';
+        for (let i = 1; i <= 10; i++) {
+          addEditSubtaskRow(`${tl} | Subtask ${i}: `, 24, 8, "Hours");
+        }
+      }
+    }
+
     // EDIT FLOW & SUBTASKS
     function openEditFlowModal(taskId) {
       const task = tasks.find(t => t.id === taskId);
@@ -1878,6 +1977,20 @@
       document.getElementById('edit-flow-background').value = task.background || '';
       document.getElementById('edit-flow-objective').value = task.objective || '';
 
+      const tlVal = task.testLevel || 'TL-1';
+      const tlSelect = document.getElementById('edit-flow-tl-select');
+      const tlCustom = document.getElementById('edit-flow-tl-custom');
+      const standardTLs = ['TL-1','TL-2','TL-3','TL-4','TL-5','TL-6','TL-7','TL-8','TL-9','TL-10'];
+      if (standardTLs.includes(tlVal)) {
+        tlSelect.value = tlVal;
+        tlCustom.classList.add('hidden');
+        tlCustom.value = '';
+      } else {
+        tlSelect.value = 'OTHER';
+        tlCustom.classList.remove('hidden');
+        tlCustom.value = tlVal;
+      }
+
       const subContainer = document.getElementById('edit-subtasks-container');
       subContainer.innerHTML = '';
       (task.subtasks || []).forEach(st => {
@@ -1891,6 +2004,8 @@
     function addEditSubtaskRow(name = '', target = 24, shiftTarget = 8, unit = 'Hours', existingId = '', loggedVal = 0, setupHrs = 0, status = 'To Do', date = '', shift = 'Shift A', station = 'Chamber-1', assoc = 'Unassigned', inc = 'Unassigned') {
       const container = document.getElementById('edit-subtasks-container');
       const idx = container.children.length + 1;
+      const tl = getSelectedTL('edit');
+      const defaultName = name || `${tl} | Subtask ${idx}: `;
       const row = document.createElement('div');
       row.className = "grid grid-cols-12 items-center gap-1.5 text-xs";
       row.dataset.subId = existingId || `SUB-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -1904,7 +2019,7 @@
       row.dataset.inc = inc;
 
       row.innerHTML = `
-        <input type="text" placeholder="TL-${idx}" value="${name}" class="edit-sub-name col-span-5 px-2 py-1.5 border border-slate-200 rounded font-medium">
+        <input type="text" placeholder="Subtask ${idx}" value="${defaultName}" class="edit-sub-name col-span-5 px-2 py-1.5 border border-slate-200 rounded font-medium">
         <input type="number" title="Total Target" value="${target}" class="edit-sub-target col-span-2 px-2 py-1.5 border border-slate-200 rounded">
         <input type="number" title="Shift Target" value="${shiftTarget}" class="edit-sub-shift-target col-span-2 px-2 py-1.5 border border-indigo-200 bg-indigo-50/40 rounded font-semibold">
         <select class="edit-sub-unit col-span-2 px-1.5 py-1.5 border border-slate-200 rounded">
@@ -1923,6 +2038,7 @@
       task.binNo = document.getElementById('edit-flow-bin').value.trim();
       task.platform = document.getElementById('edit-flow-platform').value;
       task.dvpName = document.getElementById('edit-flow-testname').value.trim();
+      task.testLevel = getSelectedTL('edit');
       task.leadEng = document.getElementById('edit-flow-lead').value.trim();
       task.startDate = document.getElementById('edit-flow-start').value;
       task.endDate = document.getElementById('edit-flow-end').value;
@@ -1970,7 +2086,7 @@
       }
       expandedFlows[task.id] = true;
       expandedTableRows[task.id] = true;
-      logHistoryEvent("EDIT_FLOW", taskId, `Updated flow details and ${updatedSubtasks.length} steps`);
+      logHistoryEvent("EDIT_FLOW", taskId, `Updated ${task.testLevel} flow and ${updatedSubtasks.length} subtasks`);
       saveState();
       closeModal('modal-edit-flow');
     }
@@ -1982,6 +2098,9 @@
       document.getElementById('flow-bin-no').value = '';
       document.getElementById('flow-test-name').value = prefillDvp;
       document.getElementById('flow-platform').value = prefillPlatform;
+      document.getElementById('flow-tl-select').value = 'TL-1';
+      document.getElementById('flow-tl-custom').value = '';
+      document.getElementById('flow-tl-custom').classList.add('hidden');
       document.getElementById('flow-lead-eng').value = '';
       document.getElementById('flow-start-date').value = today;
       document.getElementById('flow-drive-link').value = '';
@@ -1992,29 +2111,21 @@
       const uniqueDvps = [...new Set(tasks.map(t => t.dvpName).filter(Boolean))];
       datalist.innerHTML = uniqueDvps.map(d => `<option value="${d}">`).join('');
 
-      const container = document.getElementById('flow-subtasks-container');
-      container.innerHTML = '';
-      addFlowSubtaskRow("TL-1: ", 24, 8, "Hours");
+      load10SubtasksForTL('create');
 
       document.getElementById('modal-create-flow').classList.remove('hidden');
       document.getElementById('modal-create-flow').classList.add('flex');
     }
 
-    function loadTL1to10Template() {
-      const container = document.getElementById('flow-subtasks-container');
-      container.innerHTML = '';
-      for (let i = 1; i <= 10; i++) {
-        addFlowSubtaskRow(`TL-${i}: `, 24, 8, "Hours");
-      }
-    }
-
     function addFlowSubtaskRow(name = '', target = 24, shiftTarget = 8, unit = 'Hours') {
       const container = document.getElementById('flow-subtasks-container');
       const idx = container.children.length + 1;
+      const tl = getSelectedTL('create');
+      const defaultName = name || `${tl} | Subtask ${idx}: `;
       const row = document.createElement('div');
       row.className = "grid grid-cols-12 items-center gap-1.5 text-xs";
       row.innerHTML = `
-        <input type="text" placeholder="TL-${idx}: Test Name" value="${name}" class="sub-name col-span-5 px-2 py-1.5 border border-slate-200 rounded font-medium">
+        <input type="text" placeholder="Subtask ${idx}" value="${defaultName}" class="sub-name col-span-5 px-2 py-1.5 border border-slate-200 rounded font-medium">
         <input type="number" placeholder="Total" value="${target}" class="sub-target col-span-2 px-2 py-1.5 border border-slate-200 rounded">
         <input type="number" placeholder="Shift" value="${shiftTarget}" class="sub-shift-target col-span-2 px-2 py-1.5 border border-indigo-200 bg-indigo-50/40 rounded font-semibold">
         <select class="sub-unit col-span-2 px-1.5 py-1.5 border border-slate-200 rounded">
@@ -2031,6 +2142,7 @@
       const binNo = document.getElementById('flow-bin-no').value.trim();
       const platform = document.getElementById('flow-platform').value;
       const dvpName = document.getElementById('flow-test-name').value.trim();
+      const testLevel = getSelectedTL('create');
       const leadEng = document.getElementById('flow-lead-eng').value.trim();
       const startDate = document.getElementById('flow-start-date').value;
       const driveLink = document.getElementById('flow-drive-link').value.trim();
@@ -2068,16 +2180,16 @@
       });
 
       if (subtasks.length === 0) {
-        alert("Add at least one test step.");
+        alert("Add at least one subtask.");
         return;
       }
 
       tasks.unshift({
-        id: taskId, binNo, platform, dvpName, leadEng, startDate, endDate: '', driveLink, background, objective, priority, subtasks
+        id: taskId, binNo, platform, dvpName, testLevel, leadEng, startDate, endDate: '', driveLink, background, objective, priority, subtasks
       });
 
       expandedFlows[taskId] = true;
-      logHistoryEvent("CREATE_FLOW", taskId, `Added ${binNo} (${formatPlatformLabel(platform)}) under "${dvpName}" with ${subtasks.length} steps`);
+      logHistoryEvent("CREATE_FLOW", taskId, `Added ${binNo} [${testLevel}] (${formatPlatformLabel(platform)}) under "${dvpName}" with ${subtasks.length} subtasks`);
       saveState();
       closeModal('modal-create-flow');
     }
@@ -2222,7 +2334,7 @@
         }
         if (getPackStatus(task) === 'Completed') {
           task.endDate = new Date().toISOString().slice(0, 10);
-          logHistoryEvent("PACK_COMPLETED", taskId, `All steps completed for ${task.binNo} (${task.dvpName}). End date: ${task.endDate}`, currentShift, 0, 0, currentAssoc, currentInc, false);
+          logHistoryEvent("PACK_COMPLETED", taskId, `All subtasks completed for ${task.binNo} (${task.dvpName}). End date: ${task.endDate}`, currentShift, 0, 0, currentAssoc, currentInc, false);
         }
       }
 
@@ -2369,7 +2481,7 @@
       });
       filteredExtras.forEach(e => totalRunHours += parseFloat(e.hours || 0));
 
-      const completedTLSteps = allSubs.filter(s => s.status === 'Completed').length;
+      const completedSubtasks = allSubs.filter(s => s.status === 'Completed').length;
       const totalZeroWorkPasses = filteredLogs.filter(l => l.type === 'ZERO_WORK_ROLLOVER').length;
       const attainmentPct = totalTarget === 0 ? 0 : Math.min(100, Math.round(((totalRunHours + totalCycles) / totalTarget) * 100));
       const setupRatio = (totalRunHours + totalSetupHours) === 0 ? 0 : Math.round((totalSetupHours / (totalRunHours + totalSetupHours)) * 100);
@@ -2380,7 +2492,7 @@
       document.getElementById('perf-kpi-avg').innerText = `${attainmentPct}%`;
       document.getElementById('perf-kpi-hours').innerText = `${totalRunHours}h Run / ${totalSetupHours}h Setup`;
       document.getElementById('perf-kpi-setup-ratio').innerText = `Setup Ratio: ${setupRatio}%`;
-      document.getElementById('perf-kpi-cycles').innerText = `${completedTLSteps} TL / ${totalCycles} cyc`;
+      document.getElementById('perf-kpi-cycles').innerText = `${completedSubtasks} Done / ${totalCycles} cyc`;
       document.getElementById('perf-kpi-att').innerText = `${attRate}% Present`;
       document.getElementById('perf-kpi-zerowork').innerText = `${totalZeroWorkPasses} Zero-Work Passes`;
 
@@ -2394,15 +2506,15 @@
         }
       });
       document.getElementById('perf-kpi-top').innerText = bestName;
-      document.getElementById('perf-kpi-top-sub').innerText = bestScore > 0 ? `${bestScore} TL / Tasks Done` : '0 Completed';
+      document.getElementById('perf-kpi-top-sub').innerText = bestScore > 0 ? `${bestScore} Subtasks Done` : '0 Completed';
 
-      // 1. Project / Battery Pack TL-1 to TL-10 Progress & Time Spent Table
+      // 1. Project / Battery Pack TL & Subtask Progress Table
       const projTbl = document.getElementById('perf-project-table');
       projTbl.innerHTML = '';
       document.getElementById('perf-proj-count').innerText = `${tasks.length} Items`;
 
       if (tasks.length === 0) {
-        projTbl.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">No projects added yet.</td></tr>`;
+        projTbl.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">No projects added yet.</td></tr>`;
       } else {
         tasks.forEach(t => {
           const subs = t.subtasks || [];
@@ -2423,7 +2535,8 @@
           tr.innerHTML = `
             <td class="p-3 font-bold text-slate-900">${t.dvpName} <span class="text-[10px] text-slate-500">(${formatPlatformLabel(t.platform)})</span></td>
             <td class="p-3"><span class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${t.binNo}</span></td>
-            <td class="p-3 font-bold text-slate-800">${doneCount} / ${totalCount} Steps</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">${t.testLevel || 'TL-1'}</span></td>
+            <td class="p-3 font-bold text-slate-800">${doneCount} / ${totalCount} Subtasks</td>
             <td class="p-3 min-w-[120px]">
               <div class="flex items-center gap-2">
                 <div class="w-16 bg-slate-200 rounded-full h-1.5"><div class="bg-teal-500 h-full rounded-full" style="width:${pct}%"></div></div>
@@ -2511,7 +2624,7 @@
           <div class="w-full bg-slate-200 rounded-full h-1.5"><div class="bg-blue-600 h-full rounded-full" style="width:${rate}%"></div></div>
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 pt-1">
             <span>Shift: <strong>${inc.defaultShift}</strong></span>
-            <span>Tasks Done: <strong>${done}/${subList.length}</strong> (${blk} Blk)</span>
+            <span>Subtasks Done: <strong>${done}/${subList.length}</strong> (${blk} Blk)</span>
             <span class="${incZeroWork > 0 ? 'text-rose-600 font-bold' : ''}">0-Work Passes: <strong>${incZeroWork}</strong></span>
             <span>5S Audits: <strong>${audits}</strong></span>
           </div>
@@ -2549,7 +2662,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 pt-1">
             <span>Run: <strong class="text-blue-700">${hrs}h / ${cyc}c</strong></span>
             <span>Setup: <strong class="text-amber-700">${setupH}h</strong></span>
-            <span>Steps Done: <strong>${done}/${subList.length}</strong> (+${ext.length} Ext)</span>
+            <span>Subtasks Done: <strong>${done}/${subList.length}</strong> (+${ext.length} Ext)</span>
             <span class="${ascZeroWork > 0 ? 'text-rose-600 font-bold' : ''}">0-Work Passes: <strong>${ascZeroWork}</strong></span>
           </div>
         `;
@@ -2587,8 +2700,8 @@
           </div>
           <div class="text-xs space-y-1">
             <div class="text-slate-500">Group: <strong class="text-teal-700">${parentTask ? parentTask.dvpName : '-'}</strong></div>
-            <div class="text-slate-500">Pack / Ref: <strong class="text-slate-800">${parentTask ? parentTask.binNo : '-'}</strong></div>
-            <div class="text-slate-500">Step: <strong class="text-slate-800">${runningSub ? runningSub.name : 'Ready'}</strong></div>
+            <div class="text-slate-500">Pack / TL: <strong class="text-slate-800">${parentTask ? `${parentTask.binNo} (${parentTask.testLevel || 'TL-1'})` : '-'}</strong></div>
+            <div class="text-slate-500">Subtask: <strong class="text-slate-800">${runningSub ? runningSub.name : 'Ready'}</strong></div>
             <div class="text-slate-500">Run / Setup: <strong class="text-teal-700">${runningSub ? `${runningSub.loggedVal} ${runningSub.unit} (${runningSub.setupHrs || 0}h setup)` : '0'}</strong></div>
           </div>
           <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
