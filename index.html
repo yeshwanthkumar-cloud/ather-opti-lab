@@ -371,7 +371,7 @@
         </div>
       </section>
 
-      <!-- VIEW 3: TASK PLANNER (GROUPED BY DVP) -->
+      <!-- VIEW 3: TASK PLANNER (GROUPED BY DVP + TL TEMPLATE BUILDER) -->
       <section id="view-planner" class="space-y-4 hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap items-center gap-2">
@@ -382,9 +382,14 @@
             <button onclick="filterPlannerPlatform('DIESEL')" id="plt-filter-diesel" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">DIESEL</button>
             <button onclick="filterPlannerPlatform('FUNCTIONAL')" id="plt-filter-functional" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Functional Tasks</button>
           </div>
-          <button onclick="openCreateFlowModal()" class="w-full sm:w-auto justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs shadow-sm shadow-blue-200 flex items-center gap-1.5">
-            <i data-lucide="plus" class="w-4 h-4"></i> Add Pack / Functional Task
-          </button>
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <button onclick="openTLTemplatesModal()" class="flex-1 sm:flex-initial justify-center px-3.5 py-2 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-300 font-semibold rounded-lg text-xs flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4"></i> Create / Edit TL Flows (TL-1 to 10)
+            </button>
+            <button onclick="openCreateFlowModal()" class="flex-1 sm:flex-initial justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs shadow-sm shadow-blue-200 flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add Pack / Functional Task
+            </button>
+          </div>
         </div>
 
         <div id="planner-tasks-list" class="space-y-5"></div>
@@ -476,7 +481,7 @@
                 <tr>
                   <th class="p-3">DVP Name</th>
                   <th class="p-3">Battery Pack (BIN)</th>
-                  <th class="p-3">Selected TL</th>
+                  <th class="p-3">TL & Test Name</th>
                   <th class="p-3">Subtasks Done</th>
                   <th class="p-3">Completion %</th>
                   <th class="p-3">Test Run Time</th>
@@ -598,6 +603,67 @@
     </nav>
   </main>
 
+  <!-- MODAL: CREATE / EDIT REUSABLE TL TEST FLOW TEMPLATES (TL-1 TO TL-10) -->
+  <div id="modal-tl-templates" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider font-bold text-teal-600">Standard Test Flow Library</span>
+          <h3 class="font-bold text-slate-900 text-sm">Create / Edit Test Flow Templates (TL-1 to TL-10)</h3>
+        </div>
+        <button onclick="closeModal('modal-tl-templates')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs custom-scroll">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">SELECT TL TO CONFIGURE *</label>
+            <select id="tpl-tl-select" onchange="loadTemplateIntoEditor()" class="w-full px-3 py-2 border border-indigo-300 bg-white rounded font-bold text-indigo-950">
+              <option value="TL-1">TL-1</option>
+              <option value="TL-2">TL-2</option>
+              <option value="TL-3">TL-3</option>
+              <option value="TL-4">TL-4</option>
+              <option value="TL-5">TL-5</option>
+              <option value="TL-6">TL-6</option>
+              <option value="TL-7">TL-7</option>
+              <option value="TL-8">TL-8</option>
+              <option value="TL-9">TL-9</option>
+              <option value="TL-10">TL-10</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">STANDARD TEST NAME FOR THIS TL *</label>
+            <input type="text" id="tpl-test-name" placeholder="e.g. Pre-Capacity & Thermal Cycle" class="w-full px-3 py-2 border border-slate-300 bg-white rounded font-semibold text-slate-900">
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-slate-800">Saved Subtasks for Selected TL (Up to 10 Subtasks)</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="populate10TemplateRows()" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded text-teal-800 font-semibold">Reset 10 Rows</button>
+              <button type="button" onclick="addTemplateSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Row</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-12 gap-1.5 text-[10px] font-bold text-slate-400 uppercase px-1 mb-1">
+            <div class="col-span-5">Subtask Name</div>
+            <div class="col-span-2">Total</div>
+            <div class="col-span-2">Shift Tgt</div>
+            <div class="col-span-2">Unit</div>
+            <div class="col-span-1"></div>
+          </div>
+          <div id="tpl-subtasks-container" class="space-y-2"></div>
+        </div>
+      </div>
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between shrink-0">
+        <span id="tpl-saved-status" class="text-[11px] font-semibold text-emerald-700"></span>
+        <div class="flex items-center gap-2">
+          <button onclick="closeModal('modal-tl-templates')" class="px-4 py-1.5 border border-slate-200 rounded text-slate-700 font-semibold">Close</button>
+          <button onclick="saveTLTemplate()" class="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded font-semibold">Save TL Template</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: EXTRA TASK DONE -->
   <div id="modal-extra-task" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
@@ -664,8 +730,8 @@
         <input type="hidden" id="edit-flow-id">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">DVP / FUNCTIONAL GROUP NAME *</label>
-            <input type="text" id="edit-flow-testname" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+            <label class="font-semibold text-slate-700 block mb-1">DVP / GROUP NAME *</label>
+            <input type="text" id="edit-flow-dvpname" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
           </div>
           <div>
             <label class="font-semibold text-slate-700 block mb-1">PACK NUMBER / TASK REF *</label>
@@ -683,8 +749,8 @@
             </select>
           </div>
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">TEST LEVEL (TL) *</label>
-            <select id="edit-flow-tl-select" onchange="toggleCustomTL('edit')" class="w-full px-3 py-1.5 border border-teal-300 bg-teal-50/40 rounded font-bold text-slate-900">
+            <label class="font-semibold text-slate-700 block mb-1">SELECT TL *</label>
+            <select id="edit-flow-tl-select" onchange="onEditTLChange()" class="w-full px-3 py-1.5 border border-indigo-300 bg-indigo-50/40 rounded font-bold text-indigo-950">
               <option value="TL-1">TL-1</option>
               <option value="TL-2">TL-2</option>
               <option value="TL-3">TL-3</option>
@@ -697,14 +763,18 @@
               <option value="TL-10">TL-10</option>
               <option value="OTHER">Other TL...</option>
             </select>
-            <input type="text" id="edit-flow-tl-custom" placeholder="Enter custom TL (e.g. TL-11)" class="mt-1.5 w-full px-3 py-1.5 border border-slate-300 rounded font-semibold hidden">
+            <input type="text" id="edit-flow-tl-custom" placeholder="Custom TL" class="mt-1.5 w-full px-3 py-1.5 border border-slate-300 rounded font-semibold hidden">
           </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">TEST NAME *</label>
+            <input type="text" id="edit-flow-testname" placeholder="e.g. Pre-Capacity" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">LEAD ENGINEER *</label>
             <input type="text" id="edit-flow-lead" class="w-full px-3 py-1.5 border border-slate-200 rounded">
           </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">START DATE</label>
             <input type="date" id="edit-flow-start" class="w-full px-3 py-1.5 border border-slate-200 rounded">
@@ -731,9 +801,9 @@
 
         <div class="pt-3 border-t border-slate-100">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="font-bold text-slate-800">Subtasks for Selected TL (10 Subtasks)</span>
+            <span class="font-bold text-slate-800">Subtasks for Selected TL</span>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="load10SubtasksForTL('edit')" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded text-teal-800 font-semibold">Load 10 Subtasks</button>
+              <button type="button" onclick="applySavedTLTemplate('edit')" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded text-teal-800 font-semibold">Load Saved TL Subtasks</button>
               <button type="button" onclick="addEditSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Subtask</button>
             </div>
           </div>
@@ -747,7 +817,7 @@
     </div>
   </div>
 
-  <!-- MODAL: CREATE MASTER TASK / FLOW (WITH TL-1..10 DROPDOWN + 10 SUBTASKS) -->
+  <!-- MODAL: CREATE MASTER TASK / FLOW (WITH DVP, TL DROPDOWN & TEST NAME) -->
   <div id="modal-create-flow" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
@@ -772,8 +842,8 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">DVP / FUNCTIONAL GROUP NAME *</label>
-            <input type="text" id="flow-test-name" list="existing-dvp-list" placeholder="Select existing DVP or type new name..." class="w-full px-3 py-1.5 border border-teal-300 bg-teal-50/30 rounded font-bold text-slate-900">
+            <label class="font-semibold text-slate-700 block mb-1">DVP / GROUP NAME *</label>
+            <input type="text" id="flow-dvp-name" list="existing-dvp-list" placeholder="Select existing DVP or type new DVP..." class="w-full px-3 py-1.5 border border-teal-300 bg-teal-50/30 rounded font-bold text-slate-900">
             <datalist id="existing-dvp-list"></datalist>
           </div>
           <div>
@@ -793,8 +863,8 @@
             <input type="text" id="flow-bin-no" placeholder="e.g. STB-3955 / FUNC-01" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
           </div>
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">SELECT TEST LEVEL (TL) *</label>
-            <select id="flow-tl-select" onchange="onCreateTLChange()" class="w-full px-3 py-1.5 border border-indigo-300 bg-indigo-50/40 rounded font-bold text-indigo-950">
+            <label class="font-semibold text-slate-700 block mb-1">SELECT TL (AUTO-LOADS SUBTASKS) *</label>
+            <select id="flow-tl-select" onchange="onCreateTLChange()" class="w-full px-3 py-1.5 border border-indigo-300 bg-indigo-50/50 rounded font-bold text-indigo-950">
               <option value="TL-1">TL-1</option>
               <option value="TL-2">TL-2</option>
               <option value="TL-3">TL-3</option>
@@ -807,21 +877,25 @@
               <option value="TL-10">TL-10</option>
               <option value="OTHER">Other TL...</option>
             </select>
-            <input type="text" id="flow-tl-custom" oninput="syncSubtaskPrefixesWithTL('create')" placeholder="Type custom TL (e.g. TL-11)" class="mt-1.5 w-full px-3 py-1.5 border border-slate-300 rounded font-semibold hidden">
+            <input type="text" id="flow-tl-custom" placeholder="Type custom TL (e.g. TL-11)" class="mt-1.5 w-full px-3 py-1.5 border border-slate-300 rounded font-semibold hidden">
           </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">TEST NAME *</label>
+            <input type="text" id="flow-test-name" placeholder="e.g. Pre-Capacity / Thermal" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">LEAD ENGINEER *</label>
             <input type="text" id="flow-lead-eng" placeholder="Engineer Name" class="w-full px-3 py-1.5 border border-slate-200 rounded">
           </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">START DATE *</label>
             <input type="date" id="flow-start-date" class="w-full px-3 py-1.5 border border-slate-200 rounded">
           </div>
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">GOOGLE DRIVE FOLDER LINK</label>
+            <label class="font-semibold text-slate-700 block mb-1">GOOGLE DRIVE LINK</label>
             <input type="url" id="flow-drive-link" placeholder="https://drive.google.com/..." class="w-full px-3 py-1.5 border border-slate-200 rounded">
           </div>
         </div>
@@ -839,9 +913,9 @@
 
         <div class="pt-2 border-t border-slate-100">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="font-bold text-slate-800">Subtasks Under Selected TL (10 Subtasks)</span>
+            <span class="font-bold text-slate-800">Subtasks Under Selected TL (1 to 10)</span>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="load10SubtasksForTL('create')" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded text-teal-800 font-semibold">Load 10 Subtasks</button>
+              <button type="button" onclick="applySavedTLTemplate('create')" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded text-teal-800 font-semibold">Reload Saved TL Subtasks</button>
               <button type="button" onclick="addFlowSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Subtask</button>
             </div>
           </div>
@@ -1032,6 +1106,7 @@
     let historyLogs = JSON.parse(localStorage.getItem('ather_history') || '[]');
     let extraTasks = JSON.parse(localStorage.getItem('ather_extra_tasks') || '[]');
     let fiveSState = JSON.parse(localStorage.getItem('ather_5s_state') || '{}');
+    let tlTemplates = JSON.parse(localStorage.getItem('ather_tl_templates') || '{}');
     let expandedFlows = JSON.parse(localStorage.getItem('ather_expanded_flows') || '{}');
     let expandedTableRows = JSON.parse(localStorage.getItem('ather_expanded_tbl_rows') || '{}');
 
@@ -1116,6 +1191,7 @@
       localStorage.setItem('ather_history', JSON.stringify(historyLogs));
       localStorage.setItem('ather_extra_tasks', JSON.stringify(extraTasks));
       localStorage.setItem('ather_5s_state', JSON.stringify(fiveSState));
+      localStorage.setItem('ather_tl_templates', JSON.stringify(tlTemplates));
       localStorage.setItem('ather_expanded_flows', JSON.stringify(expandedFlows));
       localStorage.setItem('ather_expanded_tbl_rows', JSON.stringify(expandedTableRows));
       renderAllViews();
@@ -1139,7 +1215,7 @@
             'Prefer': 'return=minimal'
           },
           body: JSON.stringify({
-            payload: { tasks, roster, historyLogs, extraTasks, fiveSState },
+            payload: { tasks, roster, historyLogs, extraTasks, fiveSState, tlTemplates },
             updated_at: new Date().toISOString()
           })
         });
@@ -1172,20 +1248,22 @@
         const rows = await res.json();
         const data = rows && rows[0] ? rows[0].payload : null;
 
-        if (data && ((data.tasks && data.tasks.length > 0) || (data.roster && data.roster.length > 0))) {
+        if (data && ((data.tasks && data.tasks.length > 0) || (data.roster && data.roster.length > 0) || (data.tlTemplates && Object.keys(data.tlTemplates).length > 0))) {
           tasks = data.tasks || tasks;
           roster = data.roster || roster;
           historyLogs = data.historyLogs || historyLogs;
           extraTasks = data.extraTasks || extraTasks;
           fiveSState = data.fiveSState || fiveSState;
+          tlTemplates = data.tlTemplates || tlTemplates;
 
           localStorage.setItem('ather_tasks', JSON.stringify(tasks));
           localStorage.setItem('ather_roster', JSON.stringify(roster));
           localStorage.setItem('ather_history', JSON.stringify(historyLogs));
           localStorage.setItem('ather_extra_tasks', JSON.stringify(extraTasks));
           localStorage.setItem('ather_5s_state', JSON.stringify(fiveSState));
+          localStorage.setItem('ather_tl_templates', JSON.stringify(tlTemplates));
           renderAllViews();
-        } else if ((!data || Object.keys(data).length === 0) && (tasks.length > 0 || roster.length > 0)) {
+        } else if ((!data || Object.keys(data).length === 0) && (tasks.length > 0 || roster.length > 0 || Object.keys(tlTemplates).length > 0)) {
           await pushToSupabase();
         }
         indicator.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
@@ -1206,6 +1284,7 @@
         const done = subs.filter(s => s.status === 'Completed').length;
         const pct = subs.length === 0 ? 0 : Math.round((done / subs.length) * 100);
         const tlLabel = t.testLevel || 'TL-1';
+        const testTitle = t.testTitle || '';
         const activeStep = subs.find(s => s.status === 'Running') || subs.find(s => s.status === 'Blocked') || subs.find(s => !s.isLocked && s.status !== 'Completed') || (done === subs.length && subs.length > 0 ? { name: 'All Subtasks Done' } : { name: 'Subtask 1 Ready' });
         const totalSetup = subs.reduce((acc, s) => acc + parseFloat(s.setupHrs || 0), 0);
         const totalRun = subs.reduce((acc, s) => acc + parseFloat(s.loggedVal || 0), 0);
@@ -1213,7 +1292,7 @@
         return {
           "DVP Name": t.dvpName,
           "Pack Number": t.binNo,
-          "Test Name (TL-1 to 10)": `${tlLabel} — ${activeStep.name} (${done}/${subs.length})`,
+          "Test Name (TL-1 to 10)": `${tlLabel}${testTitle ? ' - ' + testTitle : ''} | ${activeStep.name} (${done}/${subs.length})`,
           "Start Date": t.startDate || '',
           "End Date": t.endDate || 'Ongoing',
           "Progress": `${pct}%`,
@@ -1235,6 +1314,7 @@
             "DVP Name": t.dvpName,
             "Pack Number": t.binNo,
             "Test Level": t.testLevel || 'TL-1',
+            "Test Name": t.testTitle || '',
             "Subtask Name": st.name,
             "Total Target": st.targetVal,
             "Shift Target": st.shiftTarget || 8,
@@ -1263,7 +1343,7 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rosterRows.length ? rosterRows : [{ Info: "No roster yet" }]), "Roster_Attendance");
 
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(historyLogs.length ? historyLogs : [{ Info: "No logs yet" }]), "Audit_Logs");
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([{ StateJSON: JSON.stringify({ tasks, roster, historyLogs, extraTasks, fiveSState }) }]), "System_State");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([{ StateJSON: JSON.stringify({ tasks, roster, historyLogs, extraTasks, fiveSState, tlTemplates }) }]), "System_State");
 
       XLSX.writeFile(wb, `Ather_Opti_Lab_${new Date().toISOString().slice(0,10)}.xlsx`);
     }
@@ -1289,6 +1369,7 @@
               historyLogs = parsed.historyLogs || [];
               extraTasks = parsed.extraTasks || [];
               fiveSState = parsed.fiveSState || {};
+              tlTemplates = parsed.tlTemplates || {};
               saveState(true);
               alert("Full lab data restored and synced!");
               return;
@@ -1346,6 +1427,93 @@
         document.getElementById('mobile-backdrop').classList.add('hidden');
       }
       if (window.lucide) lucide.createIcons();
+    }
+
+    // REUSABLE TL FLOW TEMPLATES (TL-1 TO TL-10)
+    function openTLTemplatesModal() {
+      document.getElementById('tpl-tl-select').value = 'TL-1';
+      document.getElementById('tpl-saved-status').innerText = '';
+      loadTemplateIntoEditor();
+      document.getElementById('modal-tl-templates').classList.remove('hidden');
+      document.getElementById('modal-tl-templates').classList.add('flex');
+    }
+
+    function loadTemplateIntoEditor() {
+      const tl = document.getElementById('tpl-tl-select').value;
+      const existing = tlTemplates[tl];
+      document.getElementById('tpl-test-name').value = existing ? (existing.testTitle || '') : '';
+      document.getElementById('tpl-saved-status').innerText = existing ? `Loaded saved template (${(existing.subtasks || []).length} subtasks)` : 'No saved template yet for ' + tl;
+      const container = document.getElementById('tpl-subtasks-container');
+      container.innerHTML = '';
+
+      if (existing && existing.subtasks && existing.subtasks.length > 0) {
+        existing.subtasks.forEach(s => addTemplateSubtaskRow(s.name, s.targetVal, s.shiftTarget, s.unit));
+      } else {
+        populate10TemplateRows();
+      }
+    }
+
+    function populate10TemplateRows() {
+      const tl = document.getElementById('tpl-tl-select').value;
+      const container = document.getElementById('tpl-subtasks-container');
+      container.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        addTemplateSubtaskRow(`${tl} - Subtask ${i}`, 24, 8, 'Hours');
+      }
+    }
+
+    function addTemplateSubtaskRow(name = '', target = 24, shiftTarget = 8, unit = 'Hours') {
+      const container = document.getElementById('tpl-subtasks-container');
+      const idx = container.children.length + 1;
+      const tl = document.getElementById('tpl-tl-select').value;
+      const row = document.createElement('div');
+      row.className = "grid grid-cols-12 items-center gap-1.5 text-xs";
+      row.innerHTML = `
+        <input type="text" placeholder="Subtask ${idx}" value="${name || `${tl} - Subtask ${idx}`}" class="tpl-sub-name col-span-5 px-2 py-1.5 border border-slate-200 rounded font-medium">
+        <input type="number" value="${target}" class="tpl-sub-target col-span-2 px-2 py-1.5 border border-slate-200 rounded">
+        <input type="number" value="${shiftTarget}" class="tpl-sub-shift col-span-2 px-2 py-1.5 border border-indigo-200 bg-indigo-50/40 rounded font-semibold">
+        <select class="tpl-sub-unit col-span-2 px-1.5 py-1.5 border border-slate-200 rounded">
+          <option value="Hours" ${unit === 'Hours' ? 'selected' : ''}>Hrs</option>
+          <option value="Cycles" ${unit === 'Cycles' ? 'selected' : ''}>Cyc</option>
+        </select>
+        <button type="button" onclick="this.parentElement.remove()" class="col-span-1 py-1 text-rose-600 hover:bg-rose-50 rounded font-bold">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function saveTLTemplate() {
+      const tl = document.getElementById('tpl-tl-select').value;
+      const testTitle = document.getElementById('tpl-test-name').value.trim();
+      const rows = document.querySelectorAll('#tpl-subtasks-container > div');
+      const subtasks = [];
+      rows.forEach(r => {
+        const name = r.querySelector('.tpl-sub-name').value.trim();
+        const targetVal = parseFloat(r.querySelector('.tpl-sub-target').value) || 1;
+        const shiftTarget = parseFloat(r.querySelector('.tpl-sub-shift').value) || 8;
+        const unit = r.querySelector('.tpl-sub-unit').value;
+        if (name) subtasks.push({ name, targetVal, shiftTarget, unit });
+      });
+
+      if (subtasks.length === 0) {
+        alert("Add at least one subtask before saving.");
+        return;
+      }
+
+      tlTemplates[tl] = { testTitle, subtasks };
+      document.getElementById('tpl-saved-status').innerText = `Saved ${tl} (${subtasks.length} subtasks) to cloud!`;
+      saveState();
+    }
+
+    function populateTLDropdownOptions(selectId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const curVal = sel.value || 'TL-1';
+      const standardTLs = ['TL-1','TL-2','TL-3','TL-4','TL-5','TL-6','TL-7','TL-8','TL-9','TL-10'];
+      sel.innerHTML = standardTLs.map(tl => {
+        const tpl = tlTemplates[tl];
+        const label = tpl ? `${tl}${tpl.testTitle ? ' — ' + tpl.testTitle : ''} (${tpl.subtasks.length} saved)` : tl;
+        return `<option value="${tl}" ${curVal === tl ? 'selected' : ''}>${label}</option>`;
+      }).join('') + `<option value="OTHER" ${curVal === 'OTHER' ? 'selected' : ''}>Other TL...</option>`;
     }
 
     // DASHBOARD & MASTER 9-COLUMN DVP TABLE
@@ -1445,6 +1613,7 @@
         const packState = getPackStatus(t);
         const isRowExpanded = !!expandedTableRows[t.id];
         const tlLabel = t.testLevel || 'TL-1';
+        const testTitle = t.testTitle || '';
 
         const activeStep = subs.find(s => s.status === 'Running') ||
                            subs.find(s => s.status === 'Blocked') ||
@@ -1476,10 +1645,11 @@
             <div class="font-mono text-[10px] text-slate-400 mt-1">${t.id}</div>
           </td>
           <td class="p-3 align-top">
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">${tlLabel}</span>
-              <span class="font-semibold text-slate-800">${activeStep.name}</span>
+              <span class="font-bold text-slate-900">${testTitle || activeStep.name}</span>
             </div>
+            ${testTitle ? `<div class="text-[11px] text-slate-600 mt-0.5">Active: ${activeStep.name}</div>` : ''}
             <button onclick="toggleTableRowExpand('${t.id}')" class="mt-1 px-2 py-0.5 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 border border-slate-200 rounded text-[10px] font-bold inline-flex items-center gap-1">
               ${isRowExpanded ? '▾ Hide Subtasks' : `▸ View Subtasks (${subTotal})`}
             </button>
@@ -1519,7 +1689,7 @@
             <td colspan="9" class="p-3 pl-6 border-b border-slate-200">
               <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
                 <div class="px-3 py-1.5 bg-slate-100 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-600 flex justify-between">
-                  <span>${tlLabel} Subtasks (${subTotal}) — ${t.dvpName} (${t.binNo})</span>
+                  <span>${tlLabel}${testTitle ? ' — ' + testTitle : ''} (${subTotal} Subtasks) • ${t.binNo}</span>
                   <span>Lead: ${t.leadEng || '-'}</span>
                 </div>
                 <div class="divide-y divide-slate-100">
@@ -1620,7 +1790,7 @@
               </div>
               <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">${st.shift || 'No Shift'}</span>
             </div>
-            <div class="text-[10px] font-bold text-teal-700 uppercase">${task.dvpName} (${formatPlatformLabel(task.platform)})</div>
+            <div class="text-[10px] font-bold text-teal-700 uppercase">${task.dvpName}${task.testTitle ? ' • ' + task.testTitle : ''}</div>
             <div class="font-semibold text-slate-800">${st.name}</div>
             <div class="text-[11px] text-slate-500">Stn: <strong class="text-slate-700">${st.station || '-'}</strong> • Shift Tgt: <strong class="text-indigo-700">${st.shiftTarget || 8} ${st.unit}</strong></div>
             <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px]">
@@ -1743,7 +1913,7 @@
       container.innerHTML = '';
 
       if (tasks.length === 0) {
-        container.innerHTML = `<div class="text-center p-8 bg-white border border-slate-200 rounded-xl text-slate-400 text-xs">No flows created yet. Click <strong>Add Pack / Functional Task</strong> to create one.</div>`;
+        container.innerHTML = `<div class="text-center p-8 bg-white border border-slate-200 rounded-xl text-slate-400 text-xs">No flows created yet. First configure your <strong>TL Flows (TL-1 to 10)</strong> or click <strong>Add Pack / Functional Task</strong>.</div>`;
         return;
       }
 
@@ -1797,10 +1967,10 @@
                 <button onclick="toggleFlowExpand('${task.id}')" class="px-2.5 py-1 bg-slate-50 border border-slate-300 hover:bg-slate-100 rounded text-[11px] font-bold text-slate-700">
                   ${isExpanded ? '− Hide' : `+ (${total} Subtasks)`}
                 </button>
-                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">${tlLabel}</span>
                 <span class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${task.binNo}</span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">${tlLabel}</span>
+                ${task.testTitle ? `<span class="font-bold text-slate-900">${task.testTitle}</span>` : ''}
                 <span class="font-mono font-bold text-blue-700">${task.id}</span>
-                <span class="px-1.5 py-0.5 rounded font-bold ${task.priority === 'P1' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}">${task.priority}</span>
                 ${task.driveLink ? `<a href="${task.driveLink}" target="_blank" class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-semibold">📁 Drive</a>` : ''}
               </div>
 
@@ -1910,7 +2080,7 @@
       document.getElementById('modal-view-observations').classList.add('flex');
     }
 
-    // TL DROPDOWN & 10-SUBTASK GENERATOR HELPERS
+    // TL DROPDOWN & AUTO-POPULATE SUBTASKS FROM SAVED TEMPLATES
     function getSelectedTL(mode) {
       const sel = document.getElementById(mode === 'create' ? 'flow-tl-select' : 'edit-flow-tl-select').value;
       if (sel === 'OTHER') {
@@ -1920,44 +2090,49 @@
       return sel;
     }
 
-    function toggleCustomTL(mode) {
-      const sel = document.getElementById(mode === 'create' ? 'flow-tl-select' : 'edit-flow-tl-select').value;
-      const customInput = document.getElementById(mode === 'create' ? 'flow-tl-custom' : 'edit-flow-tl-custom');
+    function onCreateTLChange() {
+      const sel = document.getElementById('flow-tl-select').value;
+      const customInput = document.getElementById('flow-tl-custom');
+      if (sel === 'OTHER') customInput.classList.remove('hidden');
+      else customInput.classList.add('hidden');
+
+      applySavedTLTemplate('create');
+    }
+
+    function onEditTLChange() {
+      const sel = document.getElementById('edit-flow-tl-select').value;
+      const customInput = document.getElementById('edit-flow-tl-custom');
       if (sel === 'OTHER') customInput.classList.remove('hidden');
       else customInput.classList.add('hidden');
     }
 
-    function onCreateTLChange() {
-      toggleCustomTL('create');
-      syncSubtaskPrefixesWithTL('create');
-    }
-
-    function syncSubtaskPrefixesWithTL(mode) {
+    function applySavedTLTemplate(mode) {
       const tl = getSelectedTL(mode);
-      const containerId = mode === 'create' ? '#flow-subtasks-container' : '#edit-subtasks-container';
-      const inputSelector = mode === 'create' ? '.sub-name' : '.edit-sub-name';
-      document.querySelectorAll(`${containerId} ${inputSelector}`).forEach((inp, idx) => {
-        const val = inp.value;
-        const colonIdx = val.indexOf(':');
-        if (colonIdx !== -1 && val.slice(0, colonIdx).includes('Subtask')) {
-          inp.value = `${tl} | Subtask ${idx + 1}:${val.slice(colonIdx + 1)}`;
-        }
-      });
-    }
+      const saved = tlTemplates[tl];
+      const testNameInput = document.getElementById(mode === 'create' ? 'flow-test-name' : 'edit-flow-testname');
+      if (saved && saved.testTitle) {
+        testNameInput.value = saved.testTitle;
+      }
 
-    function load10SubtasksForTL(mode) {
-      const tl = getSelectedTL(mode);
       if (mode === 'create') {
         const container = document.getElementById('flow-subtasks-container');
         container.innerHTML = '';
-        for (let i = 1; i <= 10; i++) {
-          addFlowSubtaskRow(`${tl} | Subtask ${i}: `, 24, 8, "Hours");
+        if (saved && saved.subtasks && saved.subtasks.length > 0) {
+          saved.subtasks.forEach(s => addFlowSubtaskRow(s.name, s.targetVal, s.shiftTarget, s.unit));
+        } else {
+          for (let i = 1; i <= 10; i++) {
+            addFlowSubtaskRow(`${tl} - Subtask ${i}`, 24, 8, "Hours");
+          }
         }
       } else {
         const container = document.getElementById('edit-subtasks-container');
         container.innerHTML = '';
-        for (let i = 1; i <= 10; i++) {
-          addEditSubtaskRow(`${tl} | Subtask ${i}: `, 24, 8, "Hours");
+        if (saved && saved.subtasks && saved.subtasks.length > 0) {
+          saved.subtasks.forEach(s => addEditSubtaskRow(s.name, s.targetVal, s.shiftTarget, s.unit));
+        } else {
+          for (let i = 1; i <= 10; i++) {
+            addEditSubtaskRow(`${tl} - Subtask ${i}`, 24, 8, "Hours");
+          }
         }
       }
     }
@@ -1966,10 +2141,13 @@
     function openEditFlowModal(taskId) {
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
+      populateTLDropdownOptions('edit-flow-tl-select');
+
       document.getElementById('edit-flow-id').value = task.id;
       document.getElementById('edit-flow-bin').value = task.binNo;
       document.getElementById('edit-flow-platform').value = task.platform;
-      document.getElementById('edit-flow-testname').value = task.dvpName;
+      document.getElementById('edit-flow-dvpname').value = task.dvpName;
+      document.getElementById('edit-flow-testname').value = task.testTitle || '';
       document.getElementById('edit-flow-lead').value = task.leadEng || '';
       document.getElementById('edit-flow-start').value = task.startDate || '';
       document.getElementById('edit-flow-end').value = task.endDate || '';
@@ -2005,7 +2183,7 @@
       const container = document.getElementById('edit-subtasks-container');
       const idx = container.children.length + 1;
       const tl = getSelectedTL('edit');
-      const defaultName = name || `${tl} | Subtask ${idx}: `;
+      const defaultName = name || `${tl} - Subtask ${idx}`;
       const row = document.createElement('div');
       row.className = "grid grid-cols-12 items-center gap-1.5 text-xs";
       row.dataset.subId = existingId || `SUB-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -2037,8 +2215,9 @@
       if (!task) return;
       task.binNo = document.getElementById('edit-flow-bin').value.trim();
       task.platform = document.getElementById('edit-flow-platform').value;
-      task.dvpName = document.getElementById('edit-flow-testname').value.trim();
+      task.dvpName = document.getElementById('edit-flow-dvpname').value.trim();
       task.testLevel = getSelectedTL('edit');
+      task.testTitle = document.getElementById('edit-flow-testname').value.trim();
       task.leadEng = document.getElementById('edit-flow-lead').value.trim();
       task.startDate = document.getElementById('edit-flow-start').value;
       task.endDate = document.getElementById('edit-flow-end').value;
@@ -2086,21 +2265,23 @@
       }
       expandedFlows[task.id] = true;
       expandedTableRows[task.id] = true;
-      logHistoryEvent("EDIT_FLOW", taskId, `Updated ${task.testLevel} flow and ${updatedSubtasks.length} subtasks`);
+      logHistoryEvent("EDIT_FLOW", taskId, `Updated ${task.testLevel} (${task.testTitle}) and ${updatedSubtasks.length} subtasks`);
       saveState();
       closeModal('modal-edit-flow');
     }
 
     // CREATE FLOW MODAL
     function openCreateFlowModal(prefillDvp = '', prefillPlatform = 'EL') {
+      populateTLDropdownOptions('flow-tl-select');
       const today = new Date().toISOString().slice(0,10);
       document.getElementById('flow-task-id').value = `TSK-${Math.floor(100000 + Math.random() * 900000)}`;
       document.getElementById('flow-bin-no').value = '';
-      document.getElementById('flow-test-name').value = prefillDvp;
+      document.getElementById('flow-dvp-name').value = prefillDvp;
       document.getElementById('flow-platform').value = prefillPlatform;
       document.getElementById('flow-tl-select').value = 'TL-1';
       document.getElementById('flow-tl-custom').value = '';
       document.getElementById('flow-tl-custom').classList.add('hidden');
+      document.getElementById('flow-test-name').value = '';
       document.getElementById('flow-lead-eng').value = '';
       document.getElementById('flow-start-date').value = today;
       document.getElementById('flow-drive-link').value = '';
@@ -2111,7 +2292,7 @@
       const uniqueDvps = [...new Set(tasks.map(t => t.dvpName).filter(Boolean))];
       datalist.innerHTML = uniqueDvps.map(d => `<option value="${d}">`).join('');
 
-      load10SubtasksForTL('create');
+      applySavedTLTemplate('create');
 
       document.getElementById('modal-create-flow').classList.remove('hidden');
       document.getElementById('modal-create-flow').classList.add('flex');
@@ -2121,7 +2302,7 @@
       const container = document.getElementById('flow-subtasks-container');
       const idx = container.children.length + 1;
       const tl = getSelectedTL('create');
-      const defaultName = name || `${tl} | Subtask ${idx}: `;
+      const defaultName = name || `${tl} - Subtask ${idx}`;
       const row = document.createElement('div');
       row.className = "grid grid-cols-12 items-center gap-1.5 text-xs";
       row.innerHTML = `
@@ -2141,8 +2322,9 @@
       const taskId = document.getElementById('flow-task-id').value.trim();
       const binNo = document.getElementById('flow-bin-no').value.trim();
       const platform = document.getElementById('flow-platform').value;
-      const dvpName = document.getElementById('flow-test-name').value.trim();
+      const dvpName = document.getElementById('flow-dvp-name').value.trim();
       const testLevel = getSelectedTL('create');
+      const testTitle = document.getElementById('flow-test-name').value.trim();
       const leadEng = document.getElementById('flow-lead-eng').value.trim();
       const startDate = document.getElementById('flow-start-date').value;
       const driveLink = document.getElementById('flow-drive-link').value.trim();
@@ -2185,11 +2367,11 @@
       }
 
       tasks.unshift({
-        id: taskId, binNo, platform, dvpName, testLevel, leadEng, startDate, endDate: '', driveLink, background, objective, priority, subtasks
+        id: taskId, binNo, platform, dvpName, testLevel, testTitle, leadEng, startDate, endDate: '', driveLink, background, objective, priority, subtasks
       });
 
       expandedFlows[taskId] = true;
-      logHistoryEvent("CREATE_FLOW", taskId, `Added ${binNo} [${testLevel}] (${formatPlatformLabel(platform)}) under "${dvpName}" with ${subtasks.length} subtasks`);
+      logHistoryEvent("CREATE_FLOW", taskId, `Added ${binNo} [${testLevel}${testTitle ? ' - ' + testTitle : ''}] (${formatPlatformLabel(platform)}) under "${dvpName}" with ${subtasks.length} subtasks`);
       saveState();
       closeModal('modal-create-flow');
     }
@@ -2211,7 +2393,7 @@
       saveState();
     }
 
-    // LOGGING: SETUP / PREP TIME, EXECUTION WORKED, ZERO-WORK ROLLOVER & 3M BLOCKER
+    // LOGGING
     function openLogModal(taskId, subtaskId) {
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
@@ -2535,7 +2717,7 @@
           tr.innerHTML = `
             <td class="p-3 font-bold text-slate-900">${t.dvpName} <span class="text-[10px] text-slate-500">(${formatPlatformLabel(t.platform)})</span></td>
             <td class="p-3"><span class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${t.binNo}</span></td>
-            <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">${t.testLevel || 'TL-1'}</span></td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">${t.testLevel || 'TL-1'}</span> <span class="font-semibold text-slate-800 ml-1">${t.testTitle || ''}</span></td>
             <td class="p-3 font-bold text-slate-800">${doneCount} / ${totalCount} Subtasks</td>
             <td class="p-3 min-w-[120px]">
               <div class="flex items-center gap-2">
