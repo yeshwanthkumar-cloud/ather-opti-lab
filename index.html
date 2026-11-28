@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ather Opti Lab - Daily Work Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex h-screen overflow-hidden text-sm">
+
+  <!-- MOBILE SIDEBAR BACKDROP -->
+  <div id="mobile-backdrop" onclick="toggleMobileMenu()" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 w-64 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 select-none z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <div>
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-teal-500 text-white flex items-center justify-center font-bold text-base shadow-sm shadow-teal-200">A</div>
+          <div>
+            <div class="font-bold text-slate-900 leading-tight">ATHER <span class="text-[10px] bg-teal-50 text-teal-700 font-semibold px-1.5 py-0.5 rounded border border-teal-200">OPTI LAB</span></div>
+            <div class="text-[11px] text-slate-500">Daily Work Management</div>
+          </div>
+        </div>
+        <button onclick="toggleMobileMenu()" class="lg:hidden text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <nav class="p-3 space-y-1">
+        <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 px-3 py-1">Core Modules</div>
+        <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-teal-50 text-teal-700 transition-colors font-medium">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+        </button>
+        <button onclick="switchView('shift-ops')" id="nav-shift-ops" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
+          <i data-lucide="kanban" class="w-4 h-4"></i> Shift Ops & 5S Check
+        </button>
+        <button onclick="switchView('planner')" id="nav-planner" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
+          <div class="flex items-center gap-3"><i data-lucide="calendar-range" class="w-4 h-4"></i> Task Planner</div>
+          <span class="text-[10px] bg-teal-100 text-teal-800 font-bold px-1.5 py-0.5 rounded">GATED</span>
+        </button>
+        <button onclick="switchView('roster')" id="nav-roster" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
+          <i data-lucide="calendar-check-2" class="w-4 h-4"></i> 30-Day Shift Roster
+        </button>
+
+        <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 px-3 pt-3 pb-1">Shop Floor</div>
+        <button onclick="switchView('performance')" id="nav-performance" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
+          <i data-lucide="trending-up" class="w-4 h-4"></i> Performance Matrix
+        </button>
+        <button onclick="switchView('lab-view')" id="nav-lab-view" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
+          <i data-lucide="cpu" class="w-4 h-4"></i> Lab Floor View (18 Stn)
+        </button>
+        <button onclick="switchView('history')" id="nav-history" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
+          <i data-lucide="history" class="w-4 h-4"></i> Audit & Handover Logs
+        </button>
+      </nav>
+    </div>
+
+    <div class="p-3 border-t border-slate-100 bg-slate-50">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="sync-indicator" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="sync-status-text" class="text-[11px] font-semibold text-slate-700">Supabase Live</span>
+        </div>
+        <button onclick="syncFromSupabase(true)" title="Sync Now" class="p-1.5 hover:bg-slate-200 rounded text-slate-600 transition">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN VIEWPORT -->
+  <main class="flex-1 flex flex-col overflow-hidden bg-slate-50">
+    <header class="bg-white border-b border-slate-200 px-4 lg:px-6 py-3 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-1.5 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <h1 id="view-title" class="text-sm lg:text-base font-bold text-slate-900">Dashboard Overview</h1>
+        <span class="hidden sm:inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">3-Shift Active</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Search BIN, Task ID..." class="px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs w-32 sm:w-48 focus:outline-none focus:border-teal-500">
+        <button onclick="importFromExcel()" title="Restore from .xlsx" class="px-2.5 py-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i> <span class="hidden md:inline">Load .xlsx</span>
+        </button>
+        <button onclick="exportExcel()" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Download .xlsx</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="content-container" class="flex-1 overflow-y-auto p-4 lg:p-6 space-y-6 custom-scroll">
+      
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="space-y-6">
+        <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-600 rounded-xl p-5 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="text-[10px] tracking-widest uppercase font-semibold text-blue-100">Daily Operations Summary</div>
+            <h2 class="text-xl font-bold mt-0.5">Ather Opti Lab Executive Console</h2>
+          </div>
+          <div class="flex items-center gap-4 bg-white/10 backdrop-blur-sm px-4 py-2.5 rounded-lg border border-white/10 shrink-0">
+            <div class="text-center px-2">
+              <div id="metric-total-units" class="text-lg font-bold">0</div>
+              <div class="text-[10px] uppercase tracking-wider text-blue-100">Total Packs</div>
+            </div>
+            <div class="h-7 w-[1px] bg-white/20"></div>
+            <div class="text-center px-2">
+              <div id="metric-verified-done" class="text-lg font-bold text-emerald-300">0</div>
+              <div class="text-[10px] uppercase tracking-wider text-blue-100">Packs Done</div>
+            </div>
+            <div class="h-7 w-[1px] bg-white/20"></div>
+            <div class="text-center px-2">
+              <div id="metric-blocked-total" class="text-lg font-bold text-rose-300">0</div>
+              <div class="text-[10px] uppercase tracking-wider text-blue-100">Packs Blocked</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 PACK-WISE METRIC CARDS -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 lg:gap-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Packs To Do</div>
+              <div id="stat-todo" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+            </div>
+            <div class="p-2.5 bg-slate-50 text-slate-500 rounded-lg"><i data-lucide="layers" class="w-5 h-5"></i></div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Packs Running</div>
+              <div id="stat-progress" class="text-2xl font-bold text-blue-600 mt-1">0</div>
+            </div>
+            <div class="p-2.5 bg-blue-50 text-blue-600 rounded-lg"><i data-lucide="timer" class="w-5 h-5"></i></div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Packs Blocked (3M)</div>
+              <div id="stat-blocked" class="text-2xl font-bold text-rose-600 mt-1">0</div>
+            </div>
+            <div class="p-2.5 bg-rose-50 text-rose-600 rounded-lg"><i data-lucide="alert-triangle" class="w-5 h-5"></i></div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Packs Completed</div>
+              <div id="stat-completed" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
+            </div>
+            <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="check-circle" class="w-5 h-5"></i></div>
+          </div>
+        </div>
+
+        <!-- Shift Workload Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span><span class="font-bold text-slate-900">Shift A Packs</span></div>
+              <span id="shift-a-count" class="text-xs bg-slate-100 px-2 py-0.5 rounded font-semibold text-slate-700">0 Packs</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="p-2 bg-blue-50/60 rounded border border-blue-100"><div id="shift-a-active" class="font-bold text-blue-700">0</div><div class="text-[10px] text-slate-500">RUNNING</div></div>
+              <div class="p-2 bg-rose-50/60 rounded border border-rose-100"><div id="shift-a-blocked" class="font-bold text-rose-700">0</div><div class="text-[10px] text-slate-500">BLOCKED</div></div>
+              <div class="p-2 bg-emerald-50/60 rounded border border-emerald-100"><div id="shift-a-done" class="font-bold text-emerald-700">0</div><div class="text-[10px] text-slate-500">DONE</div></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span><span class="font-bold text-slate-900">Shift B Packs</span></div>
+              <span id="shift-b-count" class="text-xs bg-slate-100 px-2 py-0.5 rounded font-semibold text-slate-700">0 Packs</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="p-2 bg-indigo-50/60 rounded border border-indigo-100"><div id="shift-b-active" class="font-bold text-indigo-700">0</div><div class="text-[10px] text-slate-500">RUNNING</div></div>
+              <div class="p-2 bg-rose-50/60 rounded border border-rose-100"><div id="shift-b-blocked" class="font-bold text-rose-700">0</div><div class="text-[10px] text-slate-500">BLOCKED</div></div>
+              <div class="p-2 bg-emerald-50/60 rounded border border-emerald-100"><div id="shift-b-done" class="font-bold text-emerald-700">0</div><div class="text-[10px] text-slate-500">DONE</div></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span><span class="font-bold text-slate-900">Shift C Packs</span></div>
+              <span id="shift-c-count" class="text-xs bg-slate-100 px-2 py-0.5 rounded font-semibold text-slate-700">0 Packs</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="p-2 bg-purple-50/60 rounded border border-purple-100"><div id="shift-c-active" class="font-bold text-purple-700">0</div><div class="text-[10px] text-slate-500">RUNNING</div></div>
+              <div class="p-2 bg-rose-50/60 rounded border border-rose-100"><div id="shift-c-blocked" class="font-bold text-rose-700">0</div><div class="text-[10px] text-slate-500">BLOCKED</div></div>
+              <div class="p-2 bg-emerald-50/60 rounded border border-emerald-100"><div id="shift-c-done" class="font-bold text-emerald-700">0</div><div class="text-[10px] text-slate-500">DONE</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 PLATFORM DONUT CHARTS -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="font-bold text-slate-900">EL Platform</div>
+              <span id="el-pack-total" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
+            </div>
+            <div class="flex items-center justify-center my-1"><div id="chart-el" class="relative w-32 h-32 flex items-center justify-center"></div></div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="el-run">0</span> Running</div>
+              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="el-blk">0</span> Blocked</div>
+              <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="el-done">0</span> Done</div>
+            </div>
+            <div class="space-y-1 text-xs pt-2.5 border-t border-slate-100">
+              <div class="flex justify-between text-slate-600"><span>Pack Completion:</span><span id="el-pct" class="font-semibold text-slate-900">0%</span></div>
+              <div class="flex justify-between text-slate-600"><span>Hours:</span><span id="el-hours" class="font-semibold text-slate-900">0 hrs</span></div>
+              <div class="flex justify-between text-slate-600"><span>Cycles:</span><span id="el-cycles" class="font-semibold text-slate-900">0 cyc</span></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="font-bold text-slate-900">450 / 450X Platform</div>
+              <span id="450-pack-total" class="text-xs bg-blue-50 text-blue-700 border border-blue-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
+            </div>
+            <div class="flex items-center justify-center my-1"><div id="chart-450" class="relative w-32 h-32 flex items-center justify-center"></div></div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="450-run">0</span> Running</div>
+              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="450-blk">0</span> Blocked</div>
+              <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="450-done">0</span> Done</div>
+            </div>
+            <div class="space-y-1 text-xs pt-2.5 border-t border-slate-100">
+              <div class="flex justify-between text-slate-600"><span>Pack Completion:</span><span id="450-pct" class="font-semibold text-slate-900">0%</span></div>
+              <div class="flex justify-between text-slate-600"><span>Hours:</span><span id="450-hours" class="font-semibold text-slate-900">0 hrs</span></div>
+              <div class="flex justify-between text-slate-600"><span>Cycles:</span><span id="450-cycles" class="font-semibold text-slate-900">0 cyc</span></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="font-bold text-slate-900">DIESEL Platform</div>
+              <span id="diesel-pack-total" class="text-xs bg-amber-50 text-amber-700 border border-amber-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
+            </div>
+            <div class="flex items-center justify-center my-1"><div id="chart-diesel" class="relative w-32 h-32 flex items-center justify-center"></div></div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="diesel-run">0</span> Running</div>
+              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="diesel-blk">0</span> Blocked</div>
+              <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="diesel-done">0</span> Done</div>
+            </div>
+            <div class="space-y-1 text-xs pt-2.5 border-t border-slate-100">
+              <div class="flex justify-between text-slate-600"><span>Pack Completion:</span><span id="diesel-pct" class="font-semibold text-slate-900">0%</span></div>
+              <div class="flex justify-between text-slate-600"><span>Hours:</span><span id="diesel-hours" class="font-semibold text-slate-900">0 hrs</span></div>
+              <div class="flex justify-between text-slate-600"><span>Cycles:</span><span id="diesel-cycles" class="font-semibold text-slate-900">0 cyc</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FULL DATA SUMMARY TABLE IN DASHBOARD -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-bold text-slate-900 text-sm">Full Pack Validation Summary</h3>
+            <div class="flex items-center gap-1.5">
+              <button onclick="filterDashboardTable('ALL')" id="dash-tbl-all" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-900 text-white">All</button>
+              <button onclick="filterDashboardTable('EL')" id="dash-tbl-el" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">EL</button>
+              <button onclick="filterDashboardTable('450')" id="dash-tbl-450" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">450</button>
+              <button onclick="filterDashboardTable('DIESEL')" id="dash-tbl-diesel" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">DIESEL</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <tr>
+                  <th class="p-3">Task ID / Platform</th>
+                  <th class="p-3">Pack Number (BIN)</th>
+                  <th class="p-3">Pack Status & Active Step</th>
+                  <th class="p-3">Start Date</th>
+                  <th class="p-3">End Date</th>
+                  <th class="p-3">Drive Link</th>
+                  <th class="p-3">Progress</th>
+                  <th class="p-3">Latest Observations</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-summary-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: COMBINED SHIFT OPERATIONS, EXTRA TASKS & 5S -->
+      <section id="view-shift-ops" class="space-y-6 hidden">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-semibold text-slate-500 mr-1">SHIFT:</span>
+              <button onclick="filterShiftBoard('ALL')" id="tab-shift-all" class="shift-filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">All</button>
+              <button onclick="filterShiftBoard('Shift A')" id="tab-shift-a" class="shift-filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Shift A</button>
+              <button onclick="filterShiftBoard('Shift B')" id="tab-shift-b" class="shift-filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Shift B</button>
+              <button onclick="filterShiftBoard('Shift C')" id="tab-shift-c" class="shift-filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Shift C</button>
+            </div>
+            <button onclick="openExtraTaskModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg text-xs flex items-center gap-1.5">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Log Extra Task Done
+            </button>
+          </div>
+
+          <div class="p-3 bg-blue-50/50 border border-blue-100 rounded-lg flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <input type="text" id="handover-broadcast-msg" placeholder="Enter handover note for next shift..." class="flex-1 px-3 py-1.5 border border-blue-200 rounded text-xs bg-white focus:outline-none focus:border-blue-500">
+            <button onclick="sendHandoverBroadcast()" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg shrink-0">
+              Post Handover
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Column Kanban Board -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div class="flex items-center gap-2 font-bold text-slate-900"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> To Do</div>
+              <span id="col-todo-count" class="text-xs bg-slate-100 px-2 py-0.5 rounded font-bold text-slate-600">0</span>
+            </div>
+            <div id="col-todo-cards" class="space-y-3 min-h-[180px]"></div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div class="flex items-center gap-2 font-bold text-blue-700"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse"></span> Running</div>
+              <span id="col-progress-count" class="text-xs bg-blue-50 px-2 py-0.5 rounded font-bold text-blue-700">0</span>
+            </div>
+            <div id="col-progress-cards" class="space-y-3 min-h-[180px]"></div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div class="flex items-center gap-2 font-bold text-rose-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Blocked (3M)</div>
+              <span id="col-blocked-count" class="text-xs bg-rose-50 px-2 py-0.5 rounded font-bold text-rose-700">0</span>
+            </div>
+            <div id="col-blocked-cards" class="space-y-3 min-h-[180px]"></div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div class="flex items-center gap-2 font-bold text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Done</div>
+              <span id="col-completed-count" class="text-xs bg-emerald-50 px-2 py-0.5 rounded font-bold text-emerald-700">0</span>
+            </div>
+            <div id="col-completed-cards" class="space-y-3 min-h-[180px]"></div>
+          </div>
+        </div>
+
+        <!-- EXTRA TASKS DONE LIST -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <h3 class="font-bold text-slate-900 text-sm">Extra Unplanned Tasks Completed</h3>
+            <span id="extra-tasks-count" class="text-xs bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded">0 Logged</span>
+          </div>
+          <div id="extra-tasks-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- LOCKED 12-POINT 5S WORKPLACE AUDIT -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
+              <h3 class="font-bold text-slate-900 text-sm">5S Workplace Audit Check Sheet</h3>
+              <span class="text-[10px] bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded border border-slate-200">LOCKED STANDARD</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <select id="five-s-shift" onchange="render5SList()" class="px-2.5 py-1 border border-slate-200 rounded text-xs font-semibold bg-white">
+                <option value="Shift A">Shift A</option>
+                <option value="Shift B">Shift B</option>
+                <option value="Shift C">Shift C</option>
+              </select>
+              <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">Score: <span id="five-s-score">100%</span></span>
+            </div>
+          </div>
+
+          <div id="five-s-items" class="space-y-4"></div>
+
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <input type="text" id="five-s-auditor" placeholder="Shift Incharge / Associate Name" class="px-3 py-1.5 border border-slate-200 rounded text-xs w-full sm:w-64 focus:outline-none focus:border-teal-500">
+            <button onclick="submit5SAudit()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-xs">
+              Sign-Off & Submit 5S Audit
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: TASK PLANNER -->
+      <section id="view-planner" class="space-y-4 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-bold text-slate-900 mr-2">Task Planner</h2>
+            <button onclick="filterPlannerPlatform('ALL')" id="plt-filter-all" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white">All Platforms</button>
+            <button onclick="filterPlannerPlatform('EL')" id="plt-filter-el" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">EL</button>
+            <button onclick="filterPlannerPlatform('450')" id="plt-filter-450" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">450 / 450X</button>
+            <button onclick="filterPlannerPlatform('DIESEL')" id="plt-filter-diesel" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">DIESEL</button>
+          </div>
+          <button onclick="openCreateFlowModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs shadow-sm shadow-blue-200 flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Create Flow
+          </button>
+        </div>
+
+        <div id="planner-tasks-list" class="space-y-5"></div>
+      </section>
+
+      <!-- VIEW 4: 30-DAY SHIFT ROSTER & ATTENDANCE -->
+      <section id="view-roster" class="space-y-4 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-3">
+            <h2 class="text-base font-bold text-slate-900">30-Day Shift Roster & Attendance</h2>
+            <span id="attendance-summary" class="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded">0 Present / 0 Total</span>
+          </div>
+          <button onclick="openAddMemberModal()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs flex items-center gap-1.5">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Add Team Member
+          </button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold tracking-wider uppercase text-[10px]">
+                <tr>
+                  <th class="p-3 sticky left-0 bg-slate-50 border-r border-slate-200 z-10 w-24">ID</th>
+                  <th class="p-3 sticky left-24 bg-slate-50 border-r border-slate-200 z-10 w-36">PERSONNEL</th>
+                  <th class="p-3 border-r border-slate-200 w-28">ROLE</th>
+                  <th class="p-3 border-r border-slate-200 w-24">DEF SHIFT</th>
+                  <th class="p-3 border-r border-slate-200 w-28 text-center">ATTENDANCE</th>
+                  <th id="roster-day-headers" class="p-0 flex"></th>
+                </tr>
+              </thead>
+              <tbody id="roster-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: PERFORMANCE MATRIX -->
+      <section id="view-performance" class="space-y-6 hidden">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Top Performer</div>
+            <div id="perf-kpi-top" class="text-sm font-bold text-slate-900 mt-1 truncate">-</div>
+            <div id="perf-kpi-top-sub" class="text-[11px] text-teal-600 font-semibold">0 Completed</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Avg Completion</div>
+            <div id="perf-kpi-avg" class="text-xl font-bold text-blue-600 mt-0.5">0%</div>
+            <div class="text-[11px] text-slate-500">Across assigned steps</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Total Test Hours</div>
+            <div id="perf-kpi-hours" class="text-xl font-bold text-slate-900 mt-0.5">0 hrs</div>
+            <div class="text-[11px] text-slate-500">Logged across shifts</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Total Cycles</div>
+            <div id="perf-kpi-cycles" class="text-xl font-bold text-slate-900 mt-0.5">0 cyc</div>
+            <div class="text-[11px] text-slate-500">Cycler throughput</div>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Attendance Rate</div>
+            <div id="perf-kpi-att" class="text-xl font-bold text-emerald-600 mt-0.5">0%</div>
+            <div class="text-[11px] text-slate-500">Active shift presence</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <div class="font-bold text-slate-900 text-sm">Shift A vs Shift B vs Shift C Benchmark</div>
+            <span class="text-xs text-slate-400">Live Shift Comparison</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <tr>
+                  <th class="p-3">Shift</th>
+                  <th class="p-3">Present Staff</th>
+                  <th class="p-3">Assigned Steps</th>
+                  <th class="p-3">Completed</th>
+                  <th class="p-3">Blocked (3M)</th>
+                  <th class="p-3">Hours Logged</th>
+                  <th class="p-3">Cycles Logged</th>
+                  <th class="p-3">Efficiency</th>
+                </tr>
+              </thead>
+              <tbody id="perf-shift-table" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-amber-500"></i> Shift Incharge Scorecards</div>
+              <span class="text-xs text-slate-400">Supervision & 5S Audits</span>
+            </div>
+            <div id="perf-incharges" class="space-y-3"></div>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-blue-500"></i> Associate Scorecards</div>
+              <span class="text-xs text-slate-400">Execution Velocity & Extra Tasks</span>
+            </div>
+            <div id="perf-associates" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: LAB FLOOR VIEW (18 STATIONS) -->
+      <section id="view-lab-view" class="space-y-4 hidden">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900">Lab Floor View (18 Stations)</h2>
+        </div>
+
+        <div class="space-y-6">
+          <div>
+            <div class="text-xs uppercase font-bold text-slate-400 tracking-wider mb-2">Thermal Chambers (6 Stations)</div>
+            <div id="grid-chambers" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+          <div>
+            <div class="text-xs uppercase font-bold text-slate-400 tracking-wider mb-2">Cyclers (9 Stations: EA, ITECH, NEWARE)</div>
+            <div id="grid-cyclers" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+          <div>
+            <div class="text-xs uppercase font-bold text-slate-400 tracking-wider mb-2">Vibration Lab (3 Shakers)</div>
+            <div id="grid-shakers" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: TASK HISTORY & OBSERVATIONS -->
+      <section id="view-history" class="space-y-4 hidden">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">Audit & Handover Logs</h2>
+          <button onclick="clearHistoryLog()" class="px-3 py-1.5 border border-slate-200 hover:bg-rose-50 text-rose-600 rounded-lg text-xs font-semibold">Clear Logs</button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+              <tr>
+                <th class="p-3">Timestamp</th>
+                <th class="p-3">Type</th>
+                <th class="p-3">Task ID</th>
+                <th class="p-3">Details</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL: EXTRA TASK DONE -->
+  <div id="modal-extra-task" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-sm">Log Extra Task Completed</h3>
+        <button onclick="closeModal('modal-extra-task')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">TASK DESCRIPTION *</label>
+          <input type="text" id="extra-title" placeholder="e.g. Harness crimping, Pack teardown, Chamber calibration" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">SHIFT *</label>
+            <select id="extra-shift" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+              <option value="Shift A">Shift A</option>
+              <option value="Shift B">Shift B</option>
+              <option value="Shift C">Shift C</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">HOURS SPENT *</label>
+            <input type="number" id="extra-hours" value="2" min="0.5" step="0.5" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">COMPLETED BY *</label>
+          <input type="text" id="extra-assoc" placeholder="Associate or Incharge Name" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+        </div>
+      </div>
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+        <button onclick="closeModal('modal-extra-task')" class="px-3.5 py-1.5 border border-slate-200 rounded text-slate-700 font-semibold">Cancel</button>
+        <button onclick="saveExtraTask()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded font-semibold">Save Extra Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: OBSERVATIONS VIEWER (EYE BUTTON) -->
+  <div id="modal-view-observations" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider font-bold text-teal-600">Observations</span>
+          <h3 id="obs-modal-title" class="font-bold text-slate-900 text-sm">Flow Observations</h3>
+        </div>
+        <button onclick="closeModal('modal-view-observations')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="obs-modal-content" class="p-5 space-y-3 text-xs max-h-[60vh] overflow-y-auto custom-scroll"></div>
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end">
+        <button onclick="closeModal('modal-view-observations')" class="px-4 py-1.5 bg-slate-800 text-white rounded font-semibold text-xs">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT FLOW & SUBTASKS (TL-1 TO TL-10) -->
+  <div id="modal-edit-flow" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-sm">Edit Pack Flow & Subtasks (TL-1 to TL-10)</h3>
+        <button onclick="closeModal('modal-edit-flow')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs overflow-y-auto custom-scroll">
+        <input type="hidden" id="edit-flow-id">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">BATTERY NUMBER (BIN) *</label>
+            <input type="text" id="edit-flow-bin" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">PLATFORM TYPE *</label>
+            <select id="edit-flow-platform" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+              <option value="EL">EL</option>
+              <option value="450">450 / 450X</option>
+              <option value="DIESEL">DIESEL</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">DVP TEST NAME *</label>
+            <input type="text" id="edit-flow-testname" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">LEAD ENGINEER *</label>
+            <input type="text" id="edit-flow-lead" class="w-full px-3 py-1.5 border border-slate-200 rounded">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">START DATE</label>
+            <input type="date" id="edit-flow-start" class="w-full px-3 py-1.5 border border-slate-200 rounded">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">END DATE (AUTO ON COMPLETION)</label>
+            <input type="date" id="edit-flow-end" class="w-full px-3 py-1.5 border border-slate-200 rounded">
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">GOOGLE DRIVE LINK</label>
+          <input type="url" id="edit-flow-drive" class="w-full px-3 py-1.5 border border-slate-200 rounded">
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">BACKGROUND</label>
+            <textarea id="edit-flow-background" rows="2" class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">OBJECTIVE</label>
+            <textarea id="edit-flow-objective" rows="2" class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-slate-800">Edit / Add Sequential Subtasks</span>
+            <button type="button" onclick="addEditSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Step</button>
+          </div>
+          <div id="edit-subtasks-container" class="space-y-2"></div>
+        </div>
+      </div>
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2 shrink-0">
+        <button onclick="closeModal('modal-edit-flow')" class="px-3.5 py-1.5 border border-slate-200 rounded text-slate-700 font-semibold">Cancel</button>
+        <button onclick="saveEditedFlow()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold">Save All Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE MASTER TASK / FLOW -->
+  <div id="modal-create-flow" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-sm">Create Pack Validation Flow</h3>
+        <button onclick="closeModal('modal-create-flow')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-3.5 text-xs custom-scroll">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">TASK ID *</label>
+            <input type="text" id="flow-task-id" value="TSK-400001" class="w-full px-3 py-1.5 border border-slate-200 rounded font-mono font-semibold">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">PRIORITY *</label>
+            <select id="flow-priority" class="w-full px-3 py-1.5 border border-slate-200 rounded">
+              <option value="P1">P1 - Urgent</option>
+              <option value="P2">P2 - Normal</option>
+              <option value="P3">P3 - Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">BATTERY NUMBER (BIN / PACK ID) *</label>
+            <input type="text" id="flow-bin-no" placeholder="e.g. STB-3955 / EL-Gen-0-97 / DSL-1042" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">BATTERY PLATFORM TYPE *</label>
+            <select id="flow-platform" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+              <option value="EL">EL Platform</option>
+              <option value="450">450 / 450X</option>
+              <option value="DIESEL">DIESEL</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">DVP TEST NAME *</label>
+            <input type="text" id="flow-test-name" placeholder="e.g. Aggressive Thermal Profile" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">LEAD ENGINEER *</label>
+            <input type="text" id="flow-lead-eng" placeholder="Validation Engineer Name" class="w-full px-3 py-1.5 border border-slate-200 rounded">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">START DATE *</label>
+            <input type="date" id="flow-start-date" class="w-full px-3 py-1.5 border border-slate-200 rounded">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">GOOGLE DRIVE FOLDER LINK</label>
+            <input type="url" id="flow-drive-link" placeholder="https://drive.google.com/drive/folders/..." class="w-full px-3 py-1.5 border border-slate-200 rounded">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">BACKGROUND</label>
+            <textarea id="flow-background" rows="2" placeholder="Cell batch details, hardware rev, prior test context..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">OBJECTIVE</label>
+            <textarea id="flow-objective" rows="2" placeholder="Validation target, cycle cutoffs, acceptance criteria..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="font-bold text-slate-800">Sequential Subtask Steps (Type or Load TL-1 to TL-10)</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="loadTL1to10Template()" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded text-teal-800 font-semibold">Load TL-1 to TL-10</button>
+              <button type="button" onclick="addFlowSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Step</button>
+            </div>
+          </div>
+          <div id="flow-subtasks-container" class="space-y-2"></div>
+        </div>
+      </div>
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2 shrink-0">
+        <button onclick="closeModal('modal-create-flow')" class="px-4 py-1.5 border border-slate-200 rounded text-slate-700 font-semibold">Cancel</button>
+        <button onclick="saveNewFlow()" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold">Save Flow</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: UPDATE STEP PROGRESS, 3M BLOCKER & ROLLOVER -->
+  <div id="modal-log-progress" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider font-bold text-blue-600">Step Progress Log</span>
+          <h3 id="log-subtask-title" class="font-bold text-slate-900 text-sm">SUB-700001 | Pre-Capacity</h3>
+        </div>
+        <button onclick="closeModal('modal-log-progress')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">STATION *</label>
+          <select id="log-station" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+            <option value="Chamber-1">Chamber-1 (Thermal)</option>
+            <option value="Chamber-2">Chamber-2 (Thermal)</option>
+            <option value="Chamber-3">Chamber-3 (Thermal)</option>
+            <option value="Chamber-4">Chamber-4 (Thermal)</option>
+            <option value="Chamber-5">Chamber-5 (Thermal)</option>
+            <option value="Chamber-6">Chamber-6 (Thermal)</option>
+            <option value="EA-Cycler-1">EA-Cycler-1</option>
+            <option value="EA-Cycler-2">EA-Cycler-2</option>
+            <option value="EA-Cycler-3">EA-Cycler-3</option>
+            <option value="EA-Cycler-4">EA-Cycler-4</option>
+            <option value="EA-Cycler-5">EA-Cycler-5</option>
+            <option value="ITECH-Cycler-1">ITECH-Cycler-1</option>
+            <option value="ITECH-Cycler-2">ITECH-Cycler-2</option>
+            <option value="NEWARE-Cycler-1">NEWARE-Cycler-1</option>
+            <option value="NEWARE-Cycler-2">NEWARE-Cycler-2</option>
+            <option value="Shaker-1">Shaker-1 (Vibration)</option>
+            <option value="Shaker-2">Shaker-2 (Vibration)</option>
+            <option value="Shaker-3">Shaker-3 (Vibration)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">GRAFANA TELEMETRY LINK</label>
+          <input type="url" id="log-grafana-link" placeholder="https://grafana.optilab.internal/..." class="w-full px-3 py-1.5 border border-slate-200 rounded">
+        </div>
+
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">STATUS *</label>
+          <select id="log-status" onchange="toggleBlockerFields(this.value)" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+            <option value="Running">Running 🟢 (Rolls Over to Next Shift)</option>
+            <option value="Completed">Completed ✅ (Unlocks Next Step)</option>
+            <option value="Blocked">Blocked 🔴 (Requires 3M Reason)</option>
+          </select>
+        </div>
+
+        <div id="blocker-details" class="p-3 bg-rose-50 border border-rose-200 rounded-lg space-y-2 hidden">
+          <label class="font-bold text-rose-800 block">3M BLOCKER CATEGORY *</label>
+          <select id="log-3m-type" class="w-full px-3 py-1.5 border border-rose-300 rounded font-semibold text-rose-900 bg-white">
+            <option value="Machine">Machine</option>
+            <option value="Material">Material</option>
+            <option value="Manpower">Manpower</option>
+          </select>
+          <input type="text" id="log-3m-reason" placeholder="Root cause..." class="w-full px-3 py-1.5 border border-rose-300 rounded bg-white">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">ADD PROGRESS *</label>
+            <input type="number" id="log-progress-val" value="1" min="0" step="0.5" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">UNIT</label>
+            <input type="text" id="log-progress-unit" value="Hours" readonly class="w-full px-3 py-1.5 border border-slate-200 rounded bg-slate-50 font-semibold text-slate-600">
+          </div>
+        </div>
+
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">OBSERVATIONS & HANDOVER NOTES *</label>
+          <textarea id="log-notes" rows="3" placeholder="Cell temp, voltage delta, handover observations..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
+        </div>
+      </div>
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2 shrink-0">
+        <button onclick="closeModal('modal-log-progress')" class="px-4 py-1.5 border border-slate-200 rounded text-slate-700 font-semibold">Cancel</button>
+        <button onclick="commitStepProgress()" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold">Save Log</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD ROSTER TEAM MEMBER -->
+  <div id="modal-add-member" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900 text-sm">Add Team Member</h3>
+        <button onclick="closeModal('modal-add-member')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">EMPLOYEE ID *</label>
+          <input type="text" id="mem-id" placeholder="e.g. ATH-101" class="w-full px-3 py-1.5 border border-slate-200 rounded font-mono font-semibold">
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">PERSONNEL NAME *</label>
+          <input type="text" id="mem-name" placeholder="Full Name" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">ROLE *</label>
+          <select id="mem-role" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+            <option value="Associate">Associate</option>
+            <option value="Shift Incharge">Shift Incharge</option>
+            <option value="Validation Lead">Validation Lead</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">DEFAULT SHIFT *</label>
+          <select id="mem-shift" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+            <option value="Shift A">Shift A</option>
+            <option value="Shift B">Shift B</option>
+            <option value="Shift C">Shift C</option>
+          </select>
+        </div>
+      </div>
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+        <button onclick="closeModal('modal-add-member')" class="px-3.5 py-1.5 border border-slate-200 rounded text-slate-700 font-semibold">Cancel</button>
+        <button onclick="saveTeamMember()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold">Add Member</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="excel-import-input" accept=".xlsx,.xls" class="hidden" onchange="handleExcelImport(event)">
+
+  <script>
+    // SUPABASE CREDENTIALS PRE-CONFIGURED FOR PERMANENT AUTO-SAVE
+    const SUPABASE_URL = "https://fzugxwgcthjiutbsnezg.supabase.co".replace(/\/$/, '');
+    const SUPABASE_KEY = "sb_publishable__KXY45FwfS5jHOZ07Kz5_w_ClBKm9q2";
+
+    let tasks = JSON.parse(localStorage.getItem('ather_tasks') || '[]');
+    let roster = JSON.parse(localStorage.getItem('ather_roster') || '[]');
+    let historyLogs = JSON.parse(localStorage.getItem('ather_history') || '[]');
+    let extraTasks = JSON.parse(localStorage.getItem('ather_extra_tasks') || '[]');
+    let fiveSState = JSON.parse(localStorage.getItem('ather_5s_state') || '{}');
+    let expandedFlows = JSON.parse(localStorage.getItem('ather_expanded_flows') || '{}');
+
+    let currentShiftFilter = 'ALL';
+    let currentPlatformFilter = 'ALL';
+    let currentDashTableFilter = 'ALL';
+    let activeLogContext = null;
+    let isSyncing = false;
+
+    const LOCKED_5S_SECTIONS = [
+      {
+        category: "1. Sort",
+        items: [
+          { id: "1.1", text: "Cleared all unnecessary materials, unused tools, and inactive prototypes from active workbenches." },
+          { id: "1.2", text: "Disposed of daily chemical waste, used wipes, and empty containers in their appropriate hazardous waste bins." },
+          { id: "1.3", text: "Moved any damaged, bloated, or tested-to-battery to designated fire-safe quarantine zones." },
+          { id: "1.4", text: "Ensured all batteries in storage are tagged and grouped by project (one project per rack)." }
+        ]
+      },
+      {
+        category: "2. Set in Order",
+        items: [
+          { id: "2.1", text: "Placed all hand tools (Torque gun, Tool bit, Torque wrench etc.) back on their designated shadow boards or in labeled drawers." },
+          { id: "2.2", text: "Neatly coiled and secured all cables and dashboard on battery testing cyclers." }
+        ]
+      },
+      {
+        category: "3. Shine",
+        items: [
+          { id: "3.1", text: "Inspected the inspection table, working table, battery cycler contacts and probes for dirt or corrosion (cleaned if necessary)." },
+          { id: "3.2", text: "Checked the floor for any minor spills, dropped components, or tripping hazards and resolved them." }
+        ]
+      },
+      {
+        category: "4. Standardize",
+        items: [
+          { id: "4.1", text: "Verified that all newly built battery, chemical mixtures, or slurry batches are clearly labeled with the standard naming convention." },
+          { id: "4.2", text: "Updated and signed off on all daily equipment usage logs, testing registers, and calibration sheets." }
+        ]
+      },
+      {
+        category: "5. Sustain",
+        items: [
+          { id: "5.1", text: "Inspected personal protective equipment (PPE) like safety glasses and thermal gloves for damage, and stored them properly." },
+          { id: "5.2", text: "Ensured emergency equipment (fire extinguishers, sand buckets, spill kits) is completely unobstructed." }
+        ]
+      }
+    ];
+
+    function getPackStatus(task) {
+      const subs = task.subtasks || [];
+      if (subs.length === 0) return 'To Do';
+      if (subs.every(s => s.status === 'Completed')) return 'Completed';
+      if (subs.some(s => s.status === 'Blocked')) return 'Blocked';
+      if (subs.some(s => s.status === 'Running' || s.status === 'Completed')) return 'Running';
+      return 'To Do';
+    }
+
+    function getPackActiveShift(task) {
+      const subs = task.subtasks || [];
+      const activeSub = subs.find(s => s.status === 'Running') || subs.find(s => s.status === 'Blocked') || subs.find(s => !s.isLocked && s.status !== 'Completed') || subs[0];
+      return activeSub ? activeSub.shift : 'Shift A';
+    }
+
+    window.onload = function() {
+      renderAllViews();
+      if (SUPABASE_URL && SUPABASE_URL.startsWith('http') && SUPABASE_KEY && SUPABASE_KEY.length > 20) {
+        syncFromSupabase(false);
+        setInterval(() => { if (!isSyncing) syncFromSupabase(false); }, 5000);
+      } else {
+        document.getElementById('sync-indicator').className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+        document.getElementById('sync-status-text').innerText = "Add Supabase Keys";
+      }
+    };
+
+    function toggleMobileMenu() {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('mobile-backdrop');
+      sb.classList.toggle('-translate-x-full');
+      bd.classList.toggle('hidden');
+    }
+
+    function saveState(pushCloud = true) {
+      localStorage.setItem('ather_tasks', JSON.stringify(tasks));
+      localStorage.setItem('ather_roster', JSON.stringify(roster));
+      localStorage.setItem('ather_history', JSON.stringify(historyLogs));
+      localStorage.setItem('ather_extra_tasks', JSON.stringify(extraTasks));
+      localStorage.setItem('ather_5s_state', JSON.stringify(fiveSState));
+      localStorage.setItem('ather_expanded_flows', JSON.stringify(expandedFlows));
+      renderAllViews();
+
+      if (pushCloud && SUPABASE_URL && SUPABASE_URL.startsWith('http')) {
+        pushToSupabase();
+      }
+    }
+
+    async function pushToSupabase() {
+      isSyncing = true;
+      const indicator = document.getElementById('sync-indicator');
+      const statusTxt = document.getElementById('sync-status-text');
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/optilab_state?id=eq.main`, {
+          method: 'PATCH',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({
+            payload: { tasks, roster, historyLogs, extraTasks, fiveSState },
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (res.ok) {
+          indicator.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+          statusTxt.innerText = "Supabase Live";
+        } else {
+          throw new Error("PATCH failed");
+        }
+      } catch (e) {
+        indicator.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+        statusTxt.innerText = "Offline Saved";
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function syncFromSupabase(showAlert = false) {
+      if (!SUPABASE_URL || !SUPABASE_URL.startsWith('http')) return;
+      const indicator = document.getElementById('sync-indicator');
+      const statusTxt = document.getElementById('sync-status-text');
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/optilab_state?id=eq.main&select=payload`, {
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`
+          }
+        });
+        if (!res.ok) throw new Error("Fetch failed");
+        const rows = await res.json();
+        const data = rows && rows[0] ? rows[0].payload : null;
+
+        if (data && ((data.tasks && data.tasks.length > 0) || (data.roster && data.roster.length > 0))) {
+          tasks = data.tasks || tasks;
+          roster = data.roster || roster;
+          historyLogs = data.historyLogs || historyLogs;
+          extraTasks = data.extraTasks || extraTasks;
+          fiveSState = data.fiveSState || fiveSState;
+
+          localStorage.setItem('ather_tasks', JSON.stringify(tasks));
+          localStorage.setItem('ather_roster', JSON.stringify(roster));
+          localStorage.setItem('ather_history', JSON.stringify(historyLogs));
+          localStorage.setItem('ather_extra_tasks', JSON.stringify(extraTasks));
+          localStorage.setItem('ather_5s_state', JSON.stringify(fiveSState));
+          renderAllViews();
+        } else if ((!data || Object.keys(data).length === 0) && (tasks.length > 0 || roster.length > 0)) {
+          await pushToSupabase();
+        }
+        indicator.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+        statusTxt.innerText = "Supabase Live";
+        if (showAlert) alert("Synced with live cloud database!");
+      } catch (e) {
+        indicator.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+        statusTxt.innerText = "Sync Error";
+        if (showAlert) alert("Could not sync. Ensure the SQL query ran cleanly in Supabase.");
+      }
+    }
+
+    function exportExcel() {
+      const wb = XLSX.utils.book_new();
+
+      const summaryRows = tasks.map(t => {
+        const subs = t.subtasks || [];
+        const done = subs.filter(s => s.status === 'Completed').length;
+        const pct = subs.length === 0 ? 0 : Math.round((done / subs.length) * 100);
+        const latestObs = historyLogs.find(h => h.taskId === t.id)?.notes || '';
+        return {
+          "Task ID": t.id,
+          "Priority": t.priority,
+          "Platform": t.platform,
+          "Pack BIN": t.binNo,
+          "Pack Status": getPackStatus(t),
+          "DVP Test": t.dvpName,
+          "Lead Engineer": t.leadEng || '',
+          "Start Date": t.startDate || '',
+          "End Date": t.endDate || 'Ongoing',
+          "Drive Link": t.driveLink || '',
+          "Progress (%)": pct,
+          "Background": t.background || '',
+          "Objective": t.objective || '',
+          "Latest Observation": latestObs
+        };
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows.length ? summaryRows : [{ Info: "No tasks yet" }]), "Pack_Summary");
+
+      const subRows = [];
+      tasks.forEach(t => {
+        (t.subtasks || []).forEach(st => {
+          subRows.push({
+            "Task ID": t.id,
+            "Pack BIN": t.binNo,
+            "Platform": t.platform,
+            "Subtask": st.name,
+            "Target": st.targetVal,
+            "Logged": st.loggedVal || 0,
+            "Unit": st.unit,
+            "Status": st.isLocked ? "LOCKED" : st.status,
+            "Date": st.date || '',
+            "Shift": st.shift,
+            "Station": st.station,
+            "Incharge": st.inc || '',
+            "Associate": st.assoc || '',
+            "3M Category": st.blockerType || '',
+            "3M Reason": st.blockerReason || ''
+          });
+        });
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(subRows.length ? subRows : [{ Info: "No subtasks yet" }]), "Subtasks_Detail");
+
+      const rosterRows = roster.map(r => ({
+        "Employee ID": r.id,
+        "Name": r.name,
+        "Role": r.role,
+        "Default Shift": r.defaultShift,
+        "Today Attendance": r.present ? "PRESENT" : "ABSENT"
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rosterRows.length ? rosterRows : [{ Info: "No roster yet" }]), "Roster_Attendance");
+
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(historyLogs.length ? historyLogs : [{ Info: "No logs yet" }]), "Audit_Logs");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([{ StateJSON: JSON.stringify({ tasks, roster, historyLogs, extraTasks, fiveSState }) }]), "System_State");
+
+      XLSX.writeFile(wb, `Ather_Opti_Lab_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    function importFromExcel() {
+      document.getElementById('excel-import-input').click();
+    }
+
+    function handleExcelImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: 'array' });
+          if (wb.Sheets["System_State"]) {
+            const stateRows = XLSX.utils.sheet_to_json(wb.Sheets["System_State"]);
+            if (stateRows[0] && stateRows[0].StateJSON) {
+              const parsed = JSON.parse(stateRows[0].StateJSON);
+              tasks = parsed.tasks || [];
+              roster = parsed.roster || [];
+              historyLogs = parsed.historyLogs || [];
+              extraTasks = parsed.extraTasks || [];
+              fiveSState = parsed.fiveSState || {};
+              saveState(true);
+              alert("Full lab data restored and synced!");
+              return;
+            }
+          }
+          alert("Selected Excel file does not contain a System_State sheet from this app.");
+        } catch (err) {
+          alert("Could not read Excel file.");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function renderAllViews() {
+      renderDashboard();
+      renderShiftBoard();
+      renderExtraTasks();
+      renderPlanner();
+      renderRoster();
+      renderPerformance();
+      renderLabView();
+      render5SList();
+      renderHistory();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll('#content-container > section').forEach(sec => sec.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-teal-50', 'text-teal-700');
+        btn.classList.add('text-slate-700');
+      });
+      
+      const targetSec = document.getElementById(`view-${viewId}`);
+      const targetNav = document.getElementById(`nav-${viewId}`);
+      if (targetSec) targetSec.classList.remove('hidden');
+      if (targetNav) {
+        targetNav.classList.add('bg-teal-50', 'text-teal-700');
+        targetNav.classList.remove('text-slate-700');
+      }
+
+      const titleMap = {
+        'dashboard': 'Dashboard Overview',
+        'shift-ops': 'Shift Operations & 5S Check',
+        'planner': 'Task Planner',
+        'roster': '30-Day Shift Roster',
+        'performance': 'Performance Matrix',
+        'lab-view': 'Lab Floor View (18 Stations)',
+        'history': 'Audit & Handover Logs'
+      };
+      document.getElementById('view-title').innerText = titleMap[viewId] || 'Opti Lab';
+
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('mobile-backdrop').classList.add('hidden');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // DASHBOARD
+    function filterDashboardTable(plt) {
+      currentDashTableFilter = plt;
+      document.querySelectorAll('.dash-tbl-tab').forEach(b => {
+        b.classList.remove('bg-slate-900', 'text-white');
+        b.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      const idMap = { 'ALL': 'dash-tbl-all', 'EL': 'dash-tbl-el', '450': 'dash-tbl-450', 'DIESEL': 'dash-tbl-diesel' };
+      const active = document.getElementById(idMap[plt]);
+      if (active) {
+        active.classList.add('bg-slate-900', 'text-white');
+        active.classList.remove('bg-slate-100', 'text-slate-700');
+      }
+      renderDashboard();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderDashboard() {
+      const packSummaries = tasks.map(t => ({
+        task: t,
+        status: getPackStatus(t),
+        activeShift: getPackActiveShift(t)
+      }));
+
+      const totalPacks = packSummaries.length;
+      const donePacks = packSummaries.filter(p => p.status === 'Completed').length;
+      const runningPacks = packSummaries.filter(p => p.status === 'Running').length;
+      const blockedPacks = packSummaries.filter(p => p.status === 'Blocked').length;
+      const todoPacks = packSummaries.filter(p => p.status === 'To Do').length;
+
+      document.getElementById('metric-total-units').innerText = totalPacks;
+      document.getElementById('metric-verified-done').innerText = donePacks;
+      document.getElementById('metric-blocked-total').innerText = blockedPacks;
+
+      document.getElementById('stat-todo').innerText = todoPacks;
+      document.getElementById('stat-progress').innerText = runningPacks;
+      document.getElementById('stat-blocked').innerText = blockedPacks;
+      document.getElementById('stat-completed').innerText = donePacks;
+
+      ['Shift A', 'Shift B', 'Shift C'].forEach(sh => {
+        const key = sh.toLowerCase().replace(' ', '-');
+        const shPacks = packSummaries.filter(p => p.activeShift === sh);
+        const shRun = shPacks.filter(p => p.status === 'Running' || p.status === 'To Do').length;
+        const shBlk = shPacks.filter(p => p.status === 'Blocked').length;
+        const shDn = shPacks.filter(p => p.status === 'Completed').length;
+
+        const countEl = document.getElementById(`${key}-count`);
+        const actEl = document.getElementById(`${key}-active`);
+        const blkEl = document.getElementById(`${key}-blocked`);
+        const dnEl = document.getElementById(`${key}-done`);
+
+        if (countEl) countEl.innerText = `${shPacks.length} Packs`;
+        if (actEl) actEl.innerText = shRun;
+        if (blkEl) blkEl.innerText = shBlk;
+        if (dnEl) dnEl.innerText = shDn;
+      });
+
+      renderPlatformCard('EL', 'el');
+      renderPlatformCard('450', '450');
+      renderPlatformCard('DIESEL', 'diesel');
+
+      const tbody = document.getElementById('dashboard-summary-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const filteredTasks = currentDashTableFilter === 'ALL' ? tasks : tasks.filter(t => t.platform === currentDashTableFilter);
+
+      if (filteredTasks.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">No battery flows recorded yet. Add flows in the Task Planner tab.</td></tr>`;
+        return;
+      }
+
+      filteredTasks.forEach(t => {
+        const subs = t.subtasks || [];
+        const subTotal = subs.length;
+        const subDone = subs.filter(s => s.status === 'Completed').length;
+        const pct = subTotal === 0 ? 0 : Math.round((subDone / subTotal) * 100);
+        const packState = getPackStatus(t);
+
+        const activeStep = subs.find(s => s.status === 'Running') || subs.find(s => s.status === 'Blocked') || subs.find(s => !s.isLocked && s.status !== 'Completed') || (subDone === subTotal && subTotal > 0 ? { name: 'All Steps Done', status: 'Completed' } : { name: 'Not Started', status: 'To Do' });
+
+        const taskObs = historyLogs.filter(h => h.taskId === t.id);
+        const latestObs = taskObs.length > 0 ? taskObs[0].notes : 'No observations logged yet.';
+
+        const pltBadge = t.platform === 'EL' ? 'bg-teal-50 text-teal-700 border-teal-200' :
+                         t.platform === '450' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                         'bg-amber-50 text-amber-700 border-amber-200';
+
+        const statusBadge = packState === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                            packState === 'Running' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                            packState === 'Blocked' ? 'bg-rose-50 text-rose-700 border-rose-200' :
+                            'bg-slate-100 text-slate-700 border-slate-200';
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50/70";
+        tr.innerHTML = `
+          <td class="p-3">
+            <div class="font-mono font-bold text-blue-700">${t.id}</div>
+            <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-bold border ${pltBadge}">${t.platform}</span>
+          </td>
+          <td class="p-3">
+            <span class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${t.binNo}</span>
+            <div class="text-[10px] text-slate-500 mt-1">Lead: ${t.leadEng || '-'}</div>
+          </td>
+          <td class="p-3">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-slate-900">${t.dvpName}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${statusBadge}">${packState}</span>
+            </div>
+            <div class="text-[11px] text-slate-600 mt-0.5">Step: <strong class="text-slate-800">${activeStep.name}</strong></div>
+          </td>
+          <td class="p-3 font-mono text-slate-700">${t.startDate || '-'}</td>
+          <td class="p-3 font-mono text-slate-700">${t.endDate ? t.endDate : '<span class="text-slate-400 italic">Ongoing</span>'}</td>
+          <td class="p-3">
+            ${t.driveLink ? `<a href="${t.driveLink}" target="_blank" class="px-2.5 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold inline-flex items-center gap-1">📁 Drive</a>` : '<span class="text-slate-400">No Link</span>'}
+          </td>
+          <td class="p-3 min-w-[130px]">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="font-bold text-slate-800">${pct}%</span>
+              <span class="text-slate-500">${subDone}/${subTotal} Steps</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+              <div class="bg-teal-500 h-full rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </td>
+          <td class="p-3 max-w-[240px]">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-[11px] text-slate-700 line-clamp-2" title="${latestObs}">${latestObs}</p>
+              <button onclick="openObservationsModal('${t.id}')" title="View All Observations" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-semibold text-[10px] shrink-0">
+                👁️ (${taskObs.length})
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderPlatformCard(platform, prefix) {
+      const pltTasks = tasks.filter(t => t.platform === platform);
+      const totalPacks = pltTasks.length;
+      const runPacks = pltTasks.filter(t => getPackStatus(t) === 'Running').length;
+      const blkPacks = pltTasks.filter(t => getPackStatus(t) === 'Blocked').length;
+      const donePacks = pltTasks.filter(t => getPackStatus(t) === 'Completed').length;
+
+      const pct = totalPacks === 0 ? 0 : Math.round((donePacks / totalPacks) * 100);
+
+      let totalHours = 0;
+      let totalCycles = 0;
+      pltTasks.forEach(t => {
+        (t.subtasks || []).forEach(s => {
+          const val = parseFloat(s.loggedVal || 0);
+          if ((s.unit || '').toLowerCase().includes('cyc')) totalCycles += val;
+          else totalHours += val;
+        });
+      });
+
+      document.getElementById(`${prefix}-pack-total`).innerText = `${totalPacks} Packs`;
+      document.getElementById(`${prefix}-run`).innerText = runPacks;
+      document.getElementById(`${prefix}-blk`).innerText = blkPacks;
+      document.getElementById(`${prefix}-done`).innerText = donePacks;
+      document.getElementById(`${prefix}-pct`).innerText = `${pct}% (${donePacks}/${totalPacks} Packs)`;
+      document.getElementById(`${prefix}-hours`).innerText = `${totalHours} hrs`;
+      document.getElementById(`${prefix}-cycles`).innerText = `${totalCycles} cyc`;
+
+      const chartEl = document.getElementById(`chart-${prefix}`);
+      const circumference = 2 * Math.PI * 38;
+      const strokeDash = (pct / 100) * circumference;
+      chartEl.innerHTML = `
+        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="38" stroke="#f1f5f9" stroke-width="11" fill="none" />
+          <circle cx="50" cy="50" r="38" stroke="${pct > 0 ? '#0d9488' : '#cbd5e1'}" stroke-width="11" stroke-dasharray="${strokeDash} ${circumference}" stroke-linecap="round" fill="none" />
+        </svg>
+        <span class="absolute text-sm font-bold text-slate-800">${pct}%</span>
+      `;
+    }
+
+    // SHIFT OPS, KANBAN & EXTRA TASKS
+    function filterShiftBoard(shift) {
+      currentShiftFilter = shift;
+      document.querySelectorAll('.shift-filter-tab').forEach(b => {
+        b.classList.remove('bg-slate-900', 'text-white');
+        b.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      const tabId = shift === 'ALL' ? 'tab-shift-all' : (shift === 'Shift A' ? 'tab-shift-a' : (shift === 'Shift B' ? 'tab-shift-b' : 'tab-shift-c'));
+      const activeBtn = document.getElementById(tabId);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-slate-900', 'text-white');
+        activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+      }
+      renderShiftBoard();
+    }
+
+    function renderShiftBoard() {
+      const todoBox = document.getElementById('col-todo-cards');
+      const progBox = document.getElementById('col-progress-cards');
+      const blkBox = document.getElementById('col-blocked-cards');
+      const compBox = document.getElementById('col-completed-cards');
+
+      todoBox.innerHTML = ''; progBox.innerHTML = ''; blkBox.innerHTML = ''; compBox.innerHTML = '';
+      let todoCnt = 0, progCnt = 0, blkCnt = 0, compCnt = 0;
+
+      tasks.forEach(task => {
+        (task.subtasks || []).forEach(st => {
+          if (st.isLocked) return;
+          if (currentShiftFilter !== 'ALL' && st.shift !== currentShiftFilter) return;
+
+          const card = document.createElement('div');
+          card.className = "p-3 bg-white border border-slate-200 rounded-lg shadow-2xs space-y-2 text-xs";
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-mono font-bold text-slate-900">${task.binNo}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">${st.shift || 'No Shift'}</span>
+            </div>
+            <div class="font-semibold text-slate-800">${st.name}</div>
+            <div class="text-[11px] text-slate-500">${task.dvpName} | Stn: <strong class="text-slate-700">${st.station || '-'}</strong></div>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+              <span class="font-bold text-teal-700">${st.loggedVal || 0} / ${st.targetVal} ${st.unit}</span>
+              <span class="text-[10px] text-slate-400">${st.date || ''}</span>
+            </div>
+            ${st.status === 'Blocked' ? `
+              <div class="p-1.5 bg-rose-50 border border-rose-200 rounded text-[11px] text-rose-800">
+                <span class="font-bold">[${st.blockerType || '3M'}]:</span> ${st.blockerReason || ''}
+              </div>` : ''}
+            <div class="pt-1 flex items-center justify-between">
+              <span class="text-[10px] text-slate-400">Assoc: ${st.assoc || 'Unassigned'}</span>
+              <button onclick="openLogModal('${task.id}', '${st.id}')" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-[11px] font-semibold">
+                ✏️ Log
+              </button>
+            </div>
+          `;
+
+          if (st.status === 'To Do') { todoBox.appendChild(card); todoCnt++; }
+          else if (st.status === 'Running') { progBox.appendChild(card); progCnt++; }
+          else if (st.status === 'Blocked') { blkBox.appendChild(card); blkCnt++; }
+          else if (st.status === 'Completed') { compBox.appendChild(card); compCnt++; }
+        });
+      });
+
+      document.getElementById('col-todo-count').innerText = todoCnt;
+      document.getElementById('col-progress-count').innerText = progCnt;
+      document.getElementById('col-blocked-count').innerText = blkCnt;
+      document.getElementById('col-completed-count').innerText = compCnt;
+    }
+
+    function openExtraTaskModal() {
+      document.getElementById('extra-title').value = '';
+      document.getElementById('extra-assoc').value = '';
+      document.getElementById('modal-extra-task').classList.remove('hidden');
+      document.getElementById('modal-extra-task').classList.add('flex');
+    }
+
+    function saveExtraTask() {
+      const title = document.getElementById('extra-title').value.trim();
+      const shift = document.getElementById('extra-shift').value;
+      const hours = parseFloat(document.getElementById('extra-hours').value) || 1;
+      const assoc = document.getElementById('extra-assoc').value.trim();
+
+      if (!title || !assoc) { alert("Enter task description and associate name."); return; }
+
+      const item = {
+        id: `EXT-${Math.floor(1000 + Math.random() * 9000)}`,
+        title, shift, hours, assoc,
+        date: new Date().toLocaleDateString()
+      };
+
+      extraTasks.unshift(item);
+      logHistoryEvent("EXTRA_TASK", item.id, `${title} (${hours} hrs) by ${assoc} in ${shift}`);
+      saveState();
+      closeModal('modal-extra-task');
+    }
+
+    function renderExtraTasks() {
+      const container = document.getElementById('extra-tasks-list');
+      document.getElementById('extra-tasks-count').innerText = `${extraTasks.length} Logged`;
+      container.innerHTML = '';
+
+      if (extraTasks.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-2">No unplanned extra tasks logged yet.</div>`;
+        return;
+      }
+
+      extraTasks.forEach(et => {
+        const div = document.createElement('div');
+        div.className = "p-3 bg-indigo-50/40 border border-indigo-100 rounded-lg text-xs flex items-center justify-between";
+        div.innerHTML = `
+          <div>
+            <div class="font-bold text-slate-900">${et.title}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${et.assoc} • ${et.shift} • ${et.date}</div>
+          </div>
+          <span class="px-2 py-0.5 bg-indigo-100 text-indigo-800 font-bold rounded text-[11px] shrink-0">${et.hours} hrs</span>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function sendHandoverBroadcast() {
+      const msg = document.getElementById('handover-broadcast-msg').value.trim();
+      if (!msg) return;
+      logHistoryEvent("HANDOVER", "SHIFT-NOTE", msg);
+      saveState();
+      document.getElementById('handover-broadcast-msg').value = '';
+      alert("Handover note posted.");
+    }
+
+    // TASK PLANNER
+    function filterPlannerPlatform(plt) {
+      currentPlatformFilter = plt;
+      document.querySelectorAll('.plt-filter-btn').forEach(b => {
+        b.classList.remove('bg-slate-900', 'text-white');
+        b.classList.add('bg-slate-100', 'text-slate-700');
+      });
+      const idMap = { 'ALL': 'plt-filter-all', 'EL': 'plt-filter-el', '450': 'plt-filter-450', 'DIESEL': 'plt-filter-diesel' };
+      const btn = document.getElementById(idMap[plt]);
+      if (btn) {
+        btn.classList.add('bg-slate-900', 'text-white');
+        btn.classList.remove('bg-slate-100', 'text-slate-700');
+      }
+      renderPlanner();
+    }
+
+    function toggleFlowExpand(taskId) {
+      expandedFlows[taskId] = !expandedFlows[taskId];
+      saveState(false);
+    }
+
+    function renderPlanner() {
+      const container = document.getElementById('planner-tasks-list');
+      container.innerHTML = '';
+
+      if (tasks.length === 0) {
+        container.innerHTML = `<div class="text-center p-8 bg-white border border-slate-200 rounded-xl text-slate-400 text-xs">No battery flows created. Click <strong>Create Flow</strong> to add one.</div>`;
+        return;
+      }
+
+      const platforms = currentPlatformFilter === 'ALL' ? ['EL', '450', 'DIESEL'] : [currentPlatformFilter];
+      let renderedAny = false;
+
+      platforms.forEach(plt => {
+        const pltTasks = tasks.filter(t => t.platform === plt);
+        if (pltTasks.length === 0) return;
+        renderedAny = true;
+
+        const section = document.createElement('div');
+        section.className = "space-y-2.5";
+
+        const badgeColor = plt === 'EL' ? 'bg-teal-100 text-teal-800 border-teal-200' :
+                           plt === '450' ? 'bg-blue-100 text-blue-800 border-blue-200' :
+                           'bg-amber-100 text-amber-800 border-amber-200';
+
+        section.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded text-xs font-bold border ${badgeColor}">${plt === '450' ? '450 / 450X Platform' : plt + ' Platform'}</span>
+            <span class="text-xs text-slate-400 font-semibold">(${pltTasks.length} Packs)</span>
+          </div>
+        `;
+
+        pltTasks.forEach(task => {
+          const subtasks = task.subtasks || [];
+          const total = subtasks.length;
+          const done = subtasks.filter(s => s.status === 'Completed').length;
+          const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+          const isExpanded = !!expandedFlows[task.id];
+
+          const card = document.createElement('div');
+          card.className = "bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden";
+          
+          card.innerHTML = `
+            <div class="p-3.5 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="toggleFlowExpand('${task.id}')" class="px-2.5 py-1 bg-white border border-slate-300 hover:bg-slate-100 rounded text-[11px] font-bold text-slate-700 shadow-2xs">
+                  ${isExpanded ? '− Hide' : `+ (${total} Steps)`}
+                </button>
+                <span class="font-mono font-bold text-blue-700">${task.id}</span>
+                <span class="px-1.5 py-0.5 rounded font-bold ${task.priority === 'P1' ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'}">${task.priority}</span>
+                <span class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${task.binNo}</span>
+                <span class="font-semibold text-slate-900">${task.dvpName}</span>
+                ${task.driveLink ? `<a href="${task.driveLink}" target="_blank" class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-semibold">📁 Drive</a>` : ''}
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="text-slate-500 hidden sm:inline">Lead: <strong class="text-slate-800">${task.leadEng || '-'}</strong></span>
+                <div class="flex items-center gap-1.5">
+                  <div class="w-16 bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                    <div class="bg-teal-500 h-full rounded-full" style="width: ${pct}%"></div>
+                  </div>
+                  <span class="font-bold text-slate-700">${pct}%</span>
+                </div>
+                <button onclick="openObservationsModal('${task.id}')" title="View Observations" class="px-2 py-1 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded font-semibold text-[11px]">👁️ Obs</button>
+                <button onclick="openEditFlowModal('${task.id}')" title="Edit Flow & Subtasks" class="px-2 py-1 bg-white border border-slate-300 hover:bg-blue-50 text-blue-700 rounded font-semibold text-[11px]">✏️ Edit</button>
+                <button onclick="deleteFlow('${task.id}')" title="Delete Flow" class="px-2 py-1 bg-white border border-slate-200 hover:bg-rose-50 text-rose-600 rounded font-semibold text-[11px]">🗑️</button>
+              </div>
+            </div>
+
+            ${(task.background || task.objective || task.startDate || task.endDate) ? `
+              <div class="px-4 py-2.5 bg-slate-50/40 border-b border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-slate-400 block">Schedule</span>
+                  <span class="text-slate-700 font-medium">Start: ${task.startDate || '-'} • End: ${task.endDate || 'Ongoing'}</span>
+                </div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-slate-400 block">Background</span>
+                  <span class="text-slate-700">${task.background || '-'}</span>
+                </div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-slate-400 block">Objective</span>
+                  <span class="text-slate-700">${task.objective || '-'}</span>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="p-3 space-y-2 ${isExpanded ? 'block' : 'hidden'}">
+              ${subtasks.map(st => {
+                const isLocked = st.isLocked;
+                return `
+                  <div class="flex flex-wrap items-center justify-between p-2 rounded-lg border ${isLocked ? 'bg-slate-50/70 border-slate-200 opacity-60' : 'bg-white border-slate-200'} text-xs gap-2">
+                    <div class="flex items-center gap-2 min-w-[200px]">
+                      <span class="w-1 h-5 rounded bg-purple-400 shrink-0"></span>
+                      <div>
+                        <div class="font-semibold text-slate-900">${st.name}</div>
+                        <div class="text-[10px] text-slate-500">Target: <strong class="text-slate-700">${st.targetVal} ${st.unit}</strong> | Done: <strong class="text-teal-700">${st.loggedVal || 0} ${st.unit}</strong></div>
+                      </div>
+                    </div>
+
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+                      isLocked ? 'bg-slate-100 text-slate-500' :
+                      st.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                      st.status === 'Running' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
+                      st.status === 'Blocked' ? 'bg-rose-50 text-rose-700 border border-rose-200' :
+                      'bg-slate-100 text-slate-700'
+                    }">${isLocked ? '🔒 LOCKED' : st.status}</span>
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <input type="date" value="${st.date || new Date().toISOString().slice(0,10)}" onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'date', this.value)" ${isLocked ? 'disabled' : ''} class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white">
+
+                      <select onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'shift', this.value)" ${isLocked ? 'disabled' : ''} class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white">
+                        <option value="Shift A" ${st.shift === 'Shift A' ? 'selected' : ''}>Shift A</option>
+                        <option value="Shift B" ${st.shift === 'Shift B' ? 'selected' : ''}>Shift B</option>
+                        <option value="Shift C" ${st.shift === 'Shift C' ? 'selected' : ''}>Shift C</option>
+                      </select>
+
+                      <select onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'inc', this.value)" ${isLocked ? 'disabled' : ''} class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white">
+                        <option value="Unassigned">Incharge</option>
+                        ${roster.filter(r => r.role === 'Shift Incharge').map(m => `<option value="${m.name}" ${st.inc === m.name ? 'selected' : ''}>${m.name}</option>`).join('')}
+                      </select>
+
+                      <select onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'assoc', this.value)" ${isLocked ? 'disabled' : ''} class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white">
+                        <option value="Unassigned">Associate</option>
+                        ${roster.filter(r => r.role === 'Associate').map(m => `<option value="${m.name}" ${st.assoc === m.name ? 'selected' : ''}>${m.name}</option>`).join('')}
+                      </select>
+
+                      <button onclick="openLogModal('${task.id}', '${st.id}')" ${isLocked ? 'disabled' : ''} class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded font-semibold text-xs">
+                        ✏️ Log
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+          section.appendChild(card);
+        });
+
+        container.appendChild(section);
+      });
+
+      if (!renderedAny) {
+        container.innerHTML = `<div class="text-center p-8 bg-white border border-slate-200 rounded-xl text-slate-400 text-xs">No packs under this platform filter.</div>`;
+      }
+    }
+
+    function openObservationsModal(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+      document.getElementById('obs-modal-title').innerText = `${task.id} (${task.binNo})`;
+      const container = document.getElementById('obs-modal-content');
+      container.innerHTML = '';
+
+      const taskLogs = historyLogs.filter(h => h.taskId === taskId);
+      if (taskLogs.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-slate-400">No observations logged yet.</div>`;
+      } else {
+        taskLogs.forEach(l => {
+          const item = document.createElement('div');
+          item.className = "p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1";
+          item.innerHTML = `
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-slate-800">${l.type}</span>
+              <span class="text-slate-400 font-mono">${l.timestamp}</span>
+            </div>
+            <p class="text-slate-700 text-xs">${l.notes}</p>
+          `;
+          container.appendChild(item);
+        });
+      }
+
+      document.getElementById('modal-view-observations').classList.remove('hidden');
+      document.getElementById('modal-view-observations').classList.add('flex');
+    }
+
+    // EDIT FLOW & SUBTASKS
+    function openEditFlowModal(taskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+      document.getElementById('edit-flow-id').value = task.id;
+      document.getElementById('edit-flow-bin').value = task.binNo;
+      document.getElementById('edit-flow-platform').value = task.platform;
+      document.getElementById('edit-flow-testname').value = task.dvpName;
+      document.getElementById('edit-flow-lead').value = task.leadEng || '';
+      document.getElementById('edit-flow-start').value = task.startDate || '';
+      document.getElementById('edit-flow-end').value = task.endDate || '';
+      document.getElementById('edit-flow-drive').value = task.driveLink || '';
+      document.getElementById('edit-flow-background').value = task.background || '';
+      document.getElementById('edit-flow-objective').value = task.objective || '';
+
+      const subContainer = document.getElementById('edit-subtasks-container');
+      subContainer.innerHTML = '';
+      (task.subtasks || []).forEach(st => {
+        addEditSubtaskRow(st.name, st.targetVal, st.unit, st.id, st.loggedVal, st.status, st.date, st.shift, st.station, st.assoc, st.inc);
+      });
+
+      document.getElementById('modal-edit-flow').classList.remove('hidden');
+      document.getElementById('modal-edit-flow').classList.add('flex');
+    }
+
+    function addEditSubtaskRow(name = '', target = 24, unit = 'Hours', existingId = '', loggedVal = 0, status = 'To Do', date = '', shift = 'Shift A', station = 'Chamber-1', assoc = 'Unassigned', inc = 'Unassigned') {
+      const container = document.getElementById('edit-subtasks-container');
+      const idx = container.children.length + 1;
+      const row = document.createElement('div');
+      row.className = "flex items-center gap-2 text-xs";
+      row.dataset.subId = existingId || `SUB-${Math.floor(100000 + Math.random() * 900000)}`;
+      row.dataset.loggedVal = loggedVal;
+      row.dataset.status = status;
+      row.dataset.date = date;
+      row.dataset.shift = shift;
+      row.dataset.station = station;
+      row.dataset.assoc = assoc;
+      row.dataset.inc = inc;
+
+      row.innerHTML = `
+        <span class="w-10 font-mono font-bold text-slate-400 shrink-0">TL-${idx}</span>
+        <input type="text" placeholder="Subtask Name (e.g. TL-${idx} Pre-Capacity)" value="${name}" class="edit-sub-name flex-1 px-2.5 py-1.5 border border-slate-200 rounded font-medium">
+        <input type="number" placeholder="Target" value="${target}" class="edit-sub-target w-20 px-2 py-1.5 border border-slate-200 rounded">
+        <select class="edit-sub-unit w-24 px-2 py-1.5 border border-slate-200 rounded">
+          <option value="Hours" ${unit === 'Hours' ? 'selected' : ''}>Hours</option>
+          <option value="Cycles" ${unit === 'Cycles' ? 'selected' : ''}>Cycles</option>
+        </select>
+        <button type="button" onclick="this.parentElement.remove()" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded font-bold">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function saveEditedFlow() {
+      const taskId = document.getElementById('edit-flow-id').value;
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.binNo = document.getElementById('edit-flow-bin').value.trim();
+      task.platform = document.getElementById('edit-flow-platform').value;
+      task.dvpName = document.getElementById('edit-flow-testname').value.trim();
+      task.leadEng = document.getElementById('edit-flow-lead').value.trim();
+      task.startDate = document.getElementById('edit-flow-start').value;
+      task.endDate = document.getElementById('edit-flow-end').value;
+      task.driveLink = document.getElementById('edit-flow-drive').value.trim();
+      task.background = document.getElementById('edit-flow-background').value.trim();
+      task.objective = document.getElementById('edit-flow-objective').value.trim();
+
+      const rows = document.querySelectorAll('#edit-subtasks-container > div');
+      const updatedSubtasks = [];
+      let foundFirstIncomplete = false;
+
+      rows.forEach((r) => {
+        const name = r.querySelector('.edit-sub-name').value.trim();
+        const targetVal = parseFloat(r.querySelector('.edit-sub-target').value) || 1;
+        const unit = r.querySelector('.edit-sub-unit').value;
+        const status = r.dataset.status || 'To Do';
+
+        if (name) {
+          let isLocked = false;
+          if (status !== 'Completed') {
+            if (foundFirstIncomplete) isLocked = true;
+            else foundFirstIncomplete = true;
+          }
+
+          updatedSubtasks.push({
+            id: r.dataset.subId,
+            name, targetVal, unit,
+            loggedVal: parseFloat(r.dataset.loggedVal) || 0,
+            status,
+            isLocked,
+            date: r.dataset.date || task.startDate || new Date().toISOString().slice(0,10),
+            shift: r.dataset.shift || 'Shift A',
+            station: r.dataset.station || 'Chamber-1',
+            assoc: r.dataset.assoc || 'Unassigned',
+            inc: r.dataset.inc || 'Unassigned'
+          });
+        }
+      });
+
+      task.subtasks = updatedSubtasks;
+      if (getPackStatus(task) === 'Completed' && !task.endDate) {
+        task.endDate = new Date().toISOString().slice(0, 10);
+      }
+      expandedFlows[task.id] = true;
+      logHistoryEvent("EDIT_FLOW", taskId, `Updated flow details and ${updatedSubtasks.length} subtasks`);
+      saveState();
+      closeModal('modal-edit-flow');
+    }
+
+    // CREATE FLOW MODAL
+    function openCreateFlowModal() {
+      const today = new Date().toISOString().slice(0,10);
+      document.getElementById('flow-task-id').value = `TSK-${Math.floor(100000 + Math.random() * 900000)}`;
+      document.getElementById('flow-bin-no').value = '';
+      document.getElementById('flow-test-name').value = '';
+      document.getElementById('flow-lead-eng').value = '';
+      document.getElementById('flow-start-date').value = today;
+      document.getElementById('flow-drive-link').value = '';
+      document.getElementById('flow-background').value = '';
+      document.getElementById('flow-objective').value = '';
+
+      const container = document.getElementById('flow-subtasks-container');
+      container.innerHTML = '';
+      addFlowSubtaskRow("TL-1: ", 24, "Hours");
+
+      document.getElementById('modal-create-flow').classList.remove('hidden');
+      document.getElementById('modal-create-flow').classList.add('flex');
+    }
+
+    function loadTL1to10Template() {
+      const container = document.getElementById('flow-subtasks-container');
+      container.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        addFlowSubtaskRow(`TL-${i}: `, 24, "Hours");
+      }
+    }
+
+    function addFlowSubtaskRow(name = '', target = 24, unit = 'Hours') {
+      const container = document.getElementById('flow-subtasks-container');
+      const idx = container.children.length + 1;
+      const row = document.createElement('div');
+      row.className = "flex items-center gap-2 text-xs";
+      row.innerHTML = `
+        <span class="w-10 font-mono font-bold text-slate-400 shrink-0">#${idx}</span>
+        <input type="text" placeholder="Type step name (e.g. TL-${idx} Pre-Capacity)" value="${name}" class="sub-name flex-1 px-2.5 py-1.5 border border-slate-200 rounded font-medium">
+        <input type="number" placeholder="Target" value="${target}" class="sub-target w-20 px-2 py-1.5 border border-slate-200 rounded">
+        <select class="sub-unit w-24 px-2 py-1.5 border border-slate-200 rounded">
+          <option value="Hours" ${unit === 'Hours' ? 'selected' : ''}>Hours</option>
+          <option value="Cycles" ${unit === 'Cycles' ? 'selected' : ''}>Cycles</option>
+        </select>
+        <button type="button" onclick="this.parentElement.remove()" class="px-2 py-1 text-rose-600 hover:bg-rose-50 rounded font-bold">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function saveNewFlow() {
+      const taskId = document.getElementById('flow-task-id').value.trim();
+      const binNo = document.getElementById('flow-bin-no').value.trim();
+      const platform = document.getElementById('flow-platform').value;
+      const dvpName = document.getElementById('flow-test-name').value.trim();
+      const leadEng = document.getElementById('flow-lead-eng').value.trim();
+      const startDate = document.getElementById('flow-start-date').value;
+      const driveLink = document.getElementById('flow-drive-link').value.trim();
+      const background = document.getElementById('flow-background').value.trim();
+      const objective = document.getElementById('flow-objective').value.trim();
+      const priority = document.getElementById('flow-priority').value;
+
+      if (!taskId || !binNo || !dvpName) {
+        alert("Enter Task ID, Battery Number, and DVP Test Name.");
+        return;
+      }
+
+      const rows = document.querySelectorAll('#flow-subtasks-container > div');
+      const subtasks = [];
+      rows.forEach((r, idx) => {
+        const name = r.querySelector('.sub-name').value.trim();
+        const targetVal = parseFloat(r.querySelector('.sub-target').value) || 1;
+        const unit = r.querySelector('.sub-unit').value;
+        if (name) {
+          subtasks.push({
+            id: `SUB-${Math.floor(100000 + Math.random() * 900000)}`,
+            name, targetVal, unit,
+            loggedVal: 0,
+            status: 'To Do',
+            isLocked: idx > 0,
+            date: startDate || new Date().toISOString().slice(0,10),
+            shift: 'Shift A',
+            station: 'Chamber-1',
+            assoc: 'Unassigned',
+            inc: 'Unassigned'
+          });
+        }
+      });
+
+      if (subtasks.length === 0) {
+        alert("Add at least one subtask step.");
+        return;
+      }
+
+      tasks.unshift({
+        id: taskId, binNo, platform, dvpName, leadEng, startDate, endDate: '', driveLink, background, objective, priority, subtasks
+      });
+
+      expandedFlows[taskId] = true;
+      logHistoryEvent("CREATE_FLOW", taskId, `Created ${dvpName} for ${binNo} (${platform}) with ${subtasks.length} steps`);
+      saveState();
+      closeModal('modal-create-flow');
+    }
+
+    function deleteFlow(taskId) {
+      if (!confirm(`Delete flow ${taskId}?`)) return;
+      tasks = tasks.filter(t => t.id !== taskId);
+      delete expandedFlows[taskId];
+      saveState();
+    }
+
+    function updateSubtaskAssignment(taskId, subtaskId, field, value) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const st = (task.subtasks || []).find(s => s.id === subtaskId);
+      if (!st) return;
+      st[field] = value;
+      saveState();
+    }
+
+    // LOGGING & ROLLOVER
+    function openLogModal(taskId, subtaskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const st = (task.subtasks || []).find(s => s.id === subtaskId);
+      if (!st) return;
+
+      activeLogContext = { taskId, subtaskId };
+
+      document.getElementById('log-subtask-title').innerText = `${st.id} | ${st.name}`;
+      document.getElementById('log-station').value = st.station || 'Chamber-1';
+      document.getElementById('log-status').value = st.status === 'To Do' ? 'Running' : st.status;
+      document.getElementById('log-progress-unit').value = st.unit || 'Hours';
+      document.getElementById('log-progress-val').value = '1';
+      document.getElementById('log-notes').value = '';
+      
+      toggleBlockerFields(document.getElementById('log-status').value);
+
+      document.getElementById('modal-log-progress').classList.remove('hidden');
+      document.getElementById('modal-log-progress').classList.add('flex');
+    }
+
+    function toggleBlockerFields(status) {
+      const blockerBox = document.getElementById('blocker-details');
+      if (status === 'Blocked') blockerBox.classList.remove('hidden');
+      else blockerBox.classList.add('hidden');
+    }
+
+    function commitStepProgress() {
+      if (!activeLogContext) return;
+      const { taskId, subtaskId } = activeLogContext;
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const subtaskIdx = (task.subtasks || []).findIndex(s => s.id === subtaskId);
+      if (subtaskIdx === -1) return;
+
+      const st = task.subtasks[subtaskIdx];
+      const station = document.getElementById('log-station').value;
+      const grafana = document.getElementById('log-grafana-link').value.trim();
+      const status = document.getElementById('log-status').value;
+      const addProgress = parseFloat(document.getElementById('log-progress-val').value) || 0;
+      const notes = document.getElementById('log-notes').value.trim();
+
+      st.station = station;
+      st.grafanaLink = grafana || st.grafanaLink;
+      st.loggedVal = (parseFloat(st.loggedVal) || 0) + addProgress;
+      st.status = status;
+
+      if (status === 'Blocked') {
+        st.blockerType = document.getElementById('log-3m-type').value;
+        st.blockerReason = document.getElementById('log-3m-reason').value.trim();
+      } else {
+        st.blockerType = null;
+        st.blockerReason = null;
+      }
+
+      if (status === 'Running') {
+        const shiftRotation = { 'Shift A': 'Shift B', 'Shift B': 'Shift C', 'Shift C': 'Shift A' };
+        const nextShift = shiftRotation[st.shift] || 'Shift A';
+        st.shift = nextShift;
+        logHistoryEvent("ROLLOVER", taskId, `${st.name} rolled over to ${nextShift}. ${notes}`);
+      } else if (status === 'Completed') {
+        if (subtaskIdx + 1 < task.subtasks.length) {
+          task.subtasks[subtaskIdx + 1].isLocked = false;
+          logHistoryEvent("UNLOCKED", taskId, `${task.subtasks[subtaskIdx + 1].name} unlocked`);
+        }
+        if (getPackStatus(task) === 'Completed') {
+          task.endDate = new Date().toISOString().slice(0, 10);
+          logHistoryEvent("PACK_COMPLETED", taskId, `All steps completed for ${task.binNo}. End date logged: ${task.endDate}`);
+        }
+      }
+
+      logHistoryEvent(status === 'Blocked' ? 'BLOCKED_3M' : 'LOG', taskId, `[${station}] +${addProgress} ${st.unit} (${status}). ${notes}`);
+      saveState();
+      closeModal('modal-log-progress');
+    }
+
+    // 30-DAY ROSTER & ATTENDANCE
+    function renderRoster() {
+      const headerBox = document.getElementById('roster-day-headers');
+      headerBox.innerHTML = '';
+      for (let d = 1; d <= 30; d++) {
+        const th = document.createElement('div');
+        th.className = "w-9 text-center py-3 border-r border-slate-200 shrink-0";
+        th.innerText = `D${d}`;
+        headerBox.appendChild(th);
+      }
+
+      const presentCount = roster.filter(r => r.present).length;
+      document.getElementById('attendance-summary').innerText = `${presentCount} Present / ${roster.length} Total`;
+
+      const tbody = document.getElementById('roster-tbody');
+      tbody.innerHTML = '';
+
+      if (roster.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="35" class="p-6 text-center text-slate-400">No personnel added yet.</td></tr>`;
+        return;
+      }
+
+      roster.forEach(mem => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50/50";
+        
+        let daysHtml = '';
+        mem.days = mem.days || Array(30).fill(mem.defaultShift ? mem.defaultShift.replace('Shift ', '') : 'A');
+        
+        mem.days.forEach((shiftCode, idx) => {
+          daysHtml += `
+            <td class="p-1 border-r border-slate-100 text-center w-9 shrink-0">
+              <button onclick="cycleShiftDay('${mem.id}', ${idx})" class="w-7 h-7 rounded text-[11px] font-bold ${
+                shiftCode === 'A' ? 'bg-amber-100 text-amber-800 border border-amber-200' :
+                shiftCode === 'B' ? 'bg-blue-100 text-blue-800 border border-blue-200' :
+                shiftCode === 'C' ? 'bg-purple-100 text-purple-800 border border-purple-200' :
+                'bg-slate-100 text-slate-500 border border-slate-200'
+              }">${shiftCode}</button>
+            </td>
+          `;
+        });
+
+        tr.innerHTML = `
+          <td class="p-3 font-mono font-bold text-slate-800 sticky left-0 bg-white border-r border-slate-200 z-10">${mem.id}</td>
+          <td class="p-3 font-bold text-slate-900 sticky left-24 bg-white border-r border-slate-200 z-10">${mem.name}</td>
+          <td class="p-3 border-r border-slate-200 text-slate-600">${mem.role}</td>
+          <td class="p-3 border-r border-slate-200 font-semibold text-blue-700">${mem.defaultShift}</td>
+          <td class="p-2 border-r border-slate-200 text-center">
+            <button onclick="toggleAttendance('${mem.id}')" class="px-2.5 py-1 rounded text-[10px] font-bold ${mem.present ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-100 text-rose-800 border border-rose-200'}">
+              ${mem.present ? 'PRESENT' : 'ABSENT'}
+            </button>
+          </td>
+          <td class="p-0 flex">${daysHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function cycleShiftDay(memId, dayIdx) {
+      const mem = roster.find(m => m.id === memId);
+      if (!mem) return;
+      const order = ['A', 'B', 'C', 'WO'];
+      const cur = mem.days[dayIdx] || 'A';
+      mem.days[dayIdx] = order[(order.indexOf(cur) + 1) % order.length];
+      saveState();
+    }
+
+    function toggleAttendance(memId) {
+      const mem = roster.find(m => m.id === memId);
+      if (!mem) return;
+      mem.present = !mem.present;
+      saveState();
+    }
+
+    function openAddMemberModal() {
+      document.getElementById('mem-id').value = `EMP-${Math.floor(100 + Math.random() * 900)}`;
+      document.getElementById('mem-name').value = '';
+      document.getElementById('modal-add-member').classList.remove('hidden');
+      document.getElementById('modal-add-member').classList.add('flex');
+    }
+
+    function saveTeamMember() {
+      const id = document.getElementById('mem-id').value.trim();
+      const name = document.getElementById('mem-name').value.trim();
+      const role = document.getElementById('mem-role').value;
+      const shift = document.getElementById('mem-shift').value;
+
+      if (!id || !name) { alert("Enter ID and Name."); return; }
+
+      roster.push({
+        id, name, role, defaultShift: shift, present: true,
+        days: Array(30).fill(shift.replace('Shift ', ''))
+      });
+
+      saveState();
+      closeModal('modal-add-member');
+    }
+
+    // PERFORMANCE MATRIX
+    function renderPerformance() {
+      let allSubs = [];
+      tasks.forEach(t => (t.subtasks || []).forEach(s => allSubs.push(s)));
+
+      const totalAssigned = allSubs.length;
+      const totalCompleted = allSubs.filter(s => s.status === 'Completed').length;
+      const avgComp = totalAssigned === 0 ? 0 : Math.round((totalCompleted / totalAssigned) * 100);
+
+      let totalHours = 0, totalCycles = 0;
+      allSubs.forEach(s => {
+        const val = parseFloat(s.loggedVal || 0);
+        if ((s.unit || '').toLowerCase().includes('cyc')) totalCycles += val;
+        else totalHours += val;
+      });
+      extraTasks.forEach(e => totalHours += parseFloat(e.hours || 0));
+
+      const presentCount = roster.filter(r => r.present).length;
+      const attRate = roster.length === 0 ? 0 : Math.round((presentCount / roster.length) * 100);
+
+      document.getElementById('perf-kpi-avg').innerText = `${avgComp}%`;
+      document.getElementById('perf-kpi-hours').innerText = `${totalHours} hrs`;
+      document.getElementById('perf-kpi-cycles').innerText = `${totalCycles} cyc`;
+      document.getElementById('perf-kpi-att').innerText = `${attRate}%`;
+
+      let bestName = "-", bestScore = -1;
+      roster.forEach(mem => {
+        const done = allSubs.filter(s => (s.assoc === mem.name || s.inc === mem.name) && s.status === 'Completed').length;
+        const ext = extraTasks.filter(e => e.assoc === mem.name).length;
+        if (done + ext > bestScore && (done + ext) > 0) {
+          bestScore = done + ext;
+          bestName = mem.name;
+        }
+      });
+      document.getElementById('perf-kpi-top').innerText = bestName;
+      document.getElementById('perf-kpi-top-sub').innerText = bestScore > 0 ? `${bestScore} Tasks Delivered` : '0 Completed';
+
+      const shiftTbl = document.getElementById('perf-shift-table');
+      shiftTbl.innerHTML = '';
+      ['Shift A', 'Shift B', 'Shift C'].forEach(sh => {
+        const staffPresent = roster.filter(r => r.defaultShift === sh && r.present).length;
+        const shSubs = allSubs.filter(s => s.shift === sh);
+        const shDone = shSubs.filter(s => s.status === 'Completed').length;
+        const shBlk = shSubs.filter(s => s.status === 'Blocked').length;
+        let shHrs = 0, shCyc = 0;
+        shSubs.forEach(s => {
+          const v = parseFloat(s.loggedVal || 0);
+          if ((s.unit || '').toLowerCase().includes('cyc')) shCyc += v;
+          else shHrs += v;
+        });
+        extraTasks.filter(e => e.shift === sh).forEach(e => shHrs += parseFloat(e.hours || 0));
+        const eff = shSubs.length === 0 ? 0 : Math.round((shDone / shSubs.length) * 100);
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="p-3 font-bold text-slate-900">${sh}</td>
+          <td class="p-3 text-slate-700">${staffPresent} Present</td>
+          <td class="p-3 text-slate-700">${shSubs.length}</td>
+          <td class="p-3 font-bold text-emerald-700">${shDone}</td>
+          <td class="p-3 font-bold text-rose-600">${shBlk}</td>
+          <td class="p-3 font-semibold text-slate-800">${shHrs} hrs</td>
+          <td class="p-3 font-semibold text-slate-800">${shCyc} cyc</td>
+          <td class="p-3">
+            <div class="flex items-center gap-2">
+              <div class="w-16 bg-slate-200 rounded-full h-1.5"><div class="bg-blue-600 h-full rounded-full" style="width:${eff}%"></div></div>
+              <span class="font-bold text-slate-800">${eff}%</span>
+            </div>
+          </td>
+        `;
+        shiftTbl.appendChild(tr);
+      });
+
+      const inchargeBox = document.getElementById('perf-incharges');
+      const assocBox = document.getElementById('perf-associates');
+      inchargeBox.innerHTML = ''; assocBox.innerHTML = '';
+
+      const incharges = roster.filter(r => r.role === 'Shift Incharge');
+      const associates = roster.filter(r => r.role === 'Associate');
+
+      if (incharges.length === 0) inchargeBox.innerHTML = `<div class="p-3 text-slate-400 text-xs">No Shift Incharges in roster.</div>`;
+      incharges.forEach(inc => {
+        const subList = allSubs.filter(s => s.inc === inc.name);
+        const done = subList.filter(s => s.status === 'Completed').length;
+        const blk = subList.filter(s => s.status === 'Blocked').length;
+        const audits = historyLogs.filter(h => h.type === '5S_AUDIT' && h.notes.includes(inc.name)).length;
+        const rate = subList.length === 0 ? 100 : Math.round((done / subList.length) * 100);
+
+        const item = document.createElement('div');
+        item.className = "p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs";
+        item.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-900">${inc.name}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${inc.present ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${inc.present ? 'PRESENT' : 'ABSENT'}</span>
+            </div>
+            <span class="font-bold text-blue-700">${rate}% Efficiency</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-1.5"><div class="bg-blue-600 h-full rounded-full" style="width:${rate}%"></div></div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+            <span>Shift: <strong>${inc.defaultShift}</strong></span>
+            <span>Supervised: <strong>${subList.length}</strong> (${done} Done, ${blk} Blk)</span>
+            <span>5S Audits: <strong>${audits}</strong></span>
+          </div>
+        `;
+        inchargeBox.appendChild(item);
+      });
+
+      if (associates.length === 0) assocBox.innerHTML = `<div class="p-3 text-slate-400 text-xs">No Associates in roster.</div>`;
+      associates.forEach(asc => {
+        const subList = allSubs.filter(s => s.assoc === asc.name);
+        const done = subList.filter(s => s.status === 'Completed').length;
+        const ext = extraTasks.filter(e => e.assoc === asc.name);
+        let hrs = 0, cyc = 0;
+        subList.forEach(s => {
+          const v = parseFloat(s.loggedVal || 0);
+          if ((s.unit || '').toLowerCase().includes('cyc')) cyc += v;
+          else hrs += v;
+        });
+        ext.forEach(e => hrs += parseFloat(e.hours || 0));
+        const rate = subList.length === 0 ? 100 : Math.round((done / subList.length) * 100);
+
+        const item = document.createElement('div');
+        item.className = "p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs";
+        item.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-900">${asc.name}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${asc.present ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${asc.present ? 'PRESENT' : 'ABSENT'}</span>
+            </div>
+            <span class="font-bold text-teal-700">${rate}% Velocity</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-1.5"><div class="bg-teal-500 h-full rounded-full" style="width:${rate}%"></div></div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+            <span>Output: <strong>${hrs} hrs / ${cyc} cyc</strong></span>
+            <span>Tasks: <strong>${done}/${subList.length}</strong></span>
+            <span>Extra Tasks: <strong>${ext.length}</strong></span>
+          </div>
+        `;
+        assocBox.appendChild(item);
+      });
+    }
+
+    // LAB FLOOR VIEW
+    function renderLabView() {
+      const chambersBox = document.getElementById('grid-chambers');
+      const cyclersBox = document.getElementById('grid-cyclers');
+      const shakersBox = document.getElementById('grid-shakers');
+
+      chambersBox.innerHTML = ''; cyclersBox.innerHTML = ''; shakersBox.innerHTML = '';
+
+      const createStationCard = (name) => {
+        let runningSub = null, parentTask = null;
+        tasks.forEach(t => {
+          (t.subtasks || []).forEach(st => {
+            if (st.station === name && st.status === 'Running') {
+              runningSub = st; parentTask = t;
+            }
+          });
+        });
+
+        const isBusy = !!runningSub;
+        const card = document.createElement('div');
+        card.className = `p-4 bg-white border rounded-xl shadow-2xs space-y-2.5 ${isBusy ? 'border-teal-300 ring-1 ring-teal-200' : 'border-slate-200'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-900 text-xs">${name}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isBusy ? 'bg-teal-100 text-teal-800 animate-pulse' : 'bg-slate-100 text-slate-500'}">
+              ${isBusy ? 'ACTIVE 🟢' : 'IDLE ⚪'}
+            </span>
+          </div>
+          <div class="text-xs space-y-1">
+            <div class="text-slate-500">Pack: <strong class="text-slate-800">${parentTask ? parentTask.binNo : '-'}</strong></div>
+            <div class="text-slate-500">Step: <strong class="text-slate-800">${runningSub ? runningSub.name : 'Ready'}</strong></div>
+            <div class="text-slate-500">Logged: <strong class="text-teal-700">${runningSub ? `${runningSub.loggedVal} ${runningSub.unit}` : '0'}</strong></div>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+            ${runningSub && runningSub.grafanaLink ? `<a href="${runningSub.grafanaLink}" target="_blank" class="text-blue-600 hover:underline font-semibold text-[11px]">📊 Grafana</a>` : `<span class="text-slate-400 text-[11px]">No Telemetry</span>`}
+            ${parentTask && parentTask.driveLink ? `<a href="${parentTask.driveLink}" target="_blank" class="text-purple-600 hover:underline font-semibold text-[11px]">📁 Drive</a>` : `<span class="text-slate-400 text-[11px]">No Drive</span>`}
+          </div>
+        `;
+        return card;
+      };
+
+      for (let i = 1; i <= 6; i++) chambersBox.appendChild(createStationCard(`Chamber-${i}`));
+      ["EA-Cycler-1", "EA-Cycler-2", "EA-Cycler-3", "EA-Cycler-4", "EA-Cycler-5", "ITECH-Cycler-1", "ITECH-Cycler-2", "NEWARE-Cycler-1", "NEWARE-Cycler-2"].forEach(name => cyclersBox.appendChild(createStationCard(name)));
+      for (let i = 1; i <= 3; i++) shakersBox.appendChild(createStationCard(`Shaker-${i}`));
+    }
+
+    // LOCKED 12-POINT 5S AUDIT RENDERER
+    function render5SList() {
+      const container = document.getElementById('five-s-items');
+      const shift = document.getElementById('five-s-shift').value;
+      container.innerHTML = '';
+
+      if (!fiveSState[shift]) {
+        fiveSState[shift] = {};
+        LOCKED_5S_SECTIONS.forEach(sec => sec.items.forEach(it => { fiveSState[shift][it.id] = true; }));
+      }
+
+      let totalItems = 0, checkedItems = 0;
+
+      LOCKED_5S_SECTIONS.forEach(sec => {
+        const block = document.createElement('div');
+        block.className = "border border-slate-200 rounded-lg overflow-hidden";
+        block.innerHTML = `
+          <div class="bg-slate-100/80 px-3 py-2 font-bold text-slate-900 text-xs border-b border-slate-200">${sec.category}</div>
+          <div class="divide-y divide-slate-100">
+            ${sec.items.map(it => {
+              totalItems++;
+              const isChecked = !!fiveSState[shift][it.id];
+              if (isChecked) checkedItems++;
+              return `
+                <label class="flex items-start justify-between gap-3 p-2.5 hover:bg-slate-50 cursor-pointer text-xs">
+                  <div class="flex items-start gap-2.5">
+                    <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleLocked5S('${shift}', '${it.id}')" class="mt-0.5 w-4 h-4 rounded text-emerald-600 shrink-0">
+                    <span class="text-slate-800 leading-snug">${it.text}</span>
+                  </div>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded shrink-0 ${isChecked ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-400'}">${isChecked ? 'OK' : 'PENDING'}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        `;
+        container.appendChild(block);
+      });
+
+      const score = totalItems === 0 ? 100 : Math.round((checkedItems / totalItems) * 100);
+      document.getElementById('five-s-score').innerText = `${score}%`;
+    }
+
+    function toggleLocked5S(shift, itemId) {
+      if (!fiveSState[shift]) fiveSState[shift] = {};
+      fiveSState[shift][itemId] = !fiveSState[shift][itemId];
+      saveState();
+    }
+
+    function submit5SAudit() {
+      const auditor = document.getElementById('five-s-auditor').value.trim();
+      const shift = document.getElementById('five-s-shift').value;
+      const score = document.getElementById('five-s-score').innerText;
+
+      if (!auditor) { alert("Enter your name before signing off 5S."); return; }
+
+      logHistoryEvent("5S_AUDIT", "5S-AUDIT", `${shift} 5S signed off (${score}) by ${auditor}`);
+      saveState();
+      alert(`${shift} 5S Audit submitted (${score}).`);
+    }
+
+    // HISTORY LOGS
+    function logHistoryEvent(type, taskId, notes) {
+      historyLogs.unshift({
+        timestamp: new Date().toLocaleString(),
+        type, taskId, notes
+      });
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById('history-tbody');
+      tbody.innerHTML = '';
+      if (historyLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">No logs recorded yet.</td></tr>`;
+        return;
+      }
+      historyLogs.slice(0, 60).forEach(log => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="p-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${log.timestamp}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">${log.type}</span></td>
+          <td class="p-3 font-mono font-bold text-slate-800">${log.taskId}</td>
+          <td class="p-3 text-slate-800 font-medium">${log.notes}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function clearHistoryLog() {
+      if (!confirm("Clear logs?")) return;
+      historyLogs = [];
+      saveState();
+    }
+
+    function handleSearch(term) {
+      const q = term.toLowerCase().trim();
+      document.querySelectorAll('#col-todo-cards > div, #col-progress-cards > div, #col-blocked-cards > div, #col-completed-cards > div, #dashboard-summary-tbody > tr').forEach(c => {
+        c.style.display = c.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+    }
+  </script>
+</body>
+</html>
