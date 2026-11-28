@@ -90,7 +90,7 @@
         <span class="hidden sm:inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">3-Shift Active</span>
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Search DVP, BIN..." class="px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs w-28 sm:w-48 focus:outline-none focus:border-teal-500">
+        <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Search DVP, BIN, TL..." class="px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs w-28 sm:w-48 focus:outline-none focus:border-teal-500">
         <button onclick="importFromExcel()" title="Restore from .xlsx" class="p-1.5 sm:px-2.5 sm:py-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1">
           <i data-lucide="upload" class="w-3.5 h-3.5"></i> <span class="hidden md:inline">Load .xlsx</span>
         </button>
@@ -102,13 +102,13 @@
 
     <div id="content-container" class="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-6 space-y-5 custom-scroll">
       
-      <!-- VIEW 1: DASHBOARD & DVP BREAKDOWN -->
+      <!-- VIEW 1: DASHBOARD & MASTER DVP TABLE -->
       <section id="view-dashboard" class="space-y-5">
         <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-600 rounded-xl p-4 sm:p-5 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div class="text-[10px] tracking-widest uppercase font-semibold text-blue-100">Daily Operations Summary</div>
             <h2 class="text-lg sm:text-xl font-bold mt-0.5">Ather Opti Lab Executive Console</h2>
-            <p class="text-xs text-blue-100 mt-0.5">Grouped by DVP Test Program • 3-Shift Target Tracking</p>
+            <p class="text-xs text-blue-100 mt-0.5">DVP Validation Tracker • TL-1 to TL-10 Execution • Setup vs Run Time</p>
           </div>
           <div class="grid grid-cols-4 sm:flex items-center gap-2 sm:gap-4 bg-white/10 backdrop-blur-sm px-3 sm:px-4 py-2.5 rounded-lg border border-white/10 shrink-0">
             <div class="text-center px-1 sm:px-2">
@@ -178,8 +178,8 @@
               <div class="p-2 bg-emerald-50/60 rounded border border-emerald-100"><div id="shift-a-done" class="font-bold text-emerald-700">0</div><div class="text-[10px] text-slate-500">DONE</div></div>
             </div>
             <div class="text-[11px] flex justify-between text-slate-600 pt-1 border-t border-slate-100">
-              <span>Shift Target vs Logged:</span>
-              <span id="shift-a-target" class="font-bold text-slate-900">0 / 0 hrs</span>
+              <span>Run vs Setup / Target:</span>
+              <span id="shift-a-target" class="font-bold text-slate-900">0h Run (0h Setup) / 0h</span>
             </div>
           </div>
 
@@ -194,8 +194,8 @@
               <div class="p-2 bg-emerald-50/60 rounded border border-emerald-100"><div id="shift-b-done" class="font-bold text-emerald-700">0</div><div class="text-[10px] text-slate-500">DONE</div></div>
             </div>
             <div class="text-[11px] flex justify-between text-slate-600 pt-1 border-t border-slate-100">
-              <span>Shift Target vs Logged:</span>
-              <span id="shift-b-target" class="font-bold text-slate-900">0 / 0 hrs</span>
+              <span>Run vs Setup / Target:</span>
+              <span id="shift-b-target" class="font-bold text-slate-900">0h Run (0h Setup) / 0h</span>
             </div>
           </div>
 
@@ -210,28 +210,50 @@
               <div class="p-2 bg-emerald-50/60 rounded border border-emerald-100"><div id="shift-c-done" class="font-bold text-emerald-700">0</div><div class="text-[10px] text-slate-500">DONE</div></div>
             </div>
             <div class="text-[11px] flex justify-between text-slate-600 pt-1 border-t border-slate-100">
-              <span>Shift Target vs Logged:</span>
-              <span id="shift-c-target" class="font-bold text-slate-900">0 / 0 hrs</span>
+              <span>Run vs Setup / Target:</span>
+              <span id="shift-c-target" class="font-bold text-slate-900">0h Run (0h Setup) / 0h</span>
             </div>
           </div>
         </div>
 
-        <!-- DVP-WISE DROPDOWN / ACCORDION DIRECTORY ON DASHBOARD -->
+        <!-- MASTER DVP & PACK VALIDATION TABLE (EXACT 9 COLUMNS) -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="font-bold text-slate-900 text-sm">DVP Test Programs & Pack Status (Click DVP to Expand Packs)</h3>
-              <p class="text-[11px] text-slate-500">Segregated by DVP Name — view all 5–6 packs inside each DVP</p>
+              <h3 class="font-bold text-slate-900 text-sm">DVP Test Programs & Pack Status Table</h3>
+              <p class="text-[11px] text-slate-500">Filter by DVP Name or Platform • Click any row's TL-1 to TL-10 button to inspect setup & run hours per step</p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button onclick="filterDashboardTable('ALL')" id="dash-tbl-all" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-900 text-white">All Platforms</button>
-              <button onclick="filterDashboardTable('EL')" id="dash-tbl-el" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">EL</button>
-              <button onclick="filterDashboardTable('450')" id="dash-tbl-450" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">450</button>
-              <button onclick="filterDashboardTable('DIESEL')" id="dash-tbl-diesel" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">DIESEL</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="dash-dvp-dropdown" onchange="renderDashboard()" class="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold text-slate-800 bg-slate-50 focus:outline-none focus:border-teal-600">
+                <option value="ALL">All DVP Names</option>
+              </select>
+              <div class="flex flex-wrap items-center gap-1">
+                <button onclick="filterDashboardTable('ALL')" id="dash-tbl-all" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-900 text-white">All</button>
+                <button onclick="filterDashboardTable('EL')" id="dash-tbl-el" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">EL</button>
+                <button onclick="filterDashboardTable('450')" id="dash-tbl-450" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">450</button>
+                <button onclick="filterDashboardTable('DIESEL')" id="dash-tbl-diesel" class="dash-tbl-tab px-2.5 py-1 rounded text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">DIESEL</button>
+              </div>
             </div>
           </div>
 
-          <div id="dashboard-dvp-accordion" class="p-3 sm:p-4 space-y-3 bg-slate-50/50"></div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 font-bold uppercase text-[10px] tracking-wider">
+                <tr>
+                  <th class="p-3 whitespace-nowrap">DVP Name</th>
+                  <th class="p-3 whitespace-nowrap">Pack Number</th>
+                  <th class="p-3 whitespace-nowrap">Test Name (TL-1 to 10)</th>
+                  <th class="p-3 whitespace-nowrap">Start Date</th>
+                  <th class="p-3 whitespace-nowrap">End Date</th>
+                  <th class="p-3 whitespace-nowrap">Progress</th>
+                  <th class="p-3 whitespace-nowrap">Status</th>
+                  <th class="p-3 whitespace-nowrap">Drive Link</th>
+                  <th class="p-3 whitespace-nowrap">Observations</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-master-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
         </div>
 
         <!-- 3 PLATFORM DONUT CHARTS -->
@@ -435,12 +457,12 @@
         </div>
       </section>
 
-      <!-- VIEW 5: PERFORMANCE MATRIX (WITH WEEKLY / MONTHLY DROPDOWN) -->
+      <!-- VIEW 5: PERFORMANCE MATRIX (WEEKLY/MONTHLY, PROJECT TL-1..10 & ZERO-WORK ROLLOVER TRACKING) -->
       <section id="view-performance" class="space-y-6 hidden">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Shift & Personnel Performance Matrix</h2>
-            <p class="text-xs text-slate-500">Filter metrics by Weekly, Monthly, or All-Time test logs</p>
+            <h2 class="text-base font-bold text-slate-900">Comprehensive Lab & Personnel Performance Matrix</h2>
+            <p class="text-xs text-slate-500">Tracks TL-1 to TL-10 project progress, Setup vs Execution time, Shift Efficiency & Zero-Work Rollovers</p>
           </div>
           <div class="flex items-center gap-2">
             <label for="perf-period-select" class="text-xs font-bold text-slate-600 uppercase">Period:</label>
@@ -452,50 +474,83 @@
           </div>
         </div>
 
+        <!-- TOP 5 EXECUTIVE KPI CARDS -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Top Performer</div>
             <div id="perf-kpi-top" class="text-sm font-bold text-slate-900 mt-1 truncate">-</div>
-            <div id="perf-kpi-top-sub" class="text-[11px] text-teal-600 font-semibold">0 Completed</div>
+            <div id="perf-kpi-top-sub" class="text-[11px] text-teal-600 font-semibold">0 TL Steps Done</div>
           </div>
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Target Attainment</div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Shift Target Efficiency</div>
             <div id="perf-kpi-avg" class="text-xl font-bold text-blue-600 mt-0.5">0%</div>
             <div id="perf-kpi-period-label" class="text-[11px] text-slate-500">All Time</div>
           </div>
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Total Test Hours</div>
-            <div id="perf-kpi-hours" class="text-xl font-bold text-slate-900 mt-0.5">0 hrs</div>
-            <div class="text-[11px] text-slate-500">Logged in period</div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Run Hrs vs Setup Hrs</div>
+            <div id="perf-kpi-hours" class="text-lg font-bold text-slate-900 mt-0.5">0h / 0h</div>
+            <div id="perf-kpi-setup-ratio" class="text-[11px] text-amber-600 font-semibold">Setup Ratio: 0%</div>
           </div>
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Total Cycles</div>
-            <div id="perf-kpi-cycles" class="text-xl font-bold text-slate-900 mt-0.5">0 cyc</div>
-            <div class="text-[11px] text-slate-500">Cycler throughput</div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Total TL Steps & Cycles</div>
+            <div id="perf-kpi-cycles" class="text-lg font-bold text-slate-900 mt-0.5">0 TL / 0 cyc</div>
+            <div class="text-[11px] text-slate-500">Completed steps & cycles</div>
           </div>
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
-            <div class="text-[10px] font-bold text-slate-400 uppercase">Attendance Rate</div>
-            <div id="perf-kpi-att" class="text-xl font-bold text-emerald-600 mt-0.5">0%</div>
-            <div class="text-[11px] text-slate-500">Active shift presence</div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Attendance & Zero-Work</div>
+            <div id="perf-kpi-att" class="text-lg font-bold text-emerald-600 mt-0.5">0% Att</div>
+            <div id="perf-kpi-zerowork" class="text-[11px] text-rose-600 font-semibold">0 Zero-Work Handovers</div>
           </div>
         </div>
 
+        <!-- PROJECT / BATTERY PACK TL-1 TO TL-10 PROGRESS & TIME SPENT TABLE -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-900 text-sm">DVP & Battery Pack Project Completion (TL-1 to TL-10 & Time Spent)</div>
+              <div class="text-[11px] text-slate-500">Shows how many TL-1 to TL-10 tests are completed per battery pack, % completion, and Run vs Setup hours</div>
+            </div>
+            <span id="perf-proj-count" class="text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded">0 Packs</span>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
+                <tr>
+                  <th class="p-3">DVP Name</th>
+                  <th class="p-3">Battery Pack (BIN)</th>
+                  <th class="p-3">TL-1 to 10 Tests Done</th>
+                  <th class="p-3">Completion %</th>
+                  <th class="p-3">Test Run Time</th>
+                  <th class="p-3">Setup / Prep Time</th>
+                  <th class="p-3">Total Time on Project</th>
+                </tr>
+              </thead>
+              <tbody id="perf-project-table" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SHIFT EFFICIENCY & HANDOVER ACCOUNTABILITY TABLE -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-            <div class="font-bold text-slate-900 text-sm">Shift A vs Shift B vs Shift C Benchmark</div>
+            <div>
+              <div class="font-bold text-slate-900 text-sm">Shift A vs Shift B vs Shift C Efficiency & Handover Accountability</div>
+              <div class="text-[11px] text-slate-500">Tracks tasks done, setup delays, and tasks rolled over to the next shift with 0 work done</div>
+            </div>
             <span id="perf-table-badge" class="text-xs font-semibold bg-teal-50 text-teal-700 px-2 py-0.5 rounded">All Time</span>
           </div>
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto custom-scroll">
             <table class="w-full text-xs text-left">
               <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
                 <tr>
                   <th class="p-3">Shift</th>
                   <th class="p-3">Present Staff</th>
-                  <th class="p-3">Target (Hrs/Cyc)</th>
-                  <th class="p-3">Logged Output</th>
-                  <th class="p-3">Shortfalls</th>
-                  <th class="p-3">Blocked (3M)</th>
-                  <th class="p-3">Target Efficiency</th>
+                  <th class="p-3">Tasks / TL Done</th>
+                  <th class="p-3">Test Run Output</th>
+                  <th class="p-3">Setup / Prep Hrs</th>
+                  <th class="p-3">Passed w/ 0 Work</th>
+                  <th class="p-3">Shortfalls / Blk</th>
+                  <th class="p-3">Shift Efficiency</th>
                 </tr>
               </thead>
               <tbody id="perf-shift-table" class="divide-y divide-slate-100"></tbody>
@@ -503,19 +558,20 @@
           </div>
         </div>
 
+        <!-- INDIVIDUAL SCORECARDS (INCHARGES & ASSOCIATES) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
               <div class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-amber-500"></i> Shift Incharge Scorecards</div>
-              <span class="text-xs text-slate-400">Supervision & 5S Audits</span>
+              <span class="text-xs text-slate-400">Attendance, Supervised Tasks & 5S</span>
             </div>
             <div id="perf-incharges" class="space-y-3"></div>
           </div>
 
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-              <div class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-blue-500"></i> Associate Scorecards</div>
-              <span class="text-xs text-slate-400">Execution Velocity & Extra Tasks</span>
+              <div class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-blue-500"></i> Associate Individual Performance</div>
+              <span class="text-xs text-slate-400">Run Hrs, Setup Hrs, Tasks Done & 0-Work Passes</span>
             </div>
             <div id="perf-associates" class="space-y-3"></div>
           </div>
@@ -547,7 +603,7 @@
       <!-- VIEW 7: AUDIT, SHORTFALL & HANDOVER LOGS -->
       <section id="view-history" class="space-y-4 hidden">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
-          <h2 class="text-base font-bold text-slate-900">Audit, Shortfall & Handover Logs</h2>
+          <h2 class="text-base font-bold text-slate-900">Audit, Setup Time, Shortfall & Zero-Work Logs</h2>
           <button onclick="clearHistoryLog()" class="px-3 py-1.5 border border-slate-200 hover:bg-rose-50 text-rose-600 rounded-lg text-xs font-semibold">Clear Logs</button>
         </div>
 
@@ -558,7 +614,7 @@
                 <th class="p-3">Timestamp</th>
                 <th class="p-3">Type</th>
                 <th class="p-3">Task / DVP</th>
-                <th class="p-3">Details & Reasons</th>
+                <th class="p-3">Details, Setup Time & Reasons</th>
               </tr>
             </thead>
             <tbody id="history-tbody" class="divide-y divide-slate-100"></tbody>
@@ -631,7 +687,7 @@
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <span class="text-[10px] uppercase tracking-wider font-bold text-teal-600">Observations & Shortfall History</span>
+          <span class="text-[10px] uppercase tracking-wider font-bold text-teal-600">Observations, Setup & Shortfall History</span>
           <h3 id="obs-modal-title" class="font-bold text-slate-900 text-sm">Flow Observations</h3>
         </div>
         <button onclick="closeModal('modal-view-observations')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -647,16 +703,22 @@
   <div id="modal-edit-flow" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-bold text-slate-900 text-sm">Edit Pack Flow & Subtasks</h3>
+        <h3 class="font-bold text-slate-900 text-sm">Edit Pack Flow & Subtasks (TL-1 to TL-10)</h3>
         <button onclick="closeModal('modal-edit-flow')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 space-y-3 text-xs overflow-y-auto custom-scroll">
         <input type="hidden" id="edit-flow-id">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">BATTERY NUMBER (BIN) *</label>
+            <label class="font-semibold text-slate-700 block mb-1">DVP NAME *</label>
+            <input type="text" id="edit-flow-testname" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">PACK NUMBER (BIN) *</label>
             <input type="text" id="edit-flow-bin" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
           </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">PLATFORM TYPE *</label>
             <select id="edit-flow-platform" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
@@ -664,12 +726,6 @@
               <option value="450">450 / 450X</option>
               <option value="DIESEL">DIESEL</option>
             </select>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="font-semibold text-slate-700 block mb-1">DVP TEST NAME *</label>
-            <input type="text" id="edit-flow-testname" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
           </div>
           <div>
             <label class="font-semibold text-slate-700 block mb-1">LEAD ENGINEER *</label>
@@ -716,7 +772,7 @@
     </div>
   </div>
 
-  <!-- MODAL: CREATE MASTER TASK / FLOW (WITH DVP AUTOCOMPLETE & SHIFT TARGETS) -->
+  <!-- MODAL: CREATE MASTER TASK / FLOW -->
   <div id="modal-create-flow" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
@@ -741,7 +797,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">DVP TEST NAME (GROUP HEADER) *</label>
+            <label class="font-semibold text-slate-700 block mb-1">DVP NAME *</label>
             <input type="text" id="flow-test-name" list="existing-dvp-list" placeholder="Select existing DVP or type new DVP name..." class="w-full px-3 py-1.5 border border-teal-300 bg-teal-50/30 rounded font-bold text-slate-900">
             <datalist id="existing-dvp-list"></datalist>
           </div>
@@ -757,7 +813,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">BATTERY NUMBER (BIN / PACK ID) *</label>
+            <label class="font-semibold text-slate-700 block mb-1">PACK NUMBER (BIN / PACK ID) *</label>
             <input type="text" id="flow-bin-no" placeholder="e.g. STB-3955 / EL-Gen-0-97" class="w-full px-3 py-1.5 border border-slate-200 rounded font-semibold">
           </div>
           <div>
@@ -790,14 +846,14 @@
 
         <div class="pt-2 border-t border-slate-100">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="font-bold text-slate-800">Sequential Steps (Total Target + Daily Shift Target)</span>
+            <span class="font-bold text-slate-800">Test Steps (TL-1 to TL-10) + Daily Shift Target</span>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="loadTL1to10Template()" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded text-teal-800 font-semibold">Load TL-1 to TL-10</button>
               <button type="button" onclick="addFlowSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Step</button>
             </div>
           </div>
           <div class="grid grid-cols-12 gap-1.5 text-[10px] font-bold text-slate-400 uppercase px-1 mb-1">
-            <div class="col-span-5">Step Name</div>
+            <div class="col-span-5">Test Name (TL-1 to 10)</div>
             <div class="col-span-2">Total</div>
             <div class="col-span-2">Shift Tgt</div>
             <div class="col-span-2">Unit</div>
@@ -813,12 +869,12 @@
     </div>
   </div>
 
-  <!-- MODAL: UPDATE STEP PROGRESS, SHIFT TARGET SHORTFALL & 3M BLOCKER -->
+  <!-- MODAL: UPDATE STEP PROGRESS (WITH SETUP/PREP HRS, RUN HRS, SHORTFALL & 3M BLOCKER) -->
   <div id="modal-log-progress" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div>
-          <span class="text-[10px] uppercase tracking-wider font-bold text-blue-600">Shift Progress & Target Verification</span>
+          <span class="text-[10px] uppercase tracking-wider font-bold text-blue-600">Shift Time, Setup & Execution Verification</span>
           <h3 id="log-subtask-title" class="font-bold text-slate-900 text-sm">SUB-700001 | Pre-Capacity</h3>
         </div>
         <button onclick="closeModal('modal-log-progress')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -863,18 +919,34 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <!-- SETUP / PREP HRS vs ACTUAL EXECUTION HRS -->
+        <div class="grid grid-cols-3 gap-2.5 bg-blue-50/40 p-2.5 rounded-lg border border-blue-100">
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">HOURS / CYCLES RUN IN SHIFT *</label>
-            <input type="number" id="log-progress-val" oninput="handleLogStatusOrValueChange()" value="8" min="0" step="0.5" class="w-full px-3 py-2 border border-slate-300 rounded font-bold text-slate-900">
+            <label class="font-bold text-slate-700 block mb-1 text-[11px]">SETUP / START HRS *</label>
+            <input type="number" id="log-setup-hrs" value="0.5" min="0" step="0.25" class="w-full px-2.5 py-2 border border-amber-300 bg-white rounded font-bold text-amber-800">
+            <span class="text-[9px] text-slate-500">Prep / Hookup delay</span>
           </div>
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">UNIT</label>
-            <input type="text" id="log-progress-unit" value="Hours" readonly class="w-full px-3 py-2 border border-slate-200 rounded bg-slate-50 font-semibold text-slate-600">
+            <label class="font-bold text-slate-700 block mb-1 text-[11px]">TEST RUN WORKED *</label>
+            <input type="number" id="log-progress-val" oninput="handleLogStatusOrValueChange()" value="8" min="0" step="0.5" class="w-full px-2.5 py-2 border border-blue-300 bg-white rounded font-bold text-blue-900">
+            <span class="text-[9px] text-slate-500">Actual test output</span>
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1 text-[11px]">UNIT</label>
+            <input type="text" id="log-progress-unit" value="Hours" readonly class="w-full px-2.5 py-2 border border-slate-200 rounded bg-slate-100 font-semibold text-slate-600">
           </div>
         </div>
 
-        <!-- MANDATORY SHORTFALL REASON BOX (APPEARS IF LOGGED < SHIFT TARGET) -->
+        <!-- ZERO-WORK ROLLOVER WARNING BOX (APPEARS IF 0 WORK DONE & ROLLING OVER) -->
+        <div id="zerowork-details" class="p-3 bg-rose-50 border border-rose-300 rounded-lg space-y-1.5 hidden">
+          <div class="flex items-center gap-1.5 font-bold text-rose-900">
+            <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-600"></i>
+            <span>ZERO EXECUTION WORK LOGGED — HANDOVER EXPLANATION REQUIRED *</span>
+          </div>
+          <p class="text-[11px] text-rose-700">You are passing this task to the next shift with <strong>0 test run hours/cycles</strong>. This will be recorded as a Zero-Work Rollover in the Performance Matrix.</p>
+        </div>
+
+        <!-- MANDATORY SHORTFALL REASON BOX -->
         <div id="shortfall-details" class="p-3 bg-amber-50 border border-amber-300 rounded-lg space-y-2 hidden">
           <div class="flex items-center gap-1.5 font-bold text-amber-900">
             <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600"></i>
@@ -888,9 +960,10 @@
             <option value="BMS / CAN Communication Error">BMS / CAN Communication Error</option>
             <option value="Power / Facility Interruption">Power / Facility Interruption</option>
             <option value="Manpower / Shift Handover Delay">Manpower / Shift Handover Delay</option>
+            <option value="Passed Without Starting">Passed to Next Shift Without Starting</option>
             <option value="Test Completed Early">Test Reached Cutoff / Completed Early</option>
           </select>
-          <input type="text" id="log-shortfall-reason" placeholder="Explain why fewer hours/cycles ran in this shift..." class="w-full px-3 py-2 border border-amber-300 rounded bg-white">
+          <input type="text" id="log-shortfall-reason" placeholder="Explain why fewer hours/cycles ran or why setup took longer..." class="w-full px-3 py-2 border border-amber-300 rounded bg-white">
         </div>
 
         <!-- MANDATORY 3M BLOCKER REASON BOX -->
@@ -911,7 +984,7 @@
 
         <div>
           <label class="font-semibold text-slate-700 block mb-1">OBSERVATIONS & HANDOVER NOTES *</label>
-          <textarea id="log-notes" rows="2" placeholder="Cell temp, voltage delta, handover observations..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
+          <textarea id="log-notes" rows="2" placeholder="Setup time details, cell temp, voltage delta, handover notes..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
         </div>
       </div>
       <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2 shrink-0">
@@ -974,7 +1047,7 @@
     let extraTasks = JSON.parse(localStorage.getItem('ather_extra_tasks') || '[]');
     let fiveSState = JSON.parse(localStorage.getItem('ather_5s_state') || '{}');
     let expandedFlows = JSON.parse(localStorage.getItem('ather_expanded_flows') || '{}');
-    let expandedDvps = JSON.parse(localStorage.getItem('ather_expanded_dvps') || '{}');
+    let expandedTableRows = JSON.parse(localStorage.getItem('ather_expanded_tbl_rows') || '{}');
 
     let currentShiftFilter = 'ALL';
     let currentPlatformFilter = 'ALL';
@@ -1059,7 +1132,7 @@
       localStorage.setItem('ather_extra_tasks', JSON.stringify(extraTasks));
       localStorage.setItem('ather_5s_state', JSON.stringify(fiveSState));
       localStorage.setItem('ather_expanded_flows', JSON.stringify(expandedFlows));
-      localStorage.setItem('ather_expanded_dvps', JSON.stringify(expandedDvps));
+      localStorage.setItem('ather_expanded_tbl_rows', JSON.stringify(expandedTableRows));
       renderAllViews();
 
       if (pushCloud && SUPABASE_URL && SUPABASE_URL.startsWith('http')) {
@@ -1147,20 +1220,24 @@
         const subs = t.subtasks || [];
         const done = subs.filter(s => s.status === 'Completed').length;
         const pct = subs.length === 0 ? 0 : Math.round((done / subs.length) * 100);
+        const activeStep = subs.find(s => s.status === 'Running') || subs.find(s => s.status === 'Blocked') || subs.find(s => !s.isLocked && s.status !== 'Completed') || (done === subs.length && subs.length > 0 ? { name: 'All Steps Completed' } : { name: 'Not Started' });
+        const totalSetup = subs.reduce((acc, s) => acc + parseFloat(s.setupHrs || 0), 0);
+        const totalRun = subs.reduce((acc, s) => acc + parseFloat(s.loggedVal || 0), 0);
         const latestObs = historyLogs.find(h => h.taskId === t.id)?.notes || '';
         return {
-          "DVP Test": t.dvpName,
-          "Platform": t.platform,
-          "Task ID": t.id,
-          "Priority": t.priority,
-          "Pack BIN": t.binNo,
-          "Pack Status": getPackStatus(t),
-          "Lead Engineer": t.leadEng || '',
+          "DVP Name": t.dvpName,
+          "Pack Number": t.binNo,
+          "Test Name (TL-1 to 10)": `${activeStep.name} (${done}/${subs.length} Steps)`,
           "Start Date": t.startDate || '',
           "End Date": t.endDate || 'Ongoing',
+          "Progress": `${pct}%`,
+          "Status": getPackStatus(t),
           "Drive Link": t.driveLink || '',
-          "Progress (%)": pct,
-          "Latest Observation": latestObs
+          "Observations": latestObs,
+          "Setup/Prep Hrs": totalSetup,
+          "Test Run Output": totalRun,
+          "Platform": t.platform,
+          "Task ID": t.id
         };
       });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows.length ? summaryRows : [{ Info: "No tasks yet" }]), "DVP_Pack_Summary");
@@ -1169,14 +1246,13 @@
       tasks.forEach(t => {
         (t.subtasks || []).forEach(st => {
           subRows.push({
-            "DVP Test": t.dvpName,
-            "Task ID": t.id,
-            "Pack BIN": t.binNo,
-            "Platform": t.platform,
-            "Subtask": st.name,
+            "DVP Name": t.dvpName,
+            "Pack Number": t.binNo,
+            "Test Name (TL-1 to 10)": st.name,
             "Total Target": st.targetVal,
             "Shift Target": st.shiftTarget || 8,
-            "Logged": st.loggedVal || 0,
+            "Setup / Prep Hrs": st.setupHrs || 0,
+            "Test Run Logged": st.loggedVal || 0,
             "Unit": st.unit,
             "Status": st.isLocked ? "LOCKED" : st.status,
             "Date": st.date || '',
@@ -1184,12 +1260,11 @@
             "Station": st.station,
             "Incharge": st.inc || '',
             "Associate": st.assoc || '',
-            "3M Category": st.blockerType || '',
             "3M / Shortfall Reason": st.blockerReason || st.lastShortfall || ''
           });
         });
       });
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(subRows.length ? subRows : [{ Info: "No subtasks yet" }]), "Subtasks_Detail");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(subRows.length ? subRows : [{ Info: "No subtasks yet" }]), "TL1_to_TL10_Detail");
 
       const rosterRows = roster.map(r => ({
         "Employee ID": r.id,
@@ -1275,7 +1350,7 @@
         'roster': '30-Day Shift Roster',
         'performance': 'Performance Matrix',
         'lab-view': 'Lab Floor View (18 Stations)',
-        'history': 'Audit, Shortfall & Handover Logs'
+        'history': 'Audit, Shortfall & Zero-Work Logs'
       };
       document.getElementById('view-title').innerText = titleMap[viewId] || 'Opti Lab';
 
@@ -1286,9 +1361,9 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    // DASHBOARD & DVP ACCORDION
-    function toggleDvpExpand(dvpKey) {
-      expandedDvps[dvpKey] = !expandedDvps[dvpKey];
+    // DASHBOARD & MASTER 9-COLUMN DVP TABLE
+    function toggleTableRowExpand(taskId) {
+      expandedTableRows[taskId] = !expandedTableRows[taskId];
       saveState(false);
     }
 
@@ -1314,12 +1389,7 @@
         const dvpTitle = (t.dvpName || 'General DVP').trim();
         const key = `${t.platform}::${dvpTitle.toLowerCase()}`;
         if (!groups[key]) {
-          groups[key] = {
-            key,
-            dvpName: dvpTitle,
-            platform: t.platform,
-            packs: []
-          };
+          groups[key] = { key, dvpName: dvpTitle, platform: t.platform, packs: [] };
         }
         groups[key].packs.push(t);
       });
@@ -1351,7 +1421,7 @@
         const shBlk = shPacks.filter(p => p.status === 'Blocked').length;
         const shDn = shPacks.filter(p => p.status === 'Completed').length;
 
-        let shTarget = 0, shLogged = 0;
+        let shTarget = 0, shLogged = 0, shSetup = 0;
         tasks.forEach(t => {
           (t.subtasks || []).forEach(s => {
             if (s.shift === sh && !s.isLocked && s.status !== 'Completed') {
@@ -1360,7 +1430,10 @@
           });
         });
         historyLogs.forEach(h => {
-          if (h.shift === sh && h.deltaVal) shLogged += parseFloat(h.deltaVal || 0);
+          if (h.shift === sh) {
+            if (h.deltaVal) shLogged += parseFloat(h.deltaVal || 0);
+            if (h.setupVal) shSetup += parseFloat(h.setupVal || 0);
+          }
         });
 
         document.getElementById(`${key}-count`).innerText = `${shPacks.length} Packs`;
@@ -1368,140 +1441,141 @@
         document.getElementById(`${key}-blocked`).innerText = shBlk;
         document.getElementById(`${key}-done`).innerText = shDn;
         const tgtEl = document.getElementById(`${key}-target`);
-        if (tgtEl) tgtEl.innerText = `${shLogged} / ${shTarget} hrs`;
+        if (tgtEl) tgtEl.innerText = `${shLogged}h Run (${shSetup}h Setup) / ${shTarget}h`;
       });
 
       renderPlatformCard('EL', 'el');
       renderPlatformCard('450', '450');
       renderPlatformCard('DIESEL', 'diesel');
 
-      // DVP Accordion Rendering
-      const dvpContainer = document.getElementById('dashboard-dvp-accordion');
-      dvpContainer.innerHTML = '';
+      const dvpDropdown = document.getElementById('dash-dvp-dropdown');
+      const prevDvpSelection = dvpDropdown.value;
+      const uniqueDvps = [...new Set(tasks.map(t => (t.dvpName || '').trim()).filter(Boolean))];
+      dvpDropdown.innerHTML = `<option value="ALL">All DVP Names (${uniqueDvps.length})</option>` +
+        uniqueDvps.map(d => `<option value="${d}" ${prevDvpSelection === d ? 'selected' : ''}>${d}</option>`).join('');
+      const selectedDvp = dvpDropdown.value;
 
-      const filteredTasks = currentDashTableFilter === 'ALL' ? tasks : tasks.filter(t => t.platform === currentDashTableFilter);
-      const dvpGroups = groupTasksByDvp(filteredTasks);
+      const tbody = document.getElementById('dashboard-master-tbody');
+      tbody.innerHTML = '';
 
-      if (dvpGroups.length === 0) {
-        dvpContainer.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs bg-white rounded-lg border border-slate-200">No DVP programs recorded yet. Go to <strong>Task Planner</strong> and click <strong>Add Pack to DVP</strong>.</div>`;
+      let filteredTasks = currentDashTableFilter === 'ALL' ? tasks : tasks.filter(t => t.platform === currentDashTableFilter);
+      if (selectedDvp !== 'ALL') {
+        filteredTasks = filteredTasks.filter(t => (t.dvpName || '').trim() === selectedDvp);
+      }
+
+      const sortedTasks = [...filteredTasks].sort((a, b) => (a.dvpName || '').localeCompare(b.dvpName || ''));
+
+      if (sortedTasks.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">No DVP programs recorded yet. Go to <strong>Task Planner</strong> and click <strong>Add Pack to DVP</strong>.</td></tr>`;
         return;
       }
 
-      dvpGroups.forEach(grp => {
-        const isOpen = !!expandedDvps[grp.key];
-        const totalP = grp.packs.length;
-        const doneP = grp.packs.filter(p => getPackStatus(p) === 'Completed').length;
-        const runP = grp.packs.filter(p => getPackStatus(p) === 'Running').length;
-        const blkP = grp.packs.filter(p => getPackStatus(p) === 'Blocked').length;
-        const avgDvpPct = Math.round(grp.packs.reduce((acc, t) => {
-          const subs = t.subtasks || [];
-          const d = subs.filter(s => s.status === 'Completed').length;
-          return acc + (subs.length ? (d / subs.length) * 100 : 0);
-        }, 0) / totalP);
+      sortedTasks.forEach(t => {
+        const subs = t.subtasks || [];
+        const subTotal = subs.length;
+        const subDone = subs.filter(s => s.status === 'Completed').length;
+        const pct = subTotal === 0 ? 0 : Math.round((subDone / subTotal) * 100);
+        const packState = getPackStatus(t);
+        const isRowExpanded = !!expandedTableRows[t.id];
 
-        const pltBadge = grp.platform === 'EL' ? 'bg-teal-50 text-teal-700 border-teal-200' :
-                         grp.platform === '450' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+        const activeStep = subs.find(s => s.status === 'Running') ||
+                           subs.find(s => s.status === 'Blocked') ||
+                           subs.find(s => !s.isLocked && s.status !== 'Completed') ||
+                           (subDone === subTotal && subTotal > 0 ? { name: 'All TL Steps Done' } : { name: 'TL-1 Ready' });
+
+        const taskObs = historyLogs.filter(h => h.taskId === t.id);
+        const latestObs = taskObs.length > 0 ? taskObs[0].notes : 'No observations logged yet.';
+
+        const pltBadge = t.platform === 'EL' ? 'bg-teal-50 text-teal-700 border-teal-200' :
+                         t.platform === '450' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                          'bg-amber-50 text-amber-700 border-amber-200';
 
-        const card = document.createElement('div');
-        card.className = "bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden";
+        const statusBadge = packState === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                            packState === 'Running' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                            packState === 'Blocked' ? 'bg-rose-50 text-rose-700 border-rose-200' :
+                            'bg-slate-100 text-slate-700 border-slate-200';
 
-        card.innerHTML = `
-          <button onclick="toggleDvpExpand('${grp.key}')" class="w-full p-3.5 sm:p-4 text-left hover:bg-slate-50/80 transition flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-              <span class="w-6 h-6 rounded-md bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-700 text-xs shrink-0">
-                ${isOpen ? '▾' : '▸'}
-              </span>
-              <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-bold text-slate-900 text-sm">${grp.dvpName}</span>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${pltBadge}">${grp.platform}</span>
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">${totalP} Packs</span>
-                </div>
-                <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap gap-3">
-                  <span class="text-blue-600 font-semibold">${runP} Running</span>
-                  <span class="text-rose-600 font-semibold">${blkP} Blocked</span>
-                  <span class="text-emerald-600 font-semibold">${doneP} Completed</span>
-                </div>
-              </div>
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50/80 transition-colors";
+        tr.innerHTML = `
+          <td class="p-3 align-top">
+            <div class="font-bold text-slate-900">${t.dvpName}</div>
+            <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[10px] font-bold border ${pltBadge}">${t.platform}</span>
+          </td>
+          <td class="p-3 align-top whitespace-nowrap">
+            <span class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${t.binNo}</span>
+            <div class="font-mono text-[10px] text-slate-400 mt-1">${t.id}</div>
+          </td>
+          <td class="p-3 align-top">
+            <div class="font-semibold text-slate-800">${activeStep.name}</div>
+            <button onclick="toggleTableRowExpand('${t.id}')" class="mt-1 px-2 py-0.5 bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-700 border border-slate-200 rounded text-[10px] font-bold inline-flex items-center gap-1">
+              ${isRowExpanded ? '▾ Hide TL-1 to 10' : `▸ View TL-1 to ${subTotal}`}
+            </button>
+          </td>
+          <td class="p-3 align-top font-mono text-slate-700 whitespace-nowrap">${t.startDate || '-'}</td>
+          <td class="p-3 align-top font-mono text-slate-700 whitespace-nowrap">${t.endDate ? t.endDate : '<span class="text-slate-400 italic">Ongoing</span>'}</td>
+          <td class="p-3 align-top min-w-[125px]">
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="font-bold text-slate-900">${pct}%</span>
+              <span class="text-slate-500">${subDone}/${subTotal}</span>
             </div>
-
-            <div class="flex items-center gap-3 ml-auto">
-              <div class="w-24 sm:w-32 bg-slate-200 rounded-full h-2 overflow-hidden">
-                <div class="bg-teal-500 h-full rounded-full" style="width: ${avgDvpPct}%"></div>
-              </div>
-              <span class="font-bold text-xs text-slate-800 w-10 text-right">${avgDvpPct}%</span>
+            <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+              <div class="bg-teal-500 h-full rounded-full" style="width: ${pct}%"></div>
             </div>
-          </button>
-
-          <div class="${isOpen ? 'block' : 'hidden'} border-t border-slate-200 overflow-x-auto custom-scroll">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
-                <tr>
-                  <th class="p-3">Pack (BIN) & Task ID</th>
-                  <th class="p-3">Pack Status & Active Step</th>
-                  <th class="p-3">Schedule</th>
-                  <th class="p-3">Drive</th>
-                  <th class="p-3">Progress</th>
-                  <th class="p-3">Latest Observation / Reason</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                ${grp.packs.map(t => {
-                  const subs = t.subtasks || [];
-                  const subTotal = subs.length;
-                  const subDone = subs.filter(s => s.status === 'Completed').length;
-                  const pct = subTotal === 0 ? 0 : Math.round((subDone / subTotal) * 100);
-                  const packState = getPackStatus(t);
-                  const activeStep = subs.find(s => s.status === 'Running') || subs.find(s => s.status === 'Blocked') || subs.find(s => !s.isLocked && s.status !== 'Completed') || (subDone === subTotal && subTotal > 0 ? { name: 'All Steps Done' } : { name: 'Not Started' });
-                  const taskObs = historyLogs.filter(h => h.taskId === t.id);
-                  const latestObs = taskObs.length > 0 ? taskObs[0].notes : 'No observations yet.';
-
-                  const statusBadge = packState === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                                      packState === 'Running' ? 'bg-blue-50 text-blue-700 border-blue-200' :
-                                      packState === 'Blocked' ? 'bg-rose-50 text-rose-700 border-rose-200' :
-                                      'bg-slate-100 text-slate-700 border-slate-200';
-
-                  return `
-                    <tr class="hover:bg-slate-50/70">
-                      <td class="p-3">
-                        <span class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${t.binNo}</span>
-                        <div class="font-mono text-[10px] text-blue-700 font-bold mt-1">${t.id} • Lead: ${t.leadEng || '-'}</div>
-                      </td>
-                      <td class="p-3">
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${statusBadge}">${packState}</span>
-                        <div class="text-[11px] text-slate-700 mt-1">Step: <strong>${activeStep.name}</strong></div>
-                      </td>
-                      <td class="p-3 font-mono text-[11px] text-slate-600">
-                        <div>Start: ${t.startDate || '-'}</div>
-                        <div>End: ${t.endDate || 'Ongoing'}</div>
-                      </td>
-                      <td class="p-3">
-                        ${t.driveLink ? `<a href="${t.driveLink}" target="_blank" class="px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold inline-flex items-center gap-1">📁 Drive</a>` : '<span class="text-slate-400">-</span>'}
-                      </td>
-                      <td class="p-3 min-w-[120px]">
-                        <div class="flex items-center justify-between text-[11px] mb-1">
-                          <span class="font-bold text-slate-800">${pct}%</span>
-                          <span class="text-slate-500">${subDone}/${subTotal}</span>
-                        </div>
-                        <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-                          <div class="bg-teal-500 h-full rounded-full" style="width: ${pct}%"></div>
-                        </div>
-                      </td>
-                      <td class="p-3 max-w-[230px]">
-                        <div class="flex items-start justify-between gap-2">
-                          <p class="text-[11px] text-slate-700 line-clamp-2" title="${latestObs}">${latestObs}</p>
-                          <button onclick="openObservationsModal('${t.id}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-semibold text-[10px] shrink-0">👁️ (${taskObs.length})</button>
-                        </div>
-                      </td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
+          </td>
+          <td class="p-3 align-top whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${statusBadge}">${packState}</span>
+          </td>
+          <td class="p-3 align-top whitespace-nowrap">
+            ${t.driveLink ? `<a href="${t.driveLink}" target="_blank" class="px-2.5 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold inline-flex items-center gap-1">📁 Drive</a>` : '<span class="text-slate-400">No Link</span>'}
+          </td>
+          <td class="p-3 align-top max-w-[240px]">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-[11px] text-slate-700 line-clamp-2" title="${latestObs}">${latestObs}</p>
+              <button onclick="openObservationsModal('${t.id}')" title="View All Observations" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-semibold text-[10px] shrink-0">
+                👁️ (${taskObs.length})
+              </button>
+            </div>
+          </td>
         `;
-        dvpContainer.appendChild(card);
+        tbody.appendChild(tr);
+
+        if (isRowExpanded) {
+          const detailTr = document.createElement('tr');
+          detailTr.className = "bg-slate-50/90";
+          detailTr.innerHTML = `
+            <td colspan="9" class="p-3 pl-6 border-b border-slate-200">
+              <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+                <div class="px-3 py-1.5 bg-slate-100 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-600 flex justify-between">
+                  <span>Sequential Test Breakdown (TL-1 to TL-${subTotal}) — ${t.dvpName} (${t.binNo})</span>
+                  <span>Lead: ${t.leadEng || '-'}</span>
+                </div>
+                <div class="divide-y divide-slate-100">
+                  ${subs.map(st => {
+                    const stPct = st.targetVal ? Math.min(100, Math.round(((st.loggedVal || 0) / st.targetVal) * 100)) : 0;
+                    const stState = st.isLocked ? 'LOCKED' : st.status;
+                    return `
+                      <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <div class="font-semibold text-slate-800 min-w-[180px]">${st.name}</div>
+                        <div class="text-slate-500">Station: <strong class="text-slate-700">${st.station || '-'}</strong> • Shift: <strong class="text-slate-700">${st.shift || '-'}</strong></div>
+                        <div class="text-amber-700 font-semibold">Setup: ${st.setupHrs || 0}h</div>
+                        <div class="font-bold text-teal-700">Run: ${st.loggedVal || 0} / ${st.targetVal} ${st.unit} (${stPct}%)</div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
+                          st.isLocked ? 'bg-slate-100 text-slate-400' :
+                          st.status === 'Completed' ? 'bg-emerald-50 text-emerald-700' :
+                          st.status === 'Running' ? 'bg-blue-50 text-blue-700' :
+                          st.status === 'Blocked' ? 'bg-rose-50 text-rose-700' :
+                          'bg-slate-100 text-slate-600'
+                        }">${stState}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(detailTr);
+        }
       });
     }
 
@@ -1584,9 +1658,9 @@
             <div class="text-[10px] font-bold text-teal-700 uppercase">${task.dvpName}</div>
             <div class="font-semibold text-slate-800">${st.name}</div>
             <div class="text-[11px] text-slate-500">Stn: <strong class="text-slate-700">${st.station || '-'}</strong> • Shift Tgt: <strong class="text-indigo-700">${st.shiftTarget || 8} ${st.unit}</strong></div>
-            <div class="flex items-center justify-between pt-1 border-t border-slate-100">
-              <span class="font-bold text-teal-700">Total: ${st.loggedVal || 0} / ${st.targetVal} ${st.unit}</span>
-              <span class="text-[10px] text-slate-400">${st.date || ''}</span>
+            <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px]">
+              <span class="font-bold text-teal-700">Run: ${st.loggedVal || 0}/${st.targetVal} ${st.unit}</span>
+              <span class="font-semibold text-amber-700">Setup: ${st.setupHrs || 0}h</span>
             </div>
             ${st.status === 'Blocked' ? `
               <div class="p-1.5 bg-rose-50 border border-rose-200 rounded text-[11px] text-rose-800">
@@ -1594,7 +1668,7 @@
               </div>` : ''}
             ${st.lastShortfall ? `
               <div class="p-1.5 bg-amber-50 border border-amber-200 rounded text-[11px] text-amber-900">
-                <span class="font-bold">Shortfall:</span> ${st.lastShortfall}
+                <span class="font-bold">Shortfall / Note:</span> ${st.lastShortfall}
               </div>` : ''}
             <div class="pt-1 flex items-center justify-between">
               <span class="text-[10px] text-slate-400">Assoc: ${st.assoc || 'Unassigned'}</span>
@@ -1640,7 +1714,7 @@
       };
 
       extraTasks.unshift(item);
-      logHistoryEvent("EXTRA_TASK", item.id, `${title} (${hours} hrs) by ${assoc} in ${shift}`, shift, hours);
+      logHistoryEvent("EXTRA_TASK", item.id, `${title} (${hours} hrs) by ${assoc} in ${shift}`, shift, hours, 0, assoc);
       saveState();
       closeModal('modal-extra-task');
     }
@@ -1735,7 +1809,7 @@
               + Add Pack to this DVP
             </button>
           </div>
-          <div class="p-3 space-y-3 bg-slate-50/40" id="dvp-packs-${grp.key.replace(/[^a-zA-Z0-9]/g, '_')}"></div>
+          <div class="p-3 space-y-3 bg-slate-50/40"></div>
         `;
 
         const packsWrapper = section.querySelector('div:last-child');
@@ -1781,12 +1855,13 @@
                 const isLocked = st.isLocked;
                 return `
                   <div class="flex flex-wrap items-center justify-between p-2.5 rounded-lg border ${isLocked ? 'bg-slate-50/70 border-slate-200 opacity-60' : 'bg-white border-slate-200'} text-xs gap-2">
-                    <div class="flex items-center gap-2 min-w-[210px]">
+                    <div class="flex items-center gap-2 min-w-[220px]">
                       <span class="w-1 h-6 rounded bg-purple-400 shrink-0"></span>
                       <div>
                         <div class="font-semibold text-slate-900">${st.name}</div>
                         <div class="text-[10px] text-slate-500">
-                          Total: <strong class="text-slate-700">${st.loggedVal || 0}/${st.targetVal} ${st.unit}</strong> • 
+                          Run: <strong class="text-slate-700">${st.loggedVal || 0}/${st.targetVal} ${st.unit}</strong> • 
+                          Setup: <strong class="text-amber-700">${st.setupHrs || 0}h</strong> • 
                           Shift Tgt: <strong class="text-indigo-700">${st.shiftTarget || 8} ${st.unit}</strong>
                         </div>
                       </div>
@@ -1848,7 +1923,7 @@
       } else {
         taskLogs.forEach(l => {
           const badgeClass = l.type === 'SHORTFALL' ? 'bg-amber-100 text-amber-800' :
-                             l.type === 'BLOCKED_3M' ? 'bg-rose-100 text-rose-800' :
+                             (l.type === 'BLOCKED_3M' || l.type === 'ZERO_WORK_ROLLOVER') ? 'bg-rose-100 text-rose-800' :
                              'bg-slate-200 text-slate-800';
           const item = document.createElement('div');
           item.className = "p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1";
@@ -1885,20 +1960,21 @@
       const subContainer = document.getElementById('edit-subtasks-container');
       subContainer.innerHTML = '';
       (task.subtasks || []).forEach(st => {
-        addEditSubtaskRow(st.name, st.targetVal, st.shiftTarget || 8, st.unit, st.id, st.loggedVal, st.status, st.date, st.shift, st.station, st.assoc, st.inc);
+        addEditSubtaskRow(st.name, st.targetVal, st.shiftTarget || 8, st.unit, st.id, st.loggedVal, st.setupHrs || 0, st.status, st.date, st.shift, st.station, st.assoc, st.inc);
       });
 
       document.getElementById('modal-edit-flow').classList.remove('hidden');
       document.getElementById('modal-edit-flow').classList.add('flex');
     }
 
-    function addEditSubtaskRow(name = '', target = 24, shiftTarget = 8, unit = 'Hours', existingId = '', loggedVal = 0, status = 'To Do', date = '', shift = 'Shift A', station = 'Chamber-1', assoc = 'Unassigned', inc = 'Unassigned') {
+    function addEditSubtaskRow(name = '', target = 24, shiftTarget = 8, unit = 'Hours', existingId = '', loggedVal = 0, setupHrs = 0, status = 'To Do', date = '', shift = 'Shift A', station = 'Chamber-1', assoc = 'Unassigned', inc = 'Unassigned') {
       const container = document.getElementById('edit-subtasks-container');
       const idx = container.children.length + 1;
       const row = document.createElement('div');
       row.className = "grid grid-cols-12 items-center gap-1.5 text-xs";
       row.dataset.subId = existingId || `SUB-${Math.floor(100000 + Math.random() * 900000)}`;
       row.dataset.loggedVal = loggedVal;
+      row.dataset.setupHrs = setupHrs;
       row.dataset.status = status;
       row.dataset.date = date;
       row.dataset.shift = shift;
@@ -1907,7 +1983,7 @@
       row.dataset.inc = inc;
 
       row.innerHTML = `
-        <input type="text" placeholder="Step ${idx}" value="${name}" class="edit-sub-name col-span-5 px-2 py-1.5 border border-slate-200 rounded font-medium">
+        <input type="text" placeholder="TL-${idx}" value="${name}" class="edit-sub-name col-span-5 px-2 py-1.5 border border-slate-200 rounded font-medium">
         <input type="number" title="Total Target" value="${target}" class="edit-sub-target col-span-2 px-2 py-1.5 border border-slate-200 rounded">
         <input type="number" title="Shift Target" value="${shiftTarget}" class="edit-sub-shift-target col-span-2 px-2 py-1.5 border border-indigo-200 bg-indigo-50/40 rounded font-semibold">
         <select class="edit-sub-unit col-span-2 px-1.5 py-1.5 border border-slate-200 rounded">
@@ -1955,6 +2031,7 @@
             id: r.dataset.subId,
             name, targetVal, shiftTarget, unit,
             loggedVal: parseFloat(r.dataset.loggedVal) || 0,
+            setupHrs: parseFloat(r.dataset.setupHrs) || 0,
             status,
             isLocked,
             date: r.dataset.date || task.startDate || new Date().toISOString().slice(0,10),
@@ -1971,7 +2048,7 @@
         task.endDate = new Date().toISOString().slice(0, 10);
       }
       expandedFlows[task.id] = true;
-      expandedDvps[`${task.platform}::${task.dvpName.toLowerCase()}`] = true;
+      expandedTableRows[task.id] = true;
       logHistoryEvent("EDIT_FLOW", taskId, `Updated flow details and ${updatedSubtasks.length} subtasks`);
       saveState();
       closeModal('modal-edit-flow');
@@ -1990,7 +2067,6 @@
       document.getElementById('flow-background').value = '';
       document.getElementById('flow-objective').value = '';
 
-      // Populate existing DVP names in autocomplete list
       const datalist = document.getElementById('existing-dvp-list');
       const uniqueDvps = [...new Set(tasks.map(t => t.dvpName).filter(Boolean))];
       datalist.innerHTML = uniqueDvps.map(d => `<option value="${d}">`).join('');
@@ -2017,7 +2093,7 @@
       const row = document.createElement('div');
       row.className = "grid grid-cols-12 items-center gap-1.5 text-xs";
       row.innerHTML = `
-        <input type="text" placeholder="Step #${idx}" value="${name}" class="sub-name col-span-5 px-2 py-1.5 border border-slate-200 rounded font-medium">
+        <input type="text" placeholder="TL-${idx}: Test Name" value="${name}" class="sub-name col-span-5 px-2 py-1.5 border border-slate-200 rounded font-medium">
         <input type="number" placeholder="Total" value="${target}" class="sub-target col-span-2 px-2 py-1.5 border border-slate-200 rounded">
         <input type="number" placeholder="Shift" value="${shiftTarget}" class="sub-shift-target col-span-2 px-2 py-1.5 border border-indigo-200 bg-indigo-50/40 rounded font-semibold">
         <select class="sub-unit col-span-2 px-1.5 py-1.5 border border-slate-200 rounded">
@@ -2042,7 +2118,7 @@
       const priority = document.getElementById('flow-priority').value;
 
       if (!taskId || !binNo || !dvpName) {
-        alert("Enter Task ID, DVP Test Name, and Battery Number.");
+        alert("Enter Task ID, DVP Name, and Pack Number.");
         return;
       }
 
@@ -2058,6 +2134,7 @@
             id: `SUB-${Math.floor(100000 + Math.random() * 900000)}`,
             name, targetVal, shiftTarget, unit,
             loggedVal: 0,
+            setupHrs: 0,
             status: 'To Do',
             isLocked: idx > 0,
             date: startDate || new Date().toISOString().slice(0,10),
@@ -2070,7 +2147,7 @@
       });
 
       if (subtasks.length === 0) {
-        alert("Add at least one subtask step.");
+        alert("Add at least one test step (TL-1 to TL-10).");
         return;
       }
 
@@ -2079,8 +2156,7 @@
       });
 
       expandedFlows[taskId] = true;
-      expandedDvps[`${platform}::${dvpName.toLowerCase()}`] = true;
-      logHistoryEvent("CREATE_FLOW", taskId, `Added ${binNo} (${platform}) under DVP "${dvpName}" with ${subtasks.length} steps`);
+      logHistoryEvent("CREATE_FLOW", taskId, `Added Pack ${binNo} (${platform}) under DVP "${dvpName}" with ${subtasks.length} steps`);
       saveState();
       closeModal('modal-create-flow');
     }
@@ -2089,6 +2165,7 @@
       if (!confirm(`Delete pack flow ${taskId}?`)) return;
       tasks = tasks.filter(t => t.id !== taskId);
       delete expandedFlows[taskId];
+      delete expandedTableRows[taskId];
       saveState();
     }
 
@@ -2101,7 +2178,7 @@
       saveState();
     }
 
-    // LOGGING, SHIFT TARGET SHORTFALL & 3M BLOCKER ENFORCEMENT
+    // LOGGING: SETUP / PREP TIME, EXECUTION WORKED, ZERO-WORK ROLLOVER & 3M BLOCKER
     function openLogModal(taskId, subtaskId) {
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
@@ -2116,6 +2193,7 @@
       document.getElementById('log-station').value = st.station || 'Chamber-1';
       document.getElementById('log-status').value = st.status === 'To Do' ? 'Running' : st.status;
       document.getElementById('log-progress-unit').value = st.unit || 'Hours';
+      document.getElementById('log-setup-hrs').value = st.status === 'To Do' ? '0.5' : '0';
       document.getElementById('log-progress-val').value = shiftTarget;
       document.getElementById('log-shortfall-category').value = '';
       document.getElementById('log-shortfall-reason').value = '';
@@ -2135,9 +2213,13 @@
       const enteredVal = parseFloat(document.getElementById('log-progress-val').value) || 0;
       const blockerBox = document.getElementById('blocker-details');
       const shortfallBox = document.getElementById('shortfall-details');
+      const zeroWorkBox = document.getElementById('zerowork-details');
 
       if (status === 'Blocked') blockerBox.classList.remove('hidden');
       else blockerBox.classList.add('hidden');
+
+      if (enteredVal === 0 && status === 'Running') zeroWorkBox.classList.remove('hidden');
+      else zeroWorkBox.classList.add('hidden');
 
       if (enteredVal < activeLogContext.shiftTarget && status !== 'Completed') {
         shortfallBox.classList.remove('hidden');
@@ -2156,9 +2238,12 @@
 
       const st = task.subtasks[subtaskIdx];
       const currentShift = st.shift || 'Shift A';
+      const currentAssoc = st.assoc || 'Unassigned';
+      const currentInc = st.inc || 'Unassigned';
       const station = document.getElementById('log-station').value;
       const grafana = document.getElementById('log-grafana-link').value.trim();
       const status = document.getElementById('log-status').value;
+      const setupHrs = parseFloat(document.getElementById('log-setup-hrs').value) || 0;
       const addProgress = parseFloat(document.getElementById('log-progress-val').value) || 0;
       const notes = document.getElementById('log-notes').value.trim();
 
@@ -2167,13 +2252,11 @@
       const blockerType = document.getElementById('log-3m-type').value;
       const blockerReason = document.getElementById('log-3m-reason').value.trim();
 
-      // Mandatory Blocker Reason Validation
       if (status === 'Blocked' && !blockerReason) {
         alert("Please enter the mandatory 3M Blocker Reason before saving.");
         return;
       }
 
-      // Mandatory Shortfall Reason Validation
       const hasShortfall = addProgress < shiftTarget && status !== 'Completed';
       if (hasShortfall && (!shortfallCat || !shortfallReason)) {
         alert(`Logged output (${addProgress} ${st.unit}) is below the shift target (${shiftTarget} ${st.unit}). Please select a Shortfall Category and enter the reason.`);
@@ -2183,6 +2266,7 @@
       st.station = station;
       st.grafanaLink = grafana || st.grafanaLink;
       st.loggedVal = (parseFloat(st.loggedVal) || 0) + addProgress;
+      st.setupHrs = (parseFloat(st.setupHrs) || 0) + setupHrs;
       st.status = status;
 
       if (status === 'Blocked') {
@@ -2193,9 +2277,14 @@
         st.blockerReason = null;
       }
 
-      if (hasShortfall) {
-        st.lastShortfall = `[${shortfallCat}] ${shortfallReason} (${addProgress}/${shiftTarget} ${st.unit})`;
-        logHistoryEvent("SHORTFALL", taskId, `${currentShift} Shortfall on ${task.binNo} (${st.name}): logged ${addProgress}/${shiftTarget} ${st.unit} — [${shortfallCat}] ${shortfallReason}`, currentShift, 0, true);
+      const isZeroWorkPass = (addProgress === 0 && status === 'Running');
+
+      if (isZeroWorkPass) {
+        st.lastShortfall = `0-Work Rollover (${setupHrs}h Setup): [${shortfallCat}] ${shortfallReason}`;
+        logHistoryEvent("ZERO_WORK_ROLLOVER", taskId, `${currentShift} (${currentAssoc}) passed ${task.binNo} (${st.name}) to next shift with 0 test run (${setupHrs}h setup) — [${shortfallCat}] ${shortfallReason}`, currentShift, 0, setupHrs, currentAssoc, currentInc, false);
+      } else if (hasShortfall) {
+        st.lastShortfall = `[${shortfallCat}] ${shortfallReason} (${addProgress}/${shiftTarget} ${st.unit}, Setup: ${setupHrs}h)`;
+        logHistoryEvent("SHORTFALL", taskId, `${currentShift} Shortfall on ${task.binNo} (${st.name}): ${addProgress}/${shiftTarget} ${st.unit} (Setup: ${setupHrs}h) — [${shortfallCat}] ${shortfallReason}`, currentShift, 0, 0, currentAssoc, currentInc, false);
       } else {
         st.lastShortfall = null;
       }
@@ -2204,23 +2293,23 @@
         const shiftRotation = { 'Shift A': 'Shift B', 'Shift B': 'Shift C', 'Shift C': 'Shift A' };
         const nextShift = shiftRotation[currentShift] || 'Shift A';
         st.shift = nextShift;
-        logHistoryEvent("ROLLOVER", taskId, `${task.binNo} (${st.name}) rolled from ${currentShift} to ${nextShift}. ${notes}`, currentShift, addProgress);
+        logHistoryEvent("ROLLOVER", taskId, `${task.binNo} (${st.name}) rolled from ${currentShift} to ${nextShift} | Setup: ${setupHrs}h, Run: +${addProgress} ${st.unit}. ${notes}`, currentShift, addProgress, setupHrs, currentAssoc, currentInc, false);
       } else if (status === 'Completed') {
         if (subtaskIdx + 1 < task.subtasks.length) {
           task.subtasks[subtaskIdx + 1].isLocked = false;
-          logHistoryEvent("UNLOCKED", taskId, `${task.subtasks[subtaskIdx + 1].name} unlocked for ${task.binNo}`, currentShift, 0);
+          logHistoryEvent("UNLOCKED", taskId, `${task.subtasks[subtaskIdx + 1].name} unlocked for ${task.binNo}`, currentShift, 0, 0, currentAssoc, currentInc, false);
         }
         if (getPackStatus(task) === 'Completed') {
           task.endDate = new Date().toISOString().slice(0, 10);
-          logHistoryEvent("PACK_COMPLETED", taskId, `All steps completed for ${task.binNo} (${task.dvpName}). End date: ${task.endDate}`, currentShift, 0);
+          logHistoryEvent("PACK_COMPLETED", taskId, `All TL steps completed for ${task.binNo} (${task.dvpName}). End date: ${task.endDate}`, currentShift, 0, 0, currentAssoc, currentInc, false);
         }
       }
 
       const logSummary = status === 'Blocked'
-        ? `[${station}] BLOCKED (${blockerType}: ${blockerReason}) | +${addProgress} ${st.unit}. ${notes}`
-        : `[${station}] +${addProgress}/${shiftTarget} ${st.unit} (${status}) in ${currentShift}. ${notes}`;
+        ? `[${station}] BLOCKED (${blockerType}: ${blockerReason}) | Setup: ${setupHrs}h, Run: +${addProgress} ${st.unit}. ${notes}`
+        : `[${station}] Setup: ${setupHrs}h | Run: +${addProgress}/${shiftTarget} ${st.unit} (${status}) in ${currentShift} by ${currentAssoc}. ${notes}`;
 
-      logHistoryEvent(status === 'Blocked' ? 'BLOCKED_3M' : 'LOG', taskId, logSummary, currentShift, addProgress);
+      logHistoryEvent(status === 'Blocked' ? 'BLOCKED_3M' : 'LOG', taskId, logSummary, currentShift, addProgress, setupHrs, currentAssoc, currentInc, status === 'Completed');
       saveState();
       closeModal('modal-log-progress');
     }
@@ -2323,7 +2412,7 @@
       closeModal('modal-add-member');
     }
 
-    // PERFORMANCE MATRIX (WITH WEEKLY / MONTHLY FILTER)
+    // COMPREHENSIVE PERFORMANCE MATRIX
     function isWithinPeriod(isoDateStr, period) {
       if (period === 'ALL' || !isoDateStr) return true;
       const itemDate = new Date(isoDateStr);
@@ -2349,24 +2438,30 @@
       const filteredExtras = extraTasks.filter(e => isWithinPeriod(e.isoDate, period));
       const filteredLogs = historyLogs.filter(h => isWithinPeriod(h.isoDate, period));
 
-      let totalTarget = 0, totalHours = 0, totalCycles = 0;
+      let totalTarget = 0, totalRunHours = 0, totalSetupHours = 0, totalCycles = 0;
       allSubs.forEach(s => {
         const val = parseFloat(s.loggedVal || 0);
+        totalSetupHours += parseFloat(s.setupHrs || 0);
         totalTarget += parseFloat(s.shiftTarget || 8);
         if ((s.unit || '').toLowerCase().includes('cyc')) totalCycles += val;
-        else totalHours += val;
+        else totalRunHours += val;
       });
-      filteredExtras.forEach(e => totalHours += parseFloat(e.hours || 0));
+      filteredExtras.forEach(e => totalRunHours += parseFloat(e.hours || 0));
 
-      const attainmentPct = totalTarget === 0 ? 0 : Math.min(100, Math.round(((totalHours + totalCycles) / totalTarget) * 100));
+      const completedTLSteps = allSubs.filter(s => s.status === 'Completed').length;
+      const totalZeroWorkPasses = filteredLogs.filter(l => l.type === 'ZERO_WORK_ROLLOVER').length;
+      const attainmentPct = totalTarget === 0 ? 0 : Math.min(100, Math.round(((totalRunHours + totalCycles) / totalTarget) * 100));
+      const setupRatio = (totalRunHours + totalSetupHours) === 0 ? 0 : Math.round((totalSetupHours / (totalRunHours + totalSetupHours)) * 100);
 
       const presentCount = roster.filter(r => r.present).length;
       const attRate = roster.length === 0 ? 0 : Math.round((presentCount / roster.length) * 100);
 
       document.getElementById('perf-kpi-avg').innerText = `${attainmentPct}%`;
-      document.getElementById('perf-kpi-hours').innerText = `${totalHours} hrs`;
-      document.getElementById('perf-kpi-cycles').innerText = `${totalCycles} cyc`;
-      document.getElementById('perf-kpi-att').innerText = `${attRate}%`;
+      document.getElementById('perf-kpi-hours').innerText = `${totalRunHours}h Run / ${totalSetupHours}h Setup`;
+      document.getElementById('perf-kpi-setup-ratio').innerText = `Setup / Prep Overhead: ${setupRatio}%`;
+      document.getElementById('perf-kpi-cycles').innerText = `${completedTLSteps} TL / ${totalCycles} cyc`;
+      document.getElementById('perf-kpi-att').innerText = `${attRate}% Present`;
+      document.getElementById('perf-kpi-zerowork').innerText = `${totalZeroWorkPasses} Zero-Work Passes`;
 
       let bestName = "-", bestScore = -1;
       roster.forEach(mem => {
@@ -2378,19 +2473,65 @@
         }
       });
       document.getElementById('perf-kpi-top').innerText = bestName;
-      document.getElementById('perf-kpi-top-sub').innerText = bestScore > 0 ? `${bestScore} Tasks Delivered` : '0 Completed';
+      document.getElementById('perf-kpi-top-sub').innerText = bestScore > 0 ? `${bestScore} TL / Tasks Done` : '0 Completed';
 
+      // 1. Project / Battery Pack TL-1 to TL-10 Progress & Time Spent Table
+      const projTbl = document.getElementById('perf-project-table');
+      projTbl.innerHTML = '';
+      document.getElementById('perf-proj-count').innerText = `${tasks.length} Battery Packs`;
+
+      if (tasks.length === 0) {
+        projTbl.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">No battery pack projects added yet.</td></tr>`;
+      } else {
+        tasks.forEach(t => {
+          const subs = t.subtasks || [];
+          const doneCount = subs.filter(s => s.status === 'Completed').length;
+          const totalCount = subs.length;
+          const pct = totalCount === 0 ? 0 : Math.round((doneCount / totalCount) * 100);
+
+          let pRunHrs = 0, pCyc = 0, pSetupHrs = 0;
+          subs.forEach(s => {
+            pSetupHrs += parseFloat(s.setupHrs || 0);
+            const v = parseFloat(s.loggedVal || 0);
+            if ((s.unit || '').toLowerCase().includes('cyc')) pCyc += v;
+            else pRunHrs += v;
+          });
+
+          const tr = document.createElement('tr');
+          tr.className = "hover:bg-slate-50";
+          tr.innerHTML = `
+            <td class="p-3 font-bold text-slate-900">${t.dvpName} <span class="text-[10px] text-slate-500">(${t.platform})</span></td>
+            <td class="p-3"><span class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">${t.binNo}</span></td>
+            <td class="p-3 font-bold text-slate-800">${doneCount} / ${totalCount} TL Tests</td>
+            <td class="p-3 min-w-[120px]">
+              <div class="flex items-center gap-2">
+                <div class="w-16 bg-slate-200 rounded-full h-1.5"><div class="bg-teal-500 h-full rounded-full" style="width:${pct}%"></div></div>
+                <span class="font-bold text-slate-900">${pct}%</span>
+              </div>
+            </td>
+            <td class="p-3 font-semibold text-blue-700">${pRunHrs} hrs / ${pCyc} cyc</td>
+            <td class="p-3 font-semibold text-amber-700">${pSetupHrs} hrs</td>
+            <td class="p-3 font-bold text-slate-900">${(pRunHrs + pSetupHrs).toFixed(1)} hrs</td>
+          `;
+          projTbl.appendChild(tr);
+        });
+      }
+
+      // 2. Shift Efficiency & Zero-Work Accountability Table
       const shiftTbl = document.getElementById('perf-shift-table');
       shiftTbl.innerHTML = '';
       ['Shift A', 'Shift B', 'Shift C'].forEach(sh => {
         const staffPresent = roster.filter(r => r.defaultShift === sh && r.present).length;
         const shSubs = allSubs.filter(s => s.shift === sh);
+        const shDone = filteredLogs.filter(l => l.shift === sh && l.isCompletedStep).length || shSubs.filter(s => s.status === 'Completed').length;
         const shBlk = shSubs.filter(s => s.status === 'Blocked').length;
         const shShortfalls = filteredLogs.filter(l => l.type === 'SHORTFALL' && l.shift === sh).length;
+        const shZeroWork = filteredLogs.filter(l => l.type === 'ZERO_WORK_ROLLOVER' && l.shift === sh).length;
 
-        let shTarget = 0, shHrs = 0, shCyc = 0;
+        let shTarget = 0, shHrs = 0, shCyc = 0, shSetup = 0;
         shSubs.forEach(s => {
           shTarget += parseFloat(s.shiftTarget || 8);
+          shSetup += parseFloat(s.setupHrs || 0);
           const v = parseFloat(s.loggedVal || 0);
           if ((s.unit || '').toLowerCase().includes('cyc')) shCyc += v;
           else shHrs += v;
@@ -2404,10 +2545,11 @@
         tr.innerHTML = `
           <td class="p-3 font-bold text-slate-900">${sh}</td>
           <td class="p-3 text-slate-700">${staffPresent} Present</td>
-          <td class="p-3 font-semibold text-indigo-700">${shTarget} hrs/cyc</td>
-          <td class="p-3 font-semibold text-slate-800">${shHrs} hrs / ${shCyc} cyc</td>
-          <td class="p-3 font-bold ${shShortfalls > 0 ? 'text-amber-600' : 'text-slate-400'}">${shShortfalls}</td>
-          <td class="p-3 font-bold text-rose-600">${shBlk}</td>
+          <td class="p-3 font-bold text-emerald-700">${shDone} Done</td>
+          <td class="p-3 font-semibold text-blue-700">${shHrs} hrs / ${shCyc} cyc</td>
+          <td class="p-3 font-semibold text-amber-700">${shSetup} hrs</td>
+          <td class="p-3 font-bold ${shZeroWork > 0 ? 'text-rose-600 bg-rose-50/60' : 'text-slate-400'}">${shZeroWork} Tasks</td>
+          <td class="p-3 text-xs"><span class="text-amber-600 font-bold">${shShortfalls} SF</span> / <span class="text-rose-600 font-bold">${shBlk} Blk</span></td>
           <td class="p-3">
             <div class="flex items-center gap-2">
               <div class="w-16 bg-slate-200 rounded-full h-1.5"><div class="bg-blue-600 h-full rounded-full" style="width:${eff}%"></div></div>
@@ -2418,6 +2560,7 @@
         shiftTbl.appendChild(tr);
       });
 
+      // 3. Individual Scorecards
       const inchargeBox = document.getElementById('perf-incharges');
       const assocBox = document.getElementById('perf-associates');
       inchargeBox.innerHTML = ''; assocBox.innerHTML = '';
@@ -2430,6 +2573,7 @@
         const subList = allSubs.filter(s => s.inc === inc.name);
         const done = subList.filter(s => s.status === 'Completed').length;
         const blk = subList.filter(s => s.status === 'Blocked').length;
+        const incZeroWork = filteredLogs.filter(l => l.type === 'ZERO_WORK_ROLLOVER' && l.inc === inc.name).length;
         const audits = filteredLogs.filter(h => h.type === '5S_AUDIT' && h.notes.includes(inc.name)).length;
         const rate = subList.length === 0 ? 100 : Math.round((done / subList.length) * 100);
 
@@ -2444,9 +2588,10 @@
             <span class="font-bold text-blue-700">${rate}% Efficiency</span>
           </div>
           <div class="w-full bg-slate-200 rounded-full h-1.5"><div class="bg-blue-600 h-full rounded-full" style="width:${rate}%"></div></div>
-          <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 pt-1">
             <span>Shift: <strong>${inc.defaultShift}</strong></span>
-            <span>Supervised: <strong>${subList.length}</strong> (${done} Done, ${blk} Blk)</span>
+            <span>Tasks Done: <strong>${done}/${subList.length}</strong> (${blk} Blk)</span>
+            <span class="${incZeroWork > 0 ? 'text-rose-600 font-bold' : ''}">0-Work Passes: <strong>${incZeroWork}</strong></span>
             <span>5S Audits: <strong>${audits}</strong></span>
           </div>
         `;
@@ -2458,8 +2603,10 @@
         const subList = allSubs.filter(s => s.assoc === asc.name);
         const done = subList.filter(s => s.status === 'Completed').length;
         const ext = filteredExtras.filter(e => e.assoc === asc.name);
-        let hrs = 0, cyc = 0;
+        const ascZeroWork = filteredLogs.filter(l => l.type === 'ZERO_WORK_ROLLOVER' && l.assoc === asc.name).length;
+        let hrs = 0, cyc = 0, setupH = 0;
         subList.forEach(s => {
+          setupH += parseFloat(s.setupHrs || 0);
           const v = parseFloat(s.loggedVal || 0);
           if ((s.unit || '').toLowerCase().includes('cyc')) cyc += v;
           else hrs += v;
@@ -2478,10 +2625,11 @@
             <span class="font-bold text-teal-700">${rate}% Velocity</span>
           </div>
           <div class="w-full bg-slate-200 rounded-full h-1.5"><div class="bg-teal-500 h-full rounded-full" style="width:${rate}%"></div></div>
-          <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-            <span>Output: <strong>${hrs} hrs / ${cyc} cyc</strong></span>
-            <span>Tasks: <strong>${done}/${subList.length}</strong></span>
-            <span>Extra Tasks: <strong>${ext.length}</strong></span>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 pt-1">
+            <span>Run: <strong class="text-blue-700">${hrs}h / ${cyc}c</strong></span>
+            <span>Setup: <strong class="text-amber-700">${setupH}h</strong></span>
+            <span>TL Done: <strong>${done}/${subList.length}</strong> (+${ext.length} Ext)</span>
+            <span class="${ascZeroWork > 0 ? 'text-rose-600 font-bold' : ''}">0-Work Passes: <strong>${ascZeroWork}</strong></span>
           </div>
         `;
         assocBox.appendChild(item);
@@ -2520,7 +2668,7 @@
             <div class="text-slate-500">DVP: <strong class="text-teal-700">${parentTask ? parentTask.dvpName : '-'}</strong></div>
             <div class="text-slate-500">Pack: <strong class="text-slate-800">${parentTask ? parentTask.binNo : '-'}</strong></div>
             <div class="text-slate-500">Step: <strong class="text-slate-800">${runningSub ? runningSub.name : 'Ready'}</strong></div>
-            <div class="text-slate-500">Logged: <strong class="text-teal-700">${runningSub ? `${runningSub.loggedVal} ${runningSub.unit}` : '0'}</strong></div>
+            <div class="text-slate-500">Run / Setup: <strong class="text-teal-700">${runningSub ? `${runningSub.loggedVal} ${runningSub.unit} (${runningSub.setupHrs || 0}h setup)` : '0'}</strong></div>
           </div>
           <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
             ${runningSub && runningSub.grafanaLink ? `<a href="${runningSub.grafanaLink}" target="_blank" class="text-blue-600 hover:underline font-semibold text-[11px]">📊 Grafana</a>` : `<span class="text-slate-400 text-[11px]">No Telemetry</span>`}
@@ -2590,17 +2738,17 @@
 
       if (!auditor) { alert("Enter your name before signing off 5S."); return; }
 
-      logHistoryEvent("5S_AUDIT", "5S-AUDIT", `${shift} 5S signed off (${score}) by ${auditor}`, shift, 0);
+      logHistoryEvent("5S_AUDIT", "5S-AUDIT", `${shift} 5S signed off (${score}) by ${auditor}`, shift, 0, 0, auditor);
       saveState();
       alert(`${shift} 5S Audit submitted (${score}).`);
     }
 
     // HISTORY LOGS
-    function logHistoryEvent(type, taskId, notes, shift = '', deltaVal = 0) {
+    function logHistoryEvent(type, taskId, notes, shift = '', deltaVal = 0, setupVal = 0, assoc = '', inc = '', isCompletedStep = false) {
       historyLogs.unshift({
         timestamp: new Date().toLocaleString(),
         isoDate: new Date().toISOString().slice(0, 10),
-        type, taskId, notes, shift, deltaVal
+        type, taskId, notes, shift, deltaVal, setupVal, assoc, inc, isCompletedStep
       });
     }
 
@@ -2611,9 +2759,9 @@
         tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">No logs recorded yet.</td></tr>`;
         return;
       }
-      historyLogs.slice(0, 80).forEach(log => {
+      historyLogs.slice(0, 100).forEach(log => {
         const badgeStyle = log.type === 'SHORTFALL' ? 'bg-amber-100 text-amber-800' :
-                           log.type === 'BLOCKED_3M' ? 'bg-rose-100 text-rose-800' :
+                           (log.type === 'BLOCKED_3M' || log.type === 'ZERO_WORK_ROLLOVER') ? 'bg-rose-100 text-rose-800' :
                            'bg-slate-100 text-slate-700';
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-50";
@@ -2635,7 +2783,7 @@
 
     function handleSearch(term) {
       const q = term.toLowerCase().trim();
-      document.querySelectorAll('#col-todo-cards > div, #col-progress-cards > div, #col-blocked-cards > div, #col-completed-cards > div, #dashboard-dvp-accordion > div').forEach(c => {
+      document.querySelectorAll('#col-todo-cards > div, #col-progress-cards > div, #col-blocked-cards > div, #col-completed-cards > div, #dashboard-master-tbody > tr').forEach(c => {
         c.style.display = c.innerText.toLowerCase().includes(q) ? '' : 'none';
       });
     }
