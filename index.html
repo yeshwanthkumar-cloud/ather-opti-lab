@@ -44,7 +44,7 @@
         </button>
         <button onclick="switchView('planner')" id="nav-planner" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
           <div class="flex items-center gap-3"><i data-lucide="calendar-range" class="w-4 h-4"></i> Task Planner</div>
-          <span class="text-[10px] bg-teal-100 text-teal-800 font-bold px-1.5 py-0.5 rounded">GATED</span>
+          <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded">OPEN</span>
         </button>
         <button onclick="switchView('roster')" id="nav-roster" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
           <i data-lucide="calendar-check-2" class="w-4 h-4"></i> 30-Day Shift Roster
@@ -370,7 +370,7 @@
         </div>
       </section>
 
-      <!-- VIEW 3: TASK PLANNER -->
+      <!-- VIEW 3: TASK PLANNER (ALL SUBTASKS UNLOCKED FOR PARALLEL ASSIGNMENT) -->
       <section id="view-planner" class="space-y-4 hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap items-center gap-2">
@@ -394,12 +394,17 @@
         <div id="planner-tasks-list" class="space-y-5"></div>
       </section>
 
-      <!-- VIEW 4: 30-DAY SHIFT ROSTER & ATTENDANCE (ALIGNED TABLE) -->
+      <!-- VIEW 4: 30-DAY SHIFT ROSTER & DATE-WISE ATTENDANCE -->
       <section id="view-roster" class="space-y-4 hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3">
             <h2 class="text-base font-bold text-slate-900">30-Day Shift Roster & Attendance</h2>
-            <span id="attendance-summary" class="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded">0 Present / 0 Total</span>
+            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1">
+              <label for="roster-att-date" class="text-[11px] font-bold text-slate-600 uppercase">Select Date:</label>
+              <input type="date" id="roster-att-date" onchange="onRosterDateChange()" class="text-xs font-bold text-slate-900 bg-transparent focus:outline-none">
+              <span id="roster-selected-day-pill" class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">D1</span>
+            </div>
+            <span id="attendance-summary" class="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded">0 Present / 0 Total</span>
           </div>
           <button onclick="openAddMemberModal()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs flex items-center gap-1.5">
             <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Add Team Member
@@ -407,6 +412,9 @@
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-2 bg-slate-50 border-b border-slate-100 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
+            <span>Tip: Click any <strong>D1–D30</strong> header to select that day, then click <strong>PRESENT / ABSENT</strong> to mark attendance for that day. Click any <strong>A / B / C / WO</strong> box to change shift.</span>
+          </div>
           <div class="overflow-x-auto custom-scroll">
             <table class="min-w-max text-xs text-left border-collapse">
               <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold tracking-wider uppercase text-[10px]">
@@ -901,7 +909,7 @@
 
         <div class="pt-2 border-t border-slate-100">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="font-bold text-slate-800">Subtasks Under Selected TL (1 to 10)</span>
+            <span class="font-bold text-slate-800">Subtasks Under Selected TL (All Unlocked & Assignable)</span>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="applySavedTLTemplate('create')" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded text-teal-800 font-semibold">Reload Saved TL Subtasks</button>
               <button type="button" onclick="addFlowSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Subtask</button>
@@ -968,7 +976,7 @@
             <label class="font-semibold text-slate-700 block mb-1">STATUS *</label>
             <select id="log-status" onchange="handleLogStatusOrValueChange()" class="w-full px-3 py-2 border border-slate-200 rounded font-semibold">
               <option value="Running">Running 🟢 (Rolls Over)</option>
-              <option value="Completed">Completed ✅ (Unlocks Next)</option>
+              <option value="Completed">Completed ✅</option>
               <option value="Blocked">Blocked 🔴 (Requires 3M Reason)</option>
             </select>
           </div>
@@ -1098,6 +1106,7 @@
     let expandedFlows = JSON.parse(localStorage.getItem('ather_expanded_flows') || '{}');
     let expandedTableRows = JSON.parse(localStorage.getItem('ather_expanded_tbl_rows') || '{}');
 
+    let selectedAttendanceDate = new Date().toISOString().slice(0, 10);
     let currentShiftFilter = 'ALL';
     let currentPlatformFilter = 'ALL';
     let currentDashTableFilter = 'ALL';
@@ -1144,6 +1153,12 @@
       }
     ];
 
+    function unlockAllSubtasks() {
+      tasks.forEach(t => {
+        (t.subtasks || []).forEach(s => { s.isLocked = false; });
+      });
+    }
+
     function formatPlatformLabel(plt) {
       if (plt === 'FUNCTIONAL') return 'Functional Tasks';
       return plt;
@@ -1158,7 +1173,24 @@
       return 'To Do';
     }
 
+    function getDayIndexForDate(dateStr) {
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return 0;
+      const dayOfMonth = d.getDate();
+      return Math.min(29, Math.max(0, dayOfMonth - 1));
+    }
+
+    function isMemberPresentOnDate(mem, dateStr) {
+      if (mem.attendanceByDate && Object.prototype.hasOwnProperty.call(mem.attendanceByDate, dateStr)) {
+        return !!mem.attendanceByDate[dateStr];
+      }
+      return mem.present !== false;
+    }
+
     window.onload = function() {
+      unlockAllSubtasks();
+      const dateInput = document.getElementById('roster-att-date');
+      if (dateInput) dateInput.value = selectedAttendanceDate;
       renderAllViews();
       if (SUPABASE_URL && SUPABASE_URL.startsWith('http') && SUPABASE_KEY && SUPABASE_KEY.length > 20) {
         syncFromSupabase(false);
@@ -1174,6 +1206,7 @@
     }
 
     function saveState(pushCloud = true) {
+      unlockAllSubtasks();
       localStorage.setItem('ather_tasks', JSON.stringify(tasks));
       localStorage.setItem('ather_roster', JSON.stringify(roster));
       localStorage.setItem('ather_history', JSON.stringify(historyLogs));
@@ -1243,6 +1276,7 @@
           extraTasks = data.extraTasks || extraTasks;
           fiveSState = data.fiveSState || fiveSState;
           tlTemplates = data.tlTemplates || tlTemplates;
+          unlockAllSubtasks();
 
           localStorage.setItem('ather_tasks', JSON.stringify(tasks));
           localStorage.setItem('ather_roster', JSON.stringify(roster));
@@ -1273,7 +1307,7 @@
         const pct = subs.length === 0 ? 0 : Math.round((done / subs.length) * 100);
         const tlLabel = t.testLevel || 'TL-1';
         const testTitle = t.testTitle || '';
-        const activeStep = subs.find(s => s.status === 'Running') || subs.find(s => s.status === 'Blocked') || subs.find(s => !s.isLocked && s.status !== 'Completed') || (done === subs.length && subs.length > 0 ? { name: 'All Subtasks Done' } : { name: 'Subtask 1 Ready' });
+        const activeStep = subs.find(s => s.status === 'Running') || subs.find(s => s.status === 'Blocked') || subs.find(s => s.status !== 'Completed') || (done === subs.length && subs.length > 0 ? { name: 'All Subtasks Done' } : { name: 'Subtask 1 Ready' });
         const totalSetup = subs.reduce((acc, s) => acc + parseFloat(s.setupHrs || 0), 0);
         const totalRun = subs.reduce((acc, s) => acc + parseFloat(s.loggedVal || 0), 0);
         const latestObs = historyLogs.find(h => h.taskId === t.id)?.notes || '';
@@ -1309,7 +1343,7 @@
             "Setup / Prep Hrs": st.setupHrs || 0,
             "Test Run Logged": st.loggedVal || 0,
             "Unit": st.unit,
-            "Status": st.isLocked ? "LOCKED" : st.status,
+            "Status": st.status,
             "Date": st.date || '',
             "Shift": st.shift,
             "Station": st.station,
@@ -1321,13 +1355,17 @@
       });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(subRows.length ? subRows : [{ Info: "No subtasks yet" }]), "TL_Subtasks_Detail");
 
-      const rosterRows = roster.map(r => ({
-        "Employee ID": r.id,
-        "Name": r.name,
-        "Role": r.role,
-        "Default Shift": r.defaultShift,
-        "Today Attendance": r.present ? "PRESENT" : "ABSENT"
-      }));
+      const rosterRows = roster.map(r => {
+        const rowObj = {
+          "Employee ID": r.id,
+          "Name": r.name,
+          "Role": r.role,
+          "Default Shift": r.defaultShift,
+          [`Attendance (${selectedAttendanceDate})`]: isMemberPresentOnDate(r, selectedAttendanceDate) ? "PRESENT" : "ABSENT"
+        };
+        (r.days || []).forEach((sc, i) => { rowObj[`D${i + 1}`] = sc; });
+        return rowObj;
+      });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rosterRows.length ? rosterRows : [{ Info: "No roster yet" }]), "Roster_Attendance");
 
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(historyLogs.length ? historyLogs : [{ Info: "No logs yet" }]), "Audit_Logs");
@@ -1417,7 +1455,7 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    // REUSABLE TL FLOW TEMPLATES (TL-1 TO TL-10)
+    // REUSABLE TL FLOW TEMPLATES
     function openTLTemplatesModal() {
       document.getElementById('tpl-tl-select').value = 'TL-1';
       document.getElementById('tpl-saved-status').innerText = '';
@@ -1504,7 +1542,7 @@
       }).join('') + `<option value="OTHER" ${curVal === 'OTHER' ? 'selected' : ''}>Other TL...</option>`;
     }
 
-    // DASHBOARD & MASTER 9-COLUMN DVP TABLE
+    // DASHBOARD
     function toggleTableRowExpand(taskId) {
       expandedTableRows[taskId] = !expandedTableRows[taskId];
       saveState(false);
@@ -1562,7 +1600,7 @@
         let plannedTasksCount = 0;
         tasks.forEach(t => {
           (t.subtasks || []).forEach(s => {
-            if (s.shift === sh && !s.isLocked && s.status !== 'Completed') {
+            if (s.shift === sh && s.status !== 'Completed') {
               plannedTasksCount++;
             }
           });
@@ -1605,7 +1643,7 @@
 
         const activeStep = subs.find(s => s.status === 'Running') ||
                            subs.find(s => s.status === 'Blocked') ||
-                           subs.find(s => !s.isLocked && s.status !== 'Completed') ||
+                           subs.find(s => s.status !== 'Completed') ||
                            (subDone === subTotal && subTotal > 0 ? { name: 'All Subtasks Done' } : { name: 'Subtask 1 Ready' });
 
         const taskObs = historyLogs.filter(h => h.taskId === t.id);
@@ -1683,7 +1721,6 @@
                 <div class="divide-y divide-slate-100">
                   ${subs.map(st => {
                     const stPct = st.targetVal ? Math.min(100, Math.round(((st.loggedVal || 0) / st.targetVal) * 100)) : 0;
-                    const stState = st.isLocked ? 'LOCKED' : st.status;
                     return `
                       <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                         <div class="font-semibold text-slate-800 min-w-[180px]">${st.name}</div>
@@ -1691,12 +1728,11 @@
                         <div class="text-amber-700 font-semibold">Setup: ${st.setupHrs || 0}h</div>
                         <div class="font-bold text-teal-700">Run: ${st.loggedVal || 0} / ${st.targetVal} ${st.unit} (${stPct}%)</div>
                         <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
-                          st.isLocked ? 'bg-slate-100 text-slate-400' :
                           st.status === 'Completed' ? 'bg-emerald-50 text-emerald-700' :
                           st.status === 'Running' ? 'bg-blue-50 text-blue-700' :
                           st.status === 'Blocked' ? 'bg-rose-50 text-rose-700' :
                           'bg-slate-100 text-slate-600'
-                        }">${stState}</span>
+                        }">${st.status}</span>
                       </div>
                     `;
                   }).join('')}
@@ -1737,7 +1773,7 @@
       `;
     }
 
-    // SHIFT OPS, KANBAN & EXTRA TASKS
+    // SHIFT OPS (SHOWS ALL ASSIGNED SUBTASKS ACROSS SHIFTS)
     function filterShiftBoard(shift) {
       currentShiftFilter = shift;
       document.querySelectorAll('.shift-filter-tab').forEach(b => {
@@ -1765,7 +1801,6 @@
       tasks.forEach(task => {
         const tlLabel = task.testLevel || 'TL-1';
         (task.subtasks || []).forEach(st => {
-          if (st.isLocked) return;
           if (currentShiftFilter !== 'ALL' && st.shift !== currentShiftFilter) return;
 
           const card = document.createElement('div');
@@ -1875,7 +1910,7 @@
       alert("Handover note posted.");
     }
 
-    // TASK PLANNER
+    // TASK PLANNER (ALL SUBTASKS UNLOCKED & READY TO ASSIGN)
     function filterPlannerPlatform(plt) {
       currentPlatformFilter = plt;
       document.querySelectorAll('.plt-filter-btn').forEach(b => {
@@ -1978,9 +2013,8 @@
 
             <div class="p-3 space-y-2 ${isExpanded ? 'block' : 'hidden'}">
               ${subtasks.map(st => {
-                const isLocked = st.isLocked;
                 return `
-                  <div class="flex flex-wrap items-center justify-between p-2.5 rounded-lg border ${isLocked ? 'bg-slate-50/70 border-slate-200 opacity-60' : 'bg-white border-slate-200'} text-xs gap-2">
+                  <div class="flex flex-wrap items-center justify-between p-2.5 rounded-lg border bg-white border-slate-200 text-xs gap-2">
                     <div class="flex items-center gap-2 min-w-[220px]">
                       <span class="w-1 h-6 rounded bg-purple-400 shrink-0"></span>
                       <div>
@@ -1994,33 +2028,32 @@
                     </div>
 
                     <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
-                      isLocked ? 'bg-slate-100 text-slate-500' :
                       st.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
                       st.status === 'Running' ? 'bg-blue-50 text-blue-700 border border-blue-200' :
                       st.status === 'Blocked' ? 'bg-rose-50 text-rose-700 border border-rose-200' :
                       'bg-slate-100 text-slate-700'
-                    }">${isLocked ? '🔒 LOCKED' : st.status}</span>
+                    }">${st.status}</span>
 
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <input type="date" value="${st.date || new Date().toISOString().slice(0,10)}" onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'date', this.value)" ${isLocked ? 'disabled' : ''} class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white">
+                      <input type="date" value="${st.date || new Date().toISOString().slice(0,10)}" onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'date', this.value)" class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white">
 
-                      <select onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'shift', this.value)" ${isLocked ? 'disabled' : ''} class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white">
+                      <select onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'shift', this.value)" class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white">
                         <option value="Shift A" ${st.shift === 'Shift A' ? 'selected' : ''}>Shift A</option>
                         <option value="Shift B" ${st.shift === 'Shift B' ? 'selected' : ''}>Shift B</option>
                         <option value="Shift C" ${st.shift === 'Shift C' ? 'selected' : ''}>Shift C</option>
                       </select>
 
-                      <select onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'inc', this.value)" ${isLocked ? 'disabled' : ''} class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white">
+                      <select onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'inc', this.value)" class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white">
                         <option value="Unassigned">Incharge</option>
                         ${roster.filter(r => r.role === 'Shift Incharge').map(m => `<option value="${m.name}" ${st.inc === m.name ? 'selected' : ''}>${m.name}</option>`).join('')}
                       </select>
 
-                      <select onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'assoc', this.value)" ${isLocked ? 'disabled' : ''} class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white">
+                      <select onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'assoc', this.value)" class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white">
                         <option value="Unassigned">Associate</option>
                         ${roster.filter(r => r.role === 'Associate').map(m => `<option value="${m.name}" ${st.assoc === m.name ? 'selected' : ''}>${m.name}</option>`).join('')}
                       </select>
 
-                      <button onclick="openLogModal('${task.id}', '${st.id}')" ${isLocked ? 'disabled' : ''} class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white rounded font-semibold text-xs">
+                      <button onclick="openLogModal('${task.id}', '${st.id}')" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold text-xs">
                         ✏️ Log
                       </button>
                     </div>
@@ -2068,7 +2101,7 @@
       document.getElementById('modal-view-observations').classList.add('flex');
     }
 
-    // TL DROPDOWN & AUTO-POPULATE SUBTASKS FROM SAVED TEMPLATES
+    // TL DROPDOWN & AUTO-POPULATE SUBTASKS
     function getSelectedTL(mode) {
       const sel = document.getElementById(mode === 'create' ? 'flow-tl-select' : 'edit-flow-tl-select').value;
       if (sel === 'OTHER') {
@@ -2215,7 +2248,6 @@
 
       const rows = document.querySelectorAll('#edit-subtasks-container > div');
       const updatedSubtasks = [];
-      let foundFirstIncomplete = false;
 
       rows.forEach((r) => {
         const name = r.querySelector('.edit-sub-name').value.trim();
@@ -2225,19 +2257,13 @@
         const status = r.dataset.status || 'To Do';
 
         if (name) {
-          let isLocked = false;
-          if (status !== 'Completed') {
-            if (foundFirstIncomplete) isLocked = true;
-            else foundFirstIncomplete = true;
-          }
-
           updatedSubtasks.push({
             id: r.dataset.subId,
             name, targetVal, shiftTarget, unit,
             loggedVal: parseFloat(r.dataset.loggedVal) || 0,
             setupHrs: parseFloat(r.dataset.setupHrs) || 0,
             status,
-            isLocked,
+            isLocked: false,
             date: r.dataset.date || task.startDate || new Date().toISOString().slice(0,10),
             shift: r.dataset.shift || 'Shift A',
             station: r.dataset.station || 'Chamber-1',
@@ -2258,7 +2284,7 @@
       closeModal('modal-edit-flow');
     }
 
-    // CREATE FLOW MODAL
+    // CREATE FLOW MODAL (ALL SUBTASKS UNLOCKED ON CREATION)
     function openCreateFlowModal(prefillDvp = '', prefillPlatform = 'EL') {
       populateTLDropdownOptions('flow-tl-select');
       const today = new Date().toISOString().slice(0,10);
@@ -2327,7 +2353,7 @@
 
       const rows = document.querySelectorAll('#flow-subtasks-container > div');
       const subtasks = [];
-      rows.forEach((r, idx) => {
+      rows.forEach((r) => {
         const name = r.querySelector('.sub-name').value.trim();
         const targetVal = parseFloat(r.querySelector('.sub-target').value) || 1;
         const shiftTarget = parseFloat(r.querySelector('.sub-shift-target').value) || 8;
@@ -2339,7 +2365,7 @@
             loggedVal: 0,
             setupHrs: 0,
             status: 'To Do',
-            isLocked: idx > 0,
+            isLocked: false,
             date: startDate || new Date().toISOString().slice(0,10),
             shift: 'Shift A',
             station: 'Chamber-1',
@@ -2359,7 +2385,7 @@
       });
 
       expandedFlows[taskId] = true;
-      logHistoryEvent("CREATE_FLOW", taskId, `Added ${binNo} [${testLevel}${testTitle ? ' - ' + testTitle : ''}] (${formatPlatformLabel(platform)}) under "${dvpName}" with ${subtasks.length} subtasks`);
+      logHistoryEvent("CREATE_FLOW", taskId, `Added ${binNo} [${testLevel}${testTitle ? ' - ' + testTitle : ''}] (${formatPlatformLabel(platform)}) under "${dvpName}" with ${subtasks.length} unlocked subtasks`);
       saveState();
       closeModal('modal-create-flow');
     }
@@ -2498,10 +2524,6 @@
         st.shift = nextShift;
         logHistoryEvent("ROLLOVER", taskId, `${task.binNo} (${st.name}) rolled from ${currentShift} to ${nextShift} | Setup: ${setupHrs}h, Run: +${addProgress} ${st.unit}. ${notes}`, currentShift, addProgress, setupHrs, currentAssoc, currentInc, false);
       } else if (status === 'Completed') {
-        if (subtaskIdx + 1 < task.subtasks.length) {
-          task.subtasks[subtaskIdx + 1].isLocked = false;
-          logHistoryEvent("UNLOCKED", taskId, `${task.subtasks[subtaskIdx + 1].name} unlocked for ${task.binNo}`, currentShift, 0, 0, currentAssoc, currentInc, false);
-        }
         if (getPackStatus(task) === 'Completed') {
           task.endDate = new Date().toISOString().slice(0, 10);
           logHistoryEvent("PACK_COMPLETED", taskId, `All subtasks completed for ${task.binNo} (${task.dvpName}). End date: ${task.endDate}`, currentShift, 0, 0, currentAssoc, currentInc, false);
@@ -2517,24 +2539,48 @@
       closeModal('modal-log-progress');
     }
 
-    // 30-DAY ROSTER & ATTENDANCE (PROPER TABLE HEADER + STICKY COLUMN ALIGNMENT)
+    // 30-DAY ROSTER & DATE-WISE ATTENDANCE
+    function onRosterDateChange() {
+      const val = document.getElementById('roster-att-date').value;
+      if (val) selectedAttendanceDate = val;
+      renderRoster();
+    }
+
+    function selectRosterDay(dayIdx) {
+      const base = new Date(selectedAttendanceDate || new Date().toISOString().slice(0, 10));
+      base.setDate(dayIdx + 1);
+      selectedAttendanceDate = base.toISOString().slice(0, 10);
+      const dateInput = document.getElementById('roster-att-date');
+      if (dateInput) dateInput.value = selectedAttendanceDate;
+      renderRoster();
+    }
+
     function renderRoster() {
+      const activeDayIdx = getDayIndexForDate(selectedAttendanceDate);
+      const pill = document.getElementById('roster-selected-day-pill');
+      if (pill) pill.innerText = `D${activeDayIdx + 1}`;
+
       const headerRow = document.getElementById('roster-header-row');
       let dayThHtml = '';
       for (let d = 1; d <= 30; d++) {
-        dayThHtml += `<th class="p-2 text-center border-r border-slate-200 w-10 min-w-[40px]">D${d}</th>`;
+        const isSelectedCol = (d - 1) === activeDayIdx;
+        dayThHtml += `
+          <th onclick="selectRosterDay(${d - 1})" title="Click to select D${d} for attendance" class="p-2 text-center border-r border-slate-200 w-10 min-w-[40px] cursor-pointer select-none transition ${
+            isSelectedCol ? 'bg-indigo-600 text-white font-extrabold' : 'hover:bg-slate-200/70'
+          }">D${d}</th>
+        `;
       }
       headerRow.innerHTML = `
         <th class="p-3 sticky left-0 bg-slate-50 border-r border-slate-200 z-20 w-24 min-w-[96px]">ID</th>
         <th class="p-3 sticky left-[96px] bg-slate-50 border-r border-slate-200 z-20 w-36 min-w-[144px]">PERSONNEL</th>
         <th class="p-3 border-r border-slate-200 w-28 min-w-[112px]">ROLE</th>
         <th class="p-3 border-r border-slate-200 w-24 min-w-[96px]">DEF SHIFT</th>
-        <th class="p-3 border-r border-slate-200 w-28 min-w-[112px] text-center">ATTENDANCE</th>
+        <th class="p-3 border-r border-slate-200 w-32 min-w-[128px] text-center">ATTENDANCE (D${activeDayIdx + 1})</th>
         ${dayThHtml}
       `;
 
-      const presentCount = roster.filter(r => r.present).length;
-      document.getElementById('attendance-summary').innerText = `${presentCount} Present / ${roster.length} Total`;
+      const presentCount = roster.filter(r => isMemberPresentOnDate(r, selectedAttendanceDate)).length;
+      document.getElementById('attendance-summary').innerText = `${presentCount} Present / ${roster.length} Total (${selectedAttendanceDate})`;
 
       const tbody = document.getElementById('roster-tbody');
       tbody.innerHTML = '';
@@ -2547,19 +2593,26 @@
       roster.forEach(mem => {
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-50/50";
+        const isPresentSelected = isMemberPresentOnDate(mem, selectedAttendanceDate);
         
         let daysHtml = '';
         mem.days = mem.days || Array(30).fill(mem.defaultShift ? mem.defaultShift.replace('Shift ', '') : 'A');
         
         mem.days.forEach((shiftCode, idx) => {
+          const isSelectedCol = idx === activeDayIdx;
+          const baseDate = new Date(selectedAttendanceDate);
+          baseDate.setDate(idx + 1);
+          const colDateStr = baseDate.toISOString().slice(0, 10);
+          const colPresent = isMemberPresentOnDate(mem, colDateStr);
+
           daysHtml += `
-            <td class="p-1.5 border-r border-slate-100 text-center w-10 min-w-[40px]">
-              <button onclick="cycleShiftDay('${mem.id}', ${idx})" class="w-7 h-7 rounded text-[11px] font-bold ${
+            <td class="p-1.5 border-r border-slate-100 text-center w-10 min-w-[40px] ${isSelectedCol ? 'bg-indigo-50/70' : ''}">
+              <button onclick="cycleShiftDay('${mem.id}', ${idx})" title="Shift: ${shiftCode} | Attendance: ${colPresent ? 'Present' : 'Absent'}" class="w-7 h-7 rounded text-[11px] font-bold ${
                 shiftCode === 'A' ? 'bg-amber-100 text-amber-800 border border-amber-200' :
                 shiftCode === 'B' ? 'bg-blue-100 text-blue-800 border border-blue-200' :
                 shiftCode === 'C' ? 'bg-purple-100 text-purple-800 border border-purple-200' :
                 'bg-slate-100 text-slate-500 border border-slate-200'
-              }">${shiftCode}</button>
+              } ${!colPresent ? 'ring-2 ring-rose-500 opacity-75' : ''}">${shiftCode}</button>
             </td>
           `;
         });
@@ -2569,9 +2622,9 @@
           <td class="p-3 font-bold text-slate-900 sticky left-[96px] bg-white border-r border-slate-200 z-10 w-36 min-w-[144px]">${mem.name}</td>
           <td class="p-3 border-r border-slate-200 text-slate-600 w-28 min-w-[112px]">${mem.role}</td>
           <td class="p-3 border-r border-slate-200 font-semibold text-blue-700 w-24 min-w-[96px]">${mem.defaultShift}</td>
-          <td class="p-2 border-r border-slate-200 text-center w-28 min-w-[112px]">
-            <button onclick="toggleAttendance('${mem.id}')" class="px-2.5 py-1 rounded text-[10px] font-bold ${mem.present ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-100 text-rose-800 border border-rose-200'}">
-              ${mem.present ? 'PRESENT' : 'ABSENT'}
+          <td class="p-2 border-r border-slate-200 text-center w-32 min-w-[128px]">
+            <button onclick="toggleAttendance('${mem.id}')" class="px-2.5 py-1 rounded text-[10px] font-bold ${isPresentSelected ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-rose-100 text-rose-800 border border-rose-200'}">
+              ${isPresentSelected ? 'PRESENT' : 'ABSENT'}
             </button>
           </td>
           ${daysHtml}
@@ -2581,6 +2634,7 @@
     }
 
     function cycleShiftDay(memId, dayIdx) {
+      selectRosterDay(dayIdx);
       const mem = roster.find(m => m.id === memId);
       if (!mem) return;
       const order = ['A', 'B', 'C', 'WO'];
@@ -2592,7 +2646,12 @@
     function toggleAttendance(memId) {
       const mem = roster.find(m => m.id === memId);
       if (!mem) return;
-      mem.present = !mem.present;
+      mem.attendanceByDate = mem.attendanceByDate || {};
+      const nextVal = !isMemberPresentOnDate(mem, selectedAttendanceDate);
+      mem.attendanceByDate[selectedAttendanceDate] = nextVal;
+      if (selectedAttendanceDate === new Date().toISOString().slice(0, 10)) {
+        mem.present = nextVal;
+      }
       saveState();
     }
 
@@ -2611,8 +2670,12 @@
 
       if (!id || !name) { alert("Enter ID and Name."); return; }
 
+      const attMap = {};
+      attMap[selectedAttendanceDate] = true;
+
       roster.push({
         id, name, role, defaultShift: shift, present: true,
+        attendanceByDate: attMap,
         days: Array(30).fill(shift.replace('Shift ', ''))
       });
 
@@ -2661,7 +2724,7 @@
       const attainmentPct = totalTarget === 0 ? 0 : Math.min(100, Math.round(((totalRunHours + totalCycles) / totalTarget) * 100));
       const setupRatio = (totalRunHours + totalSetupHours) === 0 ? 0 : Math.round((totalSetupHours / (totalRunHours + totalSetupHours)) * 100);
 
-      const presentCount = roster.filter(r => r.present).length;
+      const presentCount = roster.filter(r => isMemberPresentOnDate(r, selectedAttendanceDate)).length;
       const attRate = roster.length === 0 ? 0 : Math.round((presentCount / roster.length) * 100);
 
       document.getElementById('perf-kpi-avg').innerText = `${attainmentPct}%`;
@@ -2728,7 +2791,7 @@
       const shiftTbl = document.getElementById('perf-shift-table');
       shiftTbl.innerHTML = '';
       ['Shift A', 'Shift B', 'Shift C'].forEach(sh => {
-        const staffPresent = roster.filter(r => r.defaultShift === sh && r.present).length;
+        const staffPresent = roster.filter(r => r.defaultShift === sh && isMemberPresentOnDate(r, selectedAttendanceDate)).length;
         const shSubs = allSubs.filter(s => s.shift === sh);
         const shDone = filteredLogs.filter(l => l.shift === sh && l.isCompletedStep).length || shSubs.filter(s => s.status === 'Completed').length;
         const shBlk = shSubs.filter(s => s.status === 'Blocked').length;
@@ -2782,6 +2845,7 @@
         const incZeroWork = filteredLogs.filter(l => l.type === 'ZERO_WORK_ROLLOVER' && l.inc === inc.name).length;
         const audits = filteredLogs.filter(h => h.type === '5S_AUDIT' && h.notes.includes(inc.name)).length;
         const rate = subList.length === 0 ? 100 : Math.round((done / subList.length) * 100);
+        const isPres = isMemberPresentOnDate(inc, selectedAttendanceDate);
 
         const item = document.createElement('div');
         item.className = "p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-2 text-xs";
@@ -2789,7 +2853,7 @@
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="font-bold text-slate-900">${inc.name}</span>
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${inc.present ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${inc.present ? 'PRESENT' : 'ABSENT'}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isPres ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${isPres ? 'PRESENT' : 'ABSENT'}</span>
             </div>
             <span class="font-bold text-blue-700">${rate}% Efficiency</span>
           </div>
@@ -2810,6 +2874,7 @@
         const done = subList.filter(s => s.status === 'Completed').length;
         const ext = filteredExtras.filter(e => e.assoc === asc.name);
         const ascZeroWork = filteredLogs.filter(l => l.type === 'ZERO_WORK_ROLLOVER' && l.assoc === asc.name).length;
+        const isPres = isMemberPresentOnDate(asc, selectedAttendanceDate);
         let hrs = 0, cyc = 0, setupH = 0;
         subList.forEach(s => {
           setupH += parseFloat(s.setupHrs || 0);
@@ -2826,7 +2891,7 @@
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="font-bold text-slate-900">${asc.name}</span>
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${asc.present ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${asc.present ? 'PRESENT' : 'ABSENT'}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${isPres ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${isPres ? 'PRESENT' : 'ABSENT'}</span>
             </div>
             <span class="font-bold text-teal-700">${rate}% Velocity</span>
           </div>
