@@ -1345,7 +1345,7 @@
             "Unit": st.unit,
             "Status": st.status,
             "Date": st.date || '',
-            "Shift": st.shift,
+            "Shift": st.shift || 'None',
             "Station": st.station,
             "Incharge": st.inc || '',
             "Associate": st.assoc || '',
@@ -1721,10 +1721,11 @@
                 <div class="divide-y divide-slate-100">
                   ${subs.map(st => {
                     const stPct = st.targetVal ? Math.min(100, Math.round(((st.loggedVal || 0) / st.targetVal) * 100)) : 0;
+                    const shDisplay = (!st.shift || st.shift === 'None') ? 'None' : st.shift;
                     return `
                       <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                         <div class="font-semibold text-slate-800 min-w-[180px]">${st.name}</div>
-                        <div class="text-slate-500">Station: <strong class="text-slate-700">${st.station || '-'}</strong> • Shift: <strong class="text-slate-700">${st.shift || '-'}</strong></div>
+                        <div class="text-slate-500">Station: <strong class="text-slate-700">${st.station || '-'}</strong> • Shift: <strong class="text-slate-700">${shDisplay}</strong></div>
                         <div class="text-amber-700 font-semibold">Setup: ${st.setupHrs || 0}h</div>
                         <div class="font-bold text-teal-700">Run: ${st.loggedVal || 0} / ${st.targetVal} ${st.unit} (${stPct}%)</div>
                         <span class="px-2 py-0.5 rounded text-[10px] font-bold ${
@@ -1773,7 +1774,7 @@
       `;
     }
 
-    // SHIFT OPS (SHOWS ALL ASSIGNED SUBTASKS ACROSS SHIFTS)
+    // SHIFT OPS
     function filterShiftBoard(shift) {
       currentShiftFilter = shift;
       document.querySelectorAll('.shift-filter-tab').forEach(b => {
@@ -1801,7 +1802,8 @@
       tasks.forEach(task => {
         const tlLabel = task.testLevel || 'TL-1';
         (task.subtasks || []).forEach(st => {
-          if (currentShiftFilter !== 'ALL' && st.shift !== currentShiftFilter) return;
+          const stShift = st.shift || 'None';
+          if (currentShiftFilter !== 'ALL' && stShift !== currentShiftFilter) return;
 
           const card = document.createElement('div');
           card.className = "p-3 bg-white border border-slate-200 rounded-lg shadow-2xs space-y-2 text-xs";
@@ -1811,7 +1813,7 @@
                 <span class="font-mono font-bold text-slate-900">${task.binNo}</span>
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${tlLabel}</span>
               </div>
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">${st.shift || 'No Shift'}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">${stShift === 'None' ? 'Unassigned' : stShift}</span>
             </div>
             <div class="text-[10px] font-bold text-teal-700 uppercase">${task.dvpName}${task.testTitle ? ' • ' + task.testTitle : ''}</div>
             <div class="font-semibold text-slate-800">${st.name}</div>
@@ -1910,7 +1912,7 @@
       alert("Handover note posted.");
     }
 
-    // TASK PLANNER (ALL SUBTASKS UNLOCKED & READY TO ASSIGN)
+    // TASK PLANNER (WITH 'NONE' OPTION IN SHIFT DROPDOWN)
     function filterPlannerPlatform(plt) {
       currentPlatformFilter = plt;
       document.querySelectorAll('.plt-filter-btn').forEach(b => {
@@ -2013,6 +2015,7 @@
 
             <div class="p-3 space-y-2 ${isExpanded ? 'block' : 'hidden'}">
               ${subtasks.map(st => {
+                const curShift = st.shift || 'None';
                 return `
                   <div class="flex flex-wrap items-center justify-between p-2.5 rounded-lg border bg-white border-slate-200 text-xs gap-2">
                     <div class="flex items-center gap-2 min-w-[220px]">
@@ -2037,10 +2040,11 @@
                     <div class="flex flex-wrap items-center gap-1.5">
                       <input type="date" value="${st.date || new Date().toISOString().slice(0,10)}" onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'date', this.value)" class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white">
 
-                      <select onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'shift', this.value)" class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white">
-                        <option value="Shift A" ${st.shift === 'Shift A' ? 'selected' : ''}>Shift A</option>
-                        <option value="Shift B" ${st.shift === 'Shift B' ? 'selected' : ''}>Shift B</option>
-                        <option value="Shift C" ${st.shift === 'Shift C' ? 'selected' : ''}>Shift C</option>
+                      <select onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'shift', this.value)" class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white ${curShift === 'None' ? 'text-slate-400' : 'text-slate-800 font-semibold'}">
+                        <option value="None" ${curShift === 'None' ? 'selected' : ''}>None</option>
+                        <option value="Shift A" ${curShift === 'Shift A' ? 'selected' : ''}>Shift A</option>
+                        <option value="Shift B" ${curShift === 'Shift B' ? 'selected' : ''}>Shift B</option>
+                        <option value="Shift C" ${curShift === 'Shift C' ? 'selected' : ''}>Shift C</option>
                       </select>
 
                       <select onchange="updateSubtaskAssignment('${task.id}', '${st.id}', 'inc', this.value)" class="px-1.5 py-1 border border-slate-200 rounded text-xs bg-white">
@@ -2200,7 +2204,7 @@
       document.getElementById('modal-edit-flow').classList.add('flex');
     }
 
-    function addEditSubtaskRow(name = '', target = 24, shiftTarget = 8, unit = 'Hours', existingId = '', loggedVal = 0, setupHrs = 0, status = 'To Do', date = '', shift = 'Shift A', station = 'Chamber-1', assoc = 'Unassigned', inc = 'Unassigned') {
+    function addEditSubtaskRow(name = '', target = 24, shiftTarget = 8, unit = 'Hours', existingId = '', loggedVal = 0, setupHrs = 0, status = 'To Do', date = '', shift = 'None', station = 'Chamber-1', assoc = 'Unassigned', inc = 'Unassigned') {
       const container = document.getElementById('edit-subtasks-container');
       const idx = container.children.length + 1;
       const tl = getSelectedTL('edit');
@@ -2212,7 +2216,7 @@
       row.dataset.setupHrs = setupHrs;
       row.dataset.status = status;
       row.dataset.date = date;
-      row.dataset.shift = shift;
+      row.dataset.shift = shift || 'None';
       row.dataset.station = station;
       row.dataset.assoc = assoc;
       row.dataset.inc = inc;
@@ -2265,7 +2269,7 @@
             status,
             isLocked: false,
             date: r.dataset.date || task.startDate || new Date().toISOString().slice(0,10),
-            shift: r.dataset.shift || 'Shift A',
+            shift: r.dataset.shift || 'None',
             station: r.dataset.station || 'Chamber-1',
             assoc: r.dataset.assoc || 'Unassigned',
             inc: r.dataset.inc || 'Unassigned'
@@ -2284,7 +2288,7 @@
       closeModal('modal-edit-flow');
     }
 
-    // CREATE FLOW MODAL (ALL SUBTASKS UNLOCKED ON CREATION)
+    // CREATE FLOW MODAL (DEFAULT SHIFT SET TO 'NONE')
     function openCreateFlowModal(prefillDvp = '', prefillPlatform = 'EL') {
       populateTLDropdownOptions('flow-tl-select');
       const today = new Date().toISOString().slice(0,10);
@@ -2367,7 +2371,7 @@
             status: 'To Do',
             isLocked: false,
             date: startDate || new Date().toISOString().slice(0,10),
-            shift: 'Shift A',
+            shift: 'None',
             station: 'Chamber-1',
             assoc: 'Unassigned',
             inc: 'Unassigned'
@@ -2466,7 +2470,7 @@
       if (subtaskIdx === -1) return;
 
       const st = task.subtasks[subtaskIdx];
-      const currentShift = st.shift || 'Shift A';
+      const currentShift = (!st.shift || st.shift === 'None') ? 'Shift A' : st.shift;
       const currentAssoc = st.assoc || 'Unassigned';
       const currentInc = st.inc || 'Unassigned';
       const station = document.getElementById('log-station').value;
