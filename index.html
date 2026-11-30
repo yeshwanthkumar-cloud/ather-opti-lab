@@ -273,12 +273,12 @@
         </div>
       </section>
 
-      <!-- VIEW 2: COMBINED SHIFT OPERATIONS, EXTRA TASKS & 5S -->
+      <!-- VIEW 2: COMBINED SHIFT OPERATIONS, LIVE HANDOVER POINTS & 5S -->
       <section id="view-shift-ops" class="space-y-6 hidden">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-xs font-semibold text-slate-500 mr-1">SHIFT:</span>
+              <span class="text-xs font-semibold text-slate-500 mr-1">VIEWING SHIFT:</span>
               <button onclick="filterShiftBoard('ALL')" id="tab-shift-all" class="shift-filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">All</button>
               <button onclick="filterShiftBoard('Shift A')" id="tab-shift-a" class="shift-filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Shift A</button>
               <button onclick="filterShiftBoard('Shift B')" id="tab-shift-b" class="shift-filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Shift B</button>
@@ -289,11 +289,51 @@
             </button>
           </div>
 
-          <div class="p-3 bg-blue-50/50 border border-blue-100 rounded-lg flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <input type="text" id="handover-broadcast-msg" placeholder="Enter handover note for next shift..." class="flex-1 px-3 py-1.5 border border-blue-200 rounded text-xs bg-white focus:outline-none focus:border-blue-500">
-            <button onclick="sendHandoverBroadcast()" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg shrink-0">
-              Post Handover
-            </button>
+          <!-- POST HANDOVER POINTS BAR -->
+          <div class="p-3.5 bg-blue-50/70 border border-blue-200 rounded-xl space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider">Shift Handover</span>
+                <span class="text-xs font-bold text-slate-800">Post Handover Points for Next Shift</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <select id="handover-from-shift" class="px-2 py-1 border border-blue-200 rounded bg-white font-semibold text-slate-700">
+                  <option value="Shift A">From: Shift A</option>
+                  <option value="Shift B">From: Shift B</option>
+                  <option value="Shift C">From: Shift C</option>
+                </select>
+                <span class="text-slate-400 font-bold">→</span>
+                <select id="handover-to-shift" class="px-2 py-1 border border-blue-200 rounded bg-white font-semibold text-indigo-800">
+                  <option value="Shift B">To: Shift B</option>
+                  <option value="Shift C">To: Shift C</option>
+                  <option value="Shift A">To: Shift A</option>
+                  <option value="ALL">To: All Shifts</option>
+                </select>
+                <input type="text" id="handover-author" placeholder="Your Name" class="px-2.5 py-1 border border-blue-200 rounded bg-white w-28 sm:w-36 font-medium">
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-2">
+              <textarea id="handover-broadcast-msg" rows="2" placeholder="Enter handover points for next shift (use a new line or ';' for multiple bullet points)..." class="flex-1 px-3 py-2 border border-blue-200 rounded-lg text-xs bg-white focus:outline-none focus:border-blue-500"></textarea>
+              <button onclick="sendHandoverBroadcast()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg shrink-0 flex items-center justify-center gap-1.5">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i> Post Handover Points
+              </button>
+            </div>
+          </div>
+
+          <!-- LIVE PREVIOUS SHIFT HANDOVER POINTS DISPLAY -->
+          <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-amber-200/70">
+              <div class="flex items-center gap-2">
+                <i data-lucide="clipboard-list" class="w-4 h-4 text-amber-700"></i>
+                <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider">Previous Shift Handover Points & Rollover Notes</h3>
+                <span id="handover-active-count" class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-950 text-[10px] font-bold">0 Active</span>
+              </div>
+              <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer">
+                <input type="checkbox" id="handover-show-acked" onchange="renderHandoverPoints()" class="rounded text-teal-600">
+                Show Acknowledged
+              </label>
+            </div>
+            <div id="handover-points-list" class="space-y-2"></div>
           </div>
         </div>
 
@@ -938,7 +978,7 @@
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div>
-          <span class="text-[10px] uppercase tracking-wider font-bold text-blue-600">Shift Log</span>
+          <span class="text-[10px] uppercase tracking-wider font-bold text-blue-600">Shift Log & Handover</span>
           <h3 id="log-subtask-title" class="font-bold text-slate-900 text-sm">SUB-700001 | Subtask 1</h3>
         </div>
         <button onclick="closeModal('modal-log-progress')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -976,7 +1016,7 @@
           <div>
             <label class="font-semibold text-slate-700 block mb-1">STATUS *</label>
             <select id="log-status" onchange="handleLogStatusOrValueChange()" class="w-full px-3 py-2 border border-slate-200 rounded font-semibold">
-              <option value="Running">Running 🟢 (Rolls Over)</option>
+              <option value="Running">Running 🟢 (Rolls Over & Hands Over)</option>
               <option value="Completed">Completed ✅</option>
               <option value="Blocked">Blocked 🔴 (Requires 3M Reason)</option>
             </select>
@@ -1042,13 +1082,13 @@
         </div>
 
         <div>
-          <label class="font-semibold text-slate-700 block mb-1">OBSERVATIONS *</label>
-          <textarea id="log-notes" rows="2" placeholder="Cell temp, voltage delta, handover notes..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
+          <label class="font-semibold text-slate-700 block mb-1">HANDOVER POINTS / OBSERVATIONS FOR NEXT SHIFT *</label>
+          <textarea id="log-notes" rows="2" placeholder="Write handover points for next shift (e.g., cell temp, voltage delta, pending steps)..." class="w-full px-3 py-1.5 border border-slate-200 rounded"></textarea>
         </div>
       </div>
       <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2 shrink-0">
         <button onclick="closeModal('modal-log-progress')" class="px-4 py-2 border border-slate-200 rounded text-slate-700 font-semibold">Cancel</button>
-        <button onclick="commitStepProgress()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold">Save Shift Log</button>
+        <button onclick="commitStepProgress()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold">Save & Handover</button>
       </div>
     </div>
   </div>
@@ -1107,6 +1147,7 @@
     let extraTasks = JSON.parse(localStorage.getItem('ather_extra_tasks') || '[]');
     let fiveSState = JSON.parse(localStorage.getItem('ather_5s_state') || '{}');
     let tlTemplates = JSON.parse(localStorage.getItem('ather_tl_templates') || '{}');
+    let handovers = JSON.parse(localStorage.getItem('ather_handovers') || '[]');
     let expandedFlows = JSON.parse(localStorage.getItem('ather_expanded_flows') || '{}');
     let expandedTableRows = JSON.parse(localStorage.getItem('ather_expanded_tbl_rows') || '{}');
 
@@ -1229,6 +1270,7 @@
       localStorage.setItem('ather_extra_tasks', JSON.stringify(extraTasks));
       localStorage.setItem('ather_5s_state', JSON.stringify(fiveSState));
       localStorage.setItem('ather_tl_templates', JSON.stringify(tlTemplates));
+      localStorage.setItem('ather_handovers', JSON.stringify(handovers));
       localStorage.setItem('ather_expanded_flows', JSON.stringify(expandedFlows));
       localStorage.setItem('ather_expanded_tbl_rows', JSON.stringify(expandedTableRows));
       renderAllViews();
@@ -1252,7 +1294,7 @@
             'Prefer': 'return=minimal'
           },
           body: JSON.stringify({
-            payload: { tasks, roster, historyLogs, extraTasks, fiveSState, tlTemplates },
+            payload: { tasks, roster, historyLogs, extraTasks, fiveSState, tlTemplates, handovers },
             updated_at: new Date().toISOString()
           })
         });
@@ -1285,13 +1327,14 @@
         const rows = await res.json();
         const data = rows && rows[0] ? rows[0].payload : null;
 
-        if (data && ((data.tasks && data.tasks.length > 0) || (data.roster && data.roster.length > 0) || (data.tlTemplates && Object.keys(data.tlTemplates).length > 0))) {
+        if (data && ((data.tasks && data.tasks.length > 0) || (data.roster && data.roster.length > 0) || (data.tlTemplates && Object.keys(data.tlTemplates).length > 0) || (data.handovers && data.handovers.length > 0))) {
           tasks = data.tasks || tasks;
           roster = data.roster || roster;
           historyLogs = data.historyLogs || historyLogs;
           extraTasks = data.extraTasks || extraTasks;
           fiveSState = data.fiveSState || fiveSState;
           tlTemplates = data.tlTemplates || tlTemplates;
+          handovers = data.handovers || handovers;
           unlockAllSubtasks();
 
           localStorage.setItem('ather_tasks', JSON.stringify(tasks));
@@ -1300,8 +1343,9 @@
           localStorage.setItem('ather_extra_tasks', JSON.stringify(extraTasks));
           localStorage.setItem('ather_5s_state', JSON.stringify(fiveSState));
           localStorage.setItem('ather_tl_templates', JSON.stringify(tlTemplates));
+          localStorage.setItem('ather_handovers', JSON.stringify(handovers));
           renderAllViews();
-        } else if ((!data || Object.keys(data).length === 0) && (tasks.length > 0 || roster.length > 0 || Object.keys(tlTemplates).length > 0)) {
+        } else if ((!data || Object.keys(data).length === 0) && (tasks.length > 0 || roster.length > 0 || Object.keys(tlTemplates).length > 0 || handovers.length > 0)) {
           await pushToSupabase();
         }
         indicator.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
@@ -1385,7 +1429,7 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rosterRows.length ? rosterRows : [{ Info: "No roster yet" }]), "Roster_Attendance");
 
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(historyLogs.length ? historyLogs : [{ Info: "No logs yet" }]), "Audit_Logs");
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([{ StateJSON: JSON.stringify({ tasks, roster, historyLogs, extraTasks, fiveSState, tlTemplates }) }]), "System_State");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([{ StateJSON: JSON.stringify({ tasks, roster, historyLogs, extraTasks, fiveSState, tlTemplates, handovers }) }]), "System_State");
 
       XLSX.writeFile(wb, `Ather_Opti_Lab_${new Date().toISOString().slice(0,10)}.xlsx`);
     }
@@ -1412,6 +1456,7 @@
               extraTasks = parsed.extraTasks || [];
               fiveSState = parsed.fiveSState || {};
               tlTemplates = parsed.tlTemplates || {};
+              handovers = parsed.handovers || [];
               saveState(true);
               alert("Full lab data restored and synced!");
               return;
@@ -1428,6 +1473,7 @@
     function renderAllViews() {
       renderDashboard();
       renderShiftBoard();
+      renderHandoverPoints();
       renderExtraTasks();
       renderPlanner();
       renderRoster();
@@ -1790,7 +1836,7 @@
       `;
     }
 
-    // SHIFT OPS
+    // SHIFT OPS & LIVE PREVIOUS-SHIFT HANDOVER POINTS
     function filterShiftBoard(shift) {
       currentShiftFilter = shift;
       document.querySelectorAll('.shift-filter-tab').forEach(b => {
@@ -1803,7 +1849,107 @@
         activeBtn.classList.add('bg-slate-900', 'text-white');
         activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
       }
+      if (shift === 'Shift A') {
+        document.getElementById('handover-from-shift').value = 'Shift A';
+        document.getElementById('handover-to-shift').value = 'Shift B';
+      } else if (shift === 'Shift B') {
+        document.getElementById('handover-from-shift').value = 'Shift B';
+        document.getElementById('handover-to-shift').value = 'Shift C';
+      } else if (shift === 'Shift C') {
+        document.getElementById('handover-from-shift').value = 'Shift C';
+        document.getElementById('handover-to-shift').value = 'Shift A';
+      }
       renderShiftBoard();
+      renderHandoverPoints();
+    }
+
+    function sendHandoverBroadcast() {
+      const rawMsg = document.getElementById('handover-broadcast-msg').value.trim();
+      if (!rawMsg) {
+        alert("Please enter at least one handover point.");
+        return;
+      }
+      const fromShift = document.getElementById('handover-from-shift').value;
+      const toShift = document.getElementById('handover-to-shift').value;
+      const author = document.getElementById('handover-author').value.trim() || 'Shift Team';
+
+      const points = rawMsg
+        .split(/\r?\n|;/)
+        .map(line => line.replace(/^[-*•\d.)\s]+/, '').trim())
+        .filter(Boolean);
+
+      const entry = {
+        id: `HO-${Date.now()}`,
+        timestamp: new Date().toLocaleString(),
+        fromShift,
+        toShift,
+        author,
+        packRef: '',
+        stepName: '',
+        points: points.length ? points : [rawMsg],
+        acknowledged: false,
+        ackBy: ''
+      };
+
+      handovers.unshift(entry);
+      logHistoryEvent("HANDOVER", `${fromShift}->${toShift}`, `${fromShift} → ${toShift} (${author}): ${entry.points.join(' | ')}`, fromShift, 0, 0, author);
+      saveState();
+      document.getElementById('handover-broadcast-msg').value = '';
+    }
+
+    function acknowledgeHandover(id) {
+      const item = handovers.find(h => h.id === id);
+      if (!item) return;
+      item.acknowledged = !item.acknowledged;
+      item.ackAt = item.acknowledged ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+      saveState();
+    }
+
+    function renderHandoverPoints() {
+      const container = document.getElementById('handover-points-list');
+      const countBadge = document.getElementById('handover-active-count');
+      const showAcked = document.getElementById('handover-show-acked')?.checked;
+      if (!container) return;
+
+      const visible = handovers.filter(h => {
+        if (!showAcked && h.acknowledged) return false;
+        if (currentShiftFilter === 'ALL') return true;
+        return h.toShift === currentShiftFilter || h.toShift === 'ALL' || h.fromShift === currentShiftFilter;
+      });
+
+      const unackedCount = handovers.filter(h => !h.acknowledged).length;
+      if (countBadge) countBadge.innerText = `${unackedCount} Active`;
+
+      if (visible.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-500 py-1.5">No pending handover points for this shift.</div>`;
+        return;
+      }
+
+      container.innerHTML = visible.map(h => {
+        const bullets = (h.points && h.points.length > 0) ? h.points : [h.text || ''];
+        return `
+          <div class="p-3 rounded-lg border ${h.acknowledged ? 'bg-white/60 border-slate-200 opacity-65' : 'bg-white border-amber-300 shadow-2xs'} flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 text-xs">
+            <div class="space-y-1.5 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-900 font-bold text-[10px]">${h.fromShift} → ${h.toShift === 'ALL' ? 'All Shifts' : h.toShift}</span>
+                ${h.packRef ? `<span class="px-2 py-0.5 rounded bg-purple-50 text-purple-800 border border-purple-200 font-mono font-bold text-[10px]">${h.packRef}</span>` : ''}
+                ${h.stepName ? `<span class="font-bold text-slate-800 text-[11px]">${h.stepName}</span>` : ''}
+                <span class="text-[10px] text-slate-400 font-mono">• ${h.author || 'Operator'} • ${h.timestamp}</span>
+              </div>
+              <ul class="list-disc pl-5 space-y-0.5 text-slate-800 font-medium">
+                ${bullets.map(pt => `<li>${pt}</li>`).join('')}
+              </ul>
+            </div>
+            <button onclick="acknowledgeHandover('${h.id}')" class="px-2.5 py-1 rounded text-[11px] font-bold shrink-0 self-start ${
+              h.acknowledged
+                ? 'bg-slate-100 text-slate-600 border border-slate-200'
+                : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+            }">
+              ${h.acknowledged ? `✓ Acked (${h.ackAt || 'Done'})` : '✓ Mark Received'}
+            </button>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderShiftBoard() {
@@ -1838,6 +1984,11 @@
               <span class="font-bold text-teal-700">Run: ${st.loggedVal || 0}/${st.targetVal} ${st.unit}</span>
               <span class="font-semibold text-amber-700">Setup: ${st.setupHrs || 0}h</span>
             </div>
+            ${st.lastHandoverNote ? `
+              <div class="p-2 bg-indigo-50/80 border border-indigo-200 rounded text-[11px] text-indigo-950 space-y-0.5">
+                <div class="font-bold text-[10px] uppercase text-indigo-700">Handover from ${st.lastHandoverFrom || 'Previous Shift'}:</div>
+                <div>• ${st.lastHandoverNote}</div>
+              </div>` : ''}
             ${st.status === 'Blocked' ? `
               <div class="p-1.5 bg-rose-50 border border-rose-200 rounded text-[11px] text-rose-800">
                 <span class="font-bold">[${st.blockerType || '3M'}]:</span> ${st.blockerReason || ''}
@@ -1917,15 +2068,6 @@
         `;
         container.appendChild(div);
       });
-    }
-
-    function sendHandoverBroadcast() {
-      const msg = document.getElementById('handover-broadcast-msg').value.trim();
-      if (!msg) return;
-      logHistoryEvent("HANDOVER", "SHIFT-NOTE", msg);
-      saveState();
-      document.getElementById('handover-broadcast-msg').value = '';
-      alert("Handover note posted.");
     }
 
     // TASK PLANNER
@@ -2213,14 +2355,14 @@
       const subContainer = document.getElementById('edit-subtasks-container');
       subContainer.innerHTML = '';
       (task.subtasks || []).forEach(st => {
-        addEditSubtaskRow(st.name, st.targetVal, st.shiftTarget || 8, st.unit, st.id, st.loggedVal, st.setupHrs || 0, st.status, st.date, st.shift, st.station, st.assoc, st.inc);
+        addEditSubtaskRow(st.name, st.targetVal, st.shiftTarget || 8, st.unit, st.id, st.loggedVal, st.setupHrs || 0, st.status, st.date, st.shift, st.station, st.assoc, st.inc, st.lastHandoverNote || '', st.lastHandoverFrom || '');
       });
 
       document.getElementById('modal-edit-flow').classList.remove('hidden');
       document.getElementById('modal-edit-flow').classList.add('flex');
     }
 
-    function addEditSubtaskRow(name = '', target = 24, shiftTarget = 8, unit = 'Hours', existingId = '', loggedVal = 0, setupHrs = 0, status = 'To Do', date = '', shift = 'None', station = 'Chamber-1', assoc = 'Unassigned', inc = 'Unassigned') {
+    function addEditSubtaskRow(name = '', target = 24, shiftTarget = 8, unit = 'Hours', existingId = '', loggedVal = 0, setupHrs = 0, status = 'To Do', date = '', shift = 'None', station = 'Chamber-1', assoc = 'Unassigned', inc = 'Unassigned', lastHandoverNote = '', lastHandoverFrom = '') {
       const container = document.getElementById('edit-subtasks-container');
       const idx = container.children.length + 1;
       const tl = getSelectedTL('edit');
@@ -2236,6 +2378,8 @@
       row.dataset.station = station;
       row.dataset.assoc = assoc;
       row.dataset.inc = inc;
+      row.dataset.lastHandoverNote = lastHandoverNote;
+      row.dataset.lastHandoverFrom = lastHandoverFrom;
 
       row.innerHTML = `
         <input type="text" placeholder="Subtask ${idx}" value="${defaultName}" class="edit-sub-name col-span-5 px-2 py-1.5 border border-slate-200 rounded font-medium">
@@ -2288,7 +2432,9 @@
             shift: r.dataset.shift || 'None',
             station: r.dataset.station || 'Chamber-1',
             assoc: r.dataset.assoc || 'Unassigned',
-            inc: r.dataset.inc || 'Unassigned'
+            inc: r.dataset.inc || 'Unassigned',
+            lastHandoverNote: r.dataset.lastHandoverNote || '',
+            lastHandoverFrom: r.dataset.lastHandoverFrom || ''
           });
         }
       });
@@ -2390,7 +2536,9 @@
             shift: 'None',
             station: 'Chamber-1',
             assoc: 'Unassigned',
-            inc: 'Unassigned'
+            inc: 'Unassigned',
+            lastHandoverNote: '',
+            lastHandoverFrom: ''
           });
         }
       });
@@ -2427,7 +2575,7 @@
       saveState();
     }
 
-    // LOGGING (WITH 4-PACK THERMAL CHAMBER CAPACITY CHECK)
+    // LOGGING & AUTOMATIC HANDOVER POINT GENERATION ON ROLLOVER
     function openLogModal(taskId, subtaskId) {
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
@@ -2568,8 +2716,36 @@
         const shiftRotation = { 'Shift A': 'Shift B', 'Shift B': 'Shift C', 'Shift C': 'Shift A' };
         const nextShift = shiftRotation[currentShift] || 'Shift A';
         st.shift = nextShift;
+
+        const handoverSummary = notes
+          ? `${notes} (Station: ${station} • Progress: ${st.loggedVal}/${st.targetVal} ${st.unit}, Setup: ${setupHrs}h)`
+          : `Station: ${station} • Completed +${addProgress} ${st.unit} (Total: ${st.loggedVal}/${st.targetVal} ${st.unit}, Setup: ${setupHrs}h) — continue run.`;
+
+        st.lastHandoverNote = handoverSummary;
+        st.lastHandoverFrom = `${currentShift} (${currentAssoc})`;
+
+        const noteBullets = notes
+          ? notes.split(/\r?\n|;/).map(l => l.replace(/^[-*•\d.)\s]+/, '').trim()).filter(Boolean)
+          : [];
+        noteBullets.push(`Station: ${station} • Progress: ${st.loggedVal}/${st.targetVal} ${st.unit} (+${addProgress} ${st.unit} run, ${setupHrs}h setup)`);
+
+        handovers.unshift({
+          id: `HO-${Date.now()}`,
+          timestamp: new Date().toLocaleString(),
+          fromShift: currentShift,
+          toShift: nextShift,
+          author: currentAssoc,
+          packRef: `${task.binNo} (${task.testLevel || 'TL-1'})`,
+          stepName: st.name,
+          points: noteBullets,
+          acknowledged: false,
+          ackAt: ''
+        });
+
         logHistoryEvent("ROLLOVER", taskId, `${task.binNo} (${st.name}) rolled from ${currentShift} to ${nextShift} | Setup: ${setupHrs}h, Run: +${addProgress} ${st.unit}. ${notes}`, currentShift, addProgress, setupHrs, currentAssoc, currentInc, false);
       } else if (status === 'Completed') {
+        st.lastHandoverNote = '';
+        st.lastHandoverFrom = '';
         if (getPackStatus(task) === 'Completed') {
           task.endDate = new Date().toISOString().slice(0, 10);
           logHistoryEvent("PACK_COMPLETED", taskId, `All subtasks completed for ${task.binNo} (${task.dvpName}). End date: ${task.endDate}`, currentShift, 0, 0, currentAssoc, currentInc, false);
@@ -2953,7 +3129,7 @@
       });
     }
 
-    // LAB FLOOR VIEW (4-PACK MULTI-SLOT THERMAL CHAMBERS + SINGLE-SLOT CYCLERS/SHAKERS)
+    // LAB FLOOR VIEW
     function renderLabView() {
       const chambersBox = document.getElementById('grid-chambers');
       const cyclersBox = document.getElementById('grid-cyclers');
