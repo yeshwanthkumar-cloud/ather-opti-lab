@@ -370,7 +370,7 @@
         </div>
       </section>
 
-      <!-- VIEW 3: TASK PLANNER (ALL SUBTASKS UNLOCKED FOR PARALLEL ASSIGNMENT) -->
+      <!-- VIEW 3: TASK PLANNER -->
       <section id="view-planner" class="space-y-4 hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap items-center gap-2">
@@ -533,16 +533,17 @@
         </div>
       </section>
 
-      <!-- VIEW 6: LAB FLOOR VIEW (18 STATIONS) -->
+      <!-- VIEW 6: LAB FLOOR VIEW (18 STATIONS — MULTI-PACK 4-SLOT CHAMBERS) -->
       <section id="view-lab-view" class="space-y-4 hidden">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-base font-bold text-slate-900">Lab Floor View (18 Stations)</h2>
+          <span class="text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 px-2.5 py-1 rounded">Thermal Chambers: Up to 4 Packs / Chamber</span>
         </div>
 
         <div class="space-y-6">
           <div>
-            <div class="text-xs uppercase font-bold text-slate-400 tracking-wider mb-2">Thermal Chambers (6 Stations)</div>
-            <div id="grid-chambers" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            <div class="text-xs uppercase font-bold text-slate-400 tracking-wider mb-2">Thermal Chambers (6 Stations • 4 Packs Capacity Each)</div>
+            <div id="grid-chambers" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
           </div>
           <div>
             <div class="text-xs uppercase font-bold text-slate-400 tracking-wider mb-2">Cyclers (9 Stations: EA, ITECH, NEWARE)</div>
@@ -951,13 +952,13 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">STATION *</label>
-            <select id="log-station" class="w-full px-3 py-2 border border-slate-200 rounded font-semibold">
-              <option value="Chamber-1">Chamber-1 (Thermal)</option>
-              <option value="Chamber-2">Chamber-2 (Thermal)</option>
-              <option value="Chamber-3">Chamber-3 (Thermal)</option>
-              <option value="Chamber-4">Chamber-4 (Thermal)</option>
-              <option value="Chamber-5">Chamber-5 (Thermal)</option>
-              <option value="Chamber-6">Chamber-6 (Thermal)</option>
+            <select id="log-station" onchange="handleLogStatusOrValueChange()" class="w-full px-3 py-2 border border-slate-200 rounded font-semibold">
+              <option value="Chamber-1">Chamber-1 (Thermal • 4 Packs Max)</option>
+              <option value="Chamber-2">Chamber-2 (Thermal • 4 Packs Max)</option>
+              <option value="Chamber-3">Chamber-3 (Thermal • 4 Packs Max)</option>
+              <option value="Chamber-4">Chamber-4 (Thermal • 4 Packs Max)</option>
+              <option value="Chamber-5">Chamber-5 (Thermal • 4 Packs Max)</option>
+              <option value="Chamber-6">Chamber-6 (Thermal • 4 Packs Max)</option>
               <option value="EA-Cycler-1">EA-Cycler-1</option>
               <option value="EA-Cycler-2">EA-Cycler-2</option>
               <option value="EA-Cycler-3">EA-Cycler-3</option>
@@ -981,6 +982,8 @@
             </select>
           </div>
         </div>
+
+        <div id="chamber-capacity-info" class="p-2.5 bg-teal-50 border border-teal-200 rounded-lg text-[11px] text-teal-900 font-semibold hidden"></div>
 
         <div class="grid grid-cols-3 gap-2.5 bg-blue-50/40 p-2.5 rounded-lg border border-blue-100">
           <div>
@@ -1096,6 +1099,7 @@
     // PERMANENT SUPABASE CLOUD CREDENTIALS
     const SUPABASE_URL = "https://fzugxwgcthjiutbsnezg.supabase.co".replace(/\/$/, '');
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ6dWd4d2djdGhqaXV0YnNuZXpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjYyODgsImV4cCI6MjExMTM0MjI4OH0.Y5qd8DxCyfKUS_FvUEw3HauDhqkwmE5vx2Tn-QVy2bg";
+    const CHAMBER_MAX_PACKS = 4;
 
     let tasks = JSON.parse(localStorage.getItem('ather_tasks') || '[]');
     let roster = JSON.parse(localStorage.getItem('ather_roster') || '[]');
@@ -1157,6 +1161,18 @@
       tasks.forEach(t => {
         (t.subtasks || []).forEach(s => { s.isLocked = false; });
       });
+    }
+
+    function getActiveStationEntries(stationName) {
+      const entries = [];
+      tasks.forEach(t => {
+        (t.subtasks || []).forEach(st => {
+          if (st.station === stationName && st.status === 'Running') {
+            entries.push({ subtask: st, task: t });
+          }
+        });
+      });
+      return entries;
     }
 
     function formatPlatformLabel(plt) {
@@ -1912,7 +1928,7 @@
       alert("Handover note posted.");
     }
 
-    // TASK PLANNER (WITH 'NONE' OPTION IN SHIFT DROPDOWN)
+    // TASK PLANNER
     function filterPlannerPlatform(plt) {
       currentPlatformFilter = plt;
       document.querySelectorAll('.plt-filter-btn').forEach(b => {
@@ -2288,7 +2304,7 @@
       closeModal('modal-edit-flow');
     }
 
-    // CREATE FLOW MODAL (DEFAULT SHIFT SET TO 'NONE')
+    // CREATE FLOW MODAL
     function openCreateFlowModal(prefillDvp = '', prefillPlatform = 'EL') {
       populateTLDropdownOptions('flow-tl-select');
       const today = new Date().toISOString().slice(0,10);
@@ -2411,7 +2427,7 @@
       saveState();
     }
 
-    // LOGGING
+    // LOGGING (WITH 4-PACK THERMAL CHAMBER CAPACITY CHECK)
     function openLogModal(taskId, subtaskId) {
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
@@ -2442,11 +2458,29 @@
 
     function handleLogStatusOrValueChange() {
       if (!activeLogContext) return;
+      const station = document.getElementById('log-station').value;
       const status = document.getElementById('log-status').value;
       const enteredVal = parseFloat(document.getElementById('log-progress-val').value) || 0;
       const blockerBox = document.getElementById('blocker-details');
       const shortfallBox = document.getElementById('shortfall-details');
       const zeroWorkBox = document.getElementById('zerowork-details');
+      const capInfo = document.getElementById('chamber-capacity-info');
+
+      if (station.startsWith('Chamber-')) {
+        const activeInChamber = getActiveStationEntries(station).filter(e => e.subtask.id !== activeLogContext.subtaskId);
+        const usedCount = activeInChamber.length;
+        const packListStr = usedCount > 0 ? ` (${activeInChamber.map(e => e.task.binNo).join(', ')})` : '';
+        capInfo.classList.remove('hidden');
+        if (usedCount >= CHAMBER_MAX_PACKS && status === 'Running') {
+          capInfo.className = "p-2.5 bg-rose-50 border border-rose-300 rounded-lg text-[11px] text-rose-800 font-bold";
+          capInfo.innerText = `⚠️ ${station} is FULL (${usedCount}/${CHAMBER_MAX_PACKS} packs running${packListStr}). Choose another chamber or complete/stop an existing pack first.`;
+        } else {
+          capInfo.className = "p-2.5 bg-teal-50 border border-teal-200 rounded-lg text-[11px] text-teal-900 font-semibold";
+          capInfo.innerText = `Thermal Chamber Capacity: ${usedCount} / ${CHAMBER_MAX_PACKS} packs currently running in ${station}${packListStr}.`;
+        }
+      } else {
+        capInfo.classList.add('hidden');
+      }
 
       if (status === 'Blocked') blockerBox.classList.remove('hidden');
       else blockerBox.classList.add('hidden');
@@ -2479,6 +2513,14 @@
       const setupHrs = parseFloat(document.getElementById('log-setup-hrs').value) || 0;
       const addProgress = parseFloat(document.getElementById('log-progress-val').value) || 0;
       const notes = document.getElementById('log-notes').value.trim();
+
+      if (station.startsWith('Chamber-') && status === 'Running') {
+        const activeInChamber = getActiveStationEntries(station).filter(e => e.subtask.id !== subtaskId);
+        if (activeInChamber.length >= CHAMBER_MAX_PACKS) {
+          alert(`${station} already has ${CHAMBER_MAX_PACKS} packs running (${activeInChamber.map(e => e.task.binNo).join(', ')}). Maximum capacity is ${CHAMBER_MAX_PACKS} packs per chamber.`);
+          return;
+        }
+      }
 
       const shortfallCat = document.getElementById('log-shortfall-category').value;
       const shortfallReason = document.getElementById('log-shortfall-reason').value.trim();
@@ -2911,7 +2953,7 @@
       });
     }
 
-    // LAB FLOOR VIEW
+    // LAB FLOOR VIEW (4-PACK MULTI-SLOT THERMAL CHAMBERS + SINGLE-SLOT CYCLERS/SHAKERS)
     function renderLabView() {
       const chambersBox = document.getElementById('grid-chambers');
       const cyclersBox = document.getElementById('grid-cyclers');
@@ -2919,15 +2961,75 @@
 
       chambersBox.innerHTML = ''; cyclersBox.innerHTML = ''; shakersBox.innerHTML = '';
 
+      const createChamberCard = (name) => {
+        const activeEntries = getActiveStationEntries(name);
+        const count = activeEntries.length;
+        const isFull = count >= CHAMBER_MAX_PACKS;
+        const isBusy = count > 0;
+
+        const badgeClass = isFull ? 'bg-amber-100 text-amber-800 border border-amber-300' :
+                           isBusy ? 'bg-teal-100 text-teal-800 border border-teal-200' :
+                           'bg-slate-100 text-slate-500';
+        const badgeText = isFull ? `FULL (${count}/${CHAMBER_MAX_PACKS} Packs)` :
+                          isBusy ? `ACTIVE (${count}/${CHAMBER_MAX_PACKS} Packs)` :
+                          `IDLE (0/${CHAMBER_MAX_PACKS} Packs)`;
+
+        let slotsHtml = '';
+        if (count === 0) {
+          slotsHtml = `<div class="p-3 bg-slate-50 border border-dashed border-slate-200 rounded-lg text-center text-[11px] text-slate-400">4 Pack Slots Available</div>`;
+        } else {
+          slotsHtml = activeEntries.map((entry, idx) => {
+            const { subtask: st, task: t } = entry;
+            return `
+              <div class="p-2.5 bg-teal-50/40 border border-teal-200/80 rounded-lg space-y-1 text-[11px]">
+                <div class="flex items-center justify-between gap-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.2 bg-teal-600 text-white rounded text-[9px] font-bold">P${idx + 1}</span>
+                    <span class="font-bold text-slate-900">${t.binNo}</span>
+                    <span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-indigo-100 text-indigo-800">${t.testLevel || 'TL-1'}</span>
+                  </div>
+                  <span class="text-[10px] font-semibold text-slate-500">${st.shift || ''}</span>
+                </div>
+                <div class="text-slate-600 truncate">Group: <strong class="text-teal-800">${t.dvpName}</strong></div>
+                <div class="text-slate-700 font-medium truncate">${st.name}</div>
+                <div class="flex items-center justify-between pt-1 border-t border-teal-100 text-[10px]">
+                  <span class="font-bold text-teal-700">Run: ${st.loggedVal || 0}/${st.targetVal} ${st.unit} (${st.setupHrs || 0}h setup)</span>
+                  <div class="flex items-center gap-2">
+                    ${st.grafanaLink ? `<a href="${st.grafanaLink}" target="_blank" class="text-blue-600 hover:underline font-semibold">📊 Grafana</a>` : ''}
+                    ${t.driveLink ? `<a href="${t.driveLink}" target="_blank" class="text-purple-600 hover:underline font-semibold">📁 Drive</a>` : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          if (count < CHAMBER_MAX_PACKS) {
+            const freeSlots = CHAMBER_MAX_PACKS - count;
+            slotsHtml += `<div class="text-[10px] text-center font-semibold text-teal-700 bg-teal-50/50 py-1 rounded border border-dashed border-teal-200">+ ${freeSlots} more pack slot${freeSlots > 1 ? 's' : ''} open in ${name}</div>`;
+          }
+        }
+
+        const card = document.createElement('div');
+        card.className = `p-4 bg-white border rounded-xl shadow-2xs space-y-2.5 ${isBusy ? 'border-teal-300 ring-1 ring-teal-200' : 'border-slate-200'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-900 text-xs">${name}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeClass}">
+              ${badgeText}
+            </span>
+          </div>
+          <div class="space-y-2">
+            ${slotsHtml}
+          </div>
+        `;
+        return card;
+      };
+
       const createStationCard = (name) => {
-        let runningSub = null, parentTask = null;
-        tasks.forEach(t => {
-          (t.subtasks || []).forEach(st => {
-            if (st.station === name && st.status === 'Running') {
-              runningSub = st; parentTask = t;
-            }
-          });
-        });
+        const activeEntries = getActiveStationEntries(name);
+        const first = activeEntries[0] || null;
+        const runningSub = first ? first.subtask : null;
+        const parentTask = first ? first.task : null;
 
         const isBusy = !!runningSub;
         const card = document.createElement('div');
@@ -2953,7 +3055,7 @@
         return card;
       };
 
-      for (let i = 1; i <= 6; i++) chambersBox.appendChild(createStationCard(`Chamber-${i}`));
+      for (let i = 1; i <= 6; i++) chambersBox.appendChild(createChamberCard(`Chamber-${i}`));
       ["EA-Cycler-1", "EA-Cycler-2", "EA-Cycler-3", "EA-Cycler-4", "EA-Cycler-5", "ITECH-Cycler-1", "ITECH-Cycler-2", "NEWARE-Cycler-1", "NEWARE-Cycler-2"].forEach(name => cyclersBox.appendChild(createStationCard(name)));
       for (let i = 1; i <= 3; i++) shakersBox.appendChild(createStationCard(`Shaker-${i}`));
     }
