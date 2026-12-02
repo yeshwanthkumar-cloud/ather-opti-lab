@@ -44,15 +44,16 @@
         </button>
         <button onclick="switchView('planner')" id="nav-planner" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
           <div class="flex items-center gap-3"><i data-lucide="calendar-range" class="w-4 h-4"></i> Task Planner</div>
-          <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded">OPEN</span>
+          <span id="badge-lock-planner" class="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5">🔒</span>
         </button>
         <button onclick="switchView('roster')" id="nav-roster" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
           <i data-lucide="calendar-check-2" class="w-4 h-4"></i> 30-Day Shift Roster
         </button>
 
         <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 px-3 pt-3 pb-1">Shop Floor</div>
-        <button onclick="switchView('performance')" id="nav-performance" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
-          <i data-lucide="trending-up" class="w-4 h-4"></i> Performance Matrix
+        <button onclick="switchView('performance')" id="nav-performance" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
+          <div class="flex items-center gap-3"><i data-lucide="trending-up" class="w-4 h-4"></i> Performance Matrix</div>
+          <span id="badge-lock-performance" class="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5">🔒</span>
         </button>
         <button onclick="switchView('lab-view')" id="nav-lab-view" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
           <i data-lucide="cpu" class="w-4 h-4"></i> Lab Floor View (18 Stn)
@@ -87,6 +88,9 @@
         <span class="hidden sm:inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">3-Shift Active</span>
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-lock-admin" onclick="lockAdminSession()" title="Lock Planner & Analysis" class="hidden px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-xs font-semibold items-center gap-1">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i> <span>Lock</span>
+        </button>
         <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Search DVP, BIN, TL..." class="px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs w-28 sm:w-48 focus:outline-none focus:border-teal-500">
         <button onclick="importFromExcel()" title="Restore from .xlsx" class="p-1.5 sm:px-2.5 sm:py-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1">
           <i data-lucide="upload" class="w-3.5 h-3.5"></i> <span class="hidden md:inline">Load .xlsx</span>
@@ -365,8 +369,13 @@
 
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-              <div class="flex items-center gap-2 font-bold text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Done</div>
-              <span id="col-completed-count" class="text-xs bg-emerald-50 px-2 py-0.5 rounded font-bold text-emerald-700">0</span>
+              <div class="flex items-center gap-2 font-bold text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Done (Today)</div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="toggleShowOlderDone()" id="btn-toggle-older-done" title="Toggle between Today's Done and All Done" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200">
+                  Today
+                </button>
+                <span id="col-completed-count" class="text-xs bg-emerald-50 px-2 py-0.5 rounded font-bold text-emerald-700">0</span>
+              </div>
             </div>
             <div id="col-completed-cards" class="space-y-3 min-h-[160px]"></div>
           </div>
@@ -410,7 +419,7 @@
         </div>
       </section>
 
-      <!-- VIEW 3: TASK PLANNER -->
+      <!-- VIEW 3: TASK PLANNER (PASSWORD PROTECTED) -->
       <section id="view-planner" class="space-y-4 hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div class="flex flex-wrap items-center gap-2">
@@ -466,10 +475,10 @@
         </div>
       </section>
 
-      <!-- VIEW 5: PERFORMANCE MATRIX -->
+      <!-- VIEW 5: PERFORMANCE MATRIX / ANALYSIS (PASSWORD PROTECTED) -->
       <section id="view-performance" class="space-y-6 hidden">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-base font-bold text-slate-900">Performance Matrix</h2>
+          <h2 class="text-base font-bold text-slate-900">Performance Matrix (Analysis)</h2>
           <div class="flex items-center gap-2">
             <label for="perf-period-select" class="text-xs font-bold text-slate-600 uppercase">Period:</label>
             <select id="perf-period-select" onchange="renderPerformance()" class="px-3 py-2 border border-slate-300 rounded-lg text-xs font-bold text-slate-900 bg-slate-50 focus:outline-none focus:border-teal-600">
@@ -573,7 +582,7 @@
         </div>
       </section>
 
-      <!-- VIEW 6: LAB FLOOR VIEW (18 STATIONS — MULTI-PACK 4-SLOT CHAMBERS) -->
+      <!-- VIEW 6: LAB FLOOR VIEW (18 STATIONS) -->
       <section id="view-lab-view" class="space-y-4 hidden">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-base font-bold text-slate-900">Lab Floor View (18 Stations)</h2>
@@ -629,16 +638,46 @@
         <i data-lucide="kanban" class="w-4 h-4"></i><span>Shift Ops</span>
       </button>
       <button onclick="switchView('planner')" class="flex flex-col items-center justify-center gap-0.5 py-1">
-        <i data-lucide="calendar-range" class="w-4 h-4"></i><span>Planner</span>
+        <i data-lucide="calendar-range" class="w-4 h-4"></i><span>Planner 🔒</span>
       </button>
       <button onclick="switchView('performance')" class="flex flex-col items-center justify-center gap-0.5 py-1">
-        <i data-lucide="trending-up" class="w-4 h-4"></i><span>Matrix</span>
+        <i data-lucide="trending-up" class="w-4 h-4"></i><span>Analysis 🔒</span>
       </button>
       <button onclick="switchView('lab-view')" class="flex flex-col items-center justify-center gap-0.5 py-1">
         <i data-lucide="cpu" class="w-4 h-4"></i><span>18 Stn</span>
       </button>
     </nav>
   </main>
+
+  <!-- MODAL: PASSWORD GATE FOR TASK PLANNER & PERFORMANCE ANALYSIS -->
+  <div id="modal-admin-password" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-2xl w-full max-w-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider font-bold text-amber-700">Restricted Module</div>
+            <h3 id="pwd-modal-target-label" class="font-bold text-slate-900 text-sm">Enter Admin Password</h3>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-admin-password')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <p class="text-slate-600">Password is required to access <strong>Task Planner</strong> and <strong>Performance Matrix (Analysis)</strong>.</p>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">PASSWORD *</label>
+          <input type="password" id="admin-pwd-input" onkeydown="if(event.key==='Enter') verifyAdminPassword()" placeholder="Enter password..." class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono text-sm focus:outline-none focus:border-teal-600">
+          <p id="admin-pwd-error" class="text-rose-600 font-semibold text-[11px] mt-1.5 hidden">Incorrect password. Please try again.</p>
+        </div>
+      </div>
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+        <button onclick="closeModal('modal-admin-password')" class="px-3.5 py-1.5 border border-slate-200 rounded-lg text-slate-700 font-semibold">Cancel</button>
+        <button onclick="verifyAdminPassword()" class="px-4 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold">Unlock</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: CREATE / EDIT REUSABLE TL TEST FLOW TEMPLATES (TL-1 TO TL-10) -->
   <div id="modal-tl-templates" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
@@ -1136,6 +1175,12 @@
   <input type="file" id="excel-import-input" accept=".xlsx,.xls" class="hidden" onchange="handleExcelImport(event)">
 
   <script>
+    // ADMIN PASSWORD FOR TASK PLANNER & PERFORMANCE ANALYSIS
+    const ADMIN_PASSWORD = "ather1234";
+    const PROTECTED_VIEWS = ['planner', 'performance'];
+    let isAdminUnlocked = sessionStorage.getItem('ather_admin_unlocked') === 'true';
+    let pendingProtectedView = null;
+
     // PERMANENT SUPABASE CLOUD CREDENTIALS
     const SUPABASE_URL = "https://fzugxwgcthjiutbsnezg.supabase.co".replace(/\/$/, '');
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ6dWd4d2djdGhqaXV0YnNuZXpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjYyODgsImV4cCI6MjExMTM0MjI4OH0.Y5qd8DxCyfKUS_FvUEw3HauDhqkwmE5vx2Tn-QVy2bg";
@@ -1155,6 +1200,7 @@
     let currentShiftFilter = 'ALL';
     let currentPlatformFilter = 'ALL';
     let currentDashTableFilter = 'ALL';
+    let showOlderDoneCards = false;
     let activeLogContext = null;
     let isSyncing = false;
 
@@ -1197,6 +1243,59 @@
         ]
       }
     ];
+
+    function updateAdminLockUI() {
+      const lockBtn = document.getElementById('btn-lock-admin');
+      const bPlanner = document.getElementById('badge-lock-planner');
+      const bPerf = document.getElementById('badge-lock-performance');
+      if (isAdminUnlocked) {
+        if (lockBtn) { lockBtn.classList.remove('hidden'); lockBtn.classList.add('flex'); }
+        if (bPlanner) { bPlanner.innerText = '🔓'; bPlanner.className = 'text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded'; }
+        if (bPerf) { bPerf.innerText = '🔓'; bPerf.className = 'text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded'; }
+      } else {
+        if (lockBtn) { lockBtn.classList.add('hidden'); lockBtn.classList.remove('flex'); }
+        if (bPlanner) { bPlanner.innerText = '🔒'; bPlanner.className = 'text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded'; }
+        if (bPerf) { bPerf.innerText = '🔒'; bPerf.className = 'text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded'; }
+      }
+    }
+
+    function openPasswordModal(targetViewId) {
+      pendingProtectedView = targetViewId;
+      const label = targetViewId === 'planner' ? 'Unlock Task Planner' : 'Unlock Performance Analysis';
+      document.getElementById('pwd-modal-target-label').innerText = label;
+      const inp = document.getElementById('admin-pwd-input');
+      inp.value = '';
+      document.getElementById('admin-pwd-error').classList.add('hidden');
+      document.getElementById('modal-admin-password').classList.remove('hidden');
+      document.getElementById('modal-admin-password').classList.add('flex');
+      setTimeout(() => inp.focus(), 50);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function verifyAdminPassword() {
+      const entered = document.getElementById('admin-pwd-input').value;
+      if (entered === ADMIN_PASSWORD) {
+        isAdminUnlocked = true;
+        sessionStorage.setItem('ather_admin_unlocked', 'true');
+        updateAdminLockUI();
+        closeModal('modal-admin-password');
+        if (pendingProtectedView) {
+          const target = pendingProtectedView;
+          pendingProtectedView = null;
+          switchView(target);
+        }
+      } else {
+        document.getElementById('admin-pwd-error').classList.remove('hidden');
+        document.getElementById('admin-pwd-input').select();
+      }
+    }
+
+    function lockAdminSession() {
+      isAdminUnlocked = false;
+      sessionStorage.removeItem('ather_admin_unlocked');
+      updateAdminLockUI();
+      switchView('dashboard');
+    }
 
     function unlockAllSubtasks() {
       tasks.forEach(t => {
@@ -1246,6 +1345,7 @@
 
     window.onload = function() {
       unlockAllSubtasks();
+      updateAdminLockUI();
       const dateInput = document.getElementById('roster-att-date');
       if (dateInput) dateInput.value = selectedAttendanceDate;
       renderAllViews();
@@ -1404,6 +1504,7 @@
             "Test Run Logged": st.loggedVal || 0,
             "Unit": st.unit,
             "Status": st.status,
+            "Completed Date": st.completedDate || '',
             "Date": st.date || '',
             "Shift": st.shift || 'None',
             "Station": st.station,
@@ -1485,6 +1586,15 @@
     }
 
     function switchView(viewId) {
+      if (PROTECTED_VIEWS.includes(viewId) && !isAdminUnlocked) {
+        if (window.innerWidth < 1024) {
+          document.getElementById('sidebar').classList.add('-translate-x-full');
+          document.getElementById('mobile-backdrop').classList.add('hidden');
+        }
+        openPasswordModal(viewId);
+        return;
+      }
+
       document.querySelectorAll('#content-container > section').forEach(sec => sec.classList.add('hidden'));
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.remove('bg-teal-50', 'text-teal-700');
@@ -1504,7 +1614,7 @@
         'shift-ops': 'Shift Operations & 5S Check',
         'planner': 'Task Planner',
         'roster': '30-Day Shift Roster',
-        'performance': 'Performance Matrix',
+        'performance': 'Performance Matrix (Analysis)',
         'lab-view': 'Lab Floor View (18 Stations)',
         'history': 'Audit Logs'
       };
@@ -1837,6 +1947,18 @@
     }
 
     // SHIFT OPS & LIVE PREVIOUS-SHIFT HANDOVER POINTS
+    function toggleShowOlderDone() {
+      showOlderDoneCards = !showOlderDoneCards;
+      const btn = document.getElementById('btn-toggle-older-done');
+      if (btn) {
+        btn.innerText = showOlderDoneCards ? 'All' : 'Today';
+        btn.className = showOlderDoneCards
+          ? 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-600 text-white'
+          : 'px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200';
+      }
+      renderShiftBoard();
+    }
+
     function filterShiftBoard(shift) {
       currentShiftFilter = shift;
       document.querySelectorAll('.shift-filter-tab').forEach(b => {
@@ -1888,7 +2010,7 @@
         stepName: '',
         points: points.length ? points : [rawMsg],
         acknowledged: false,
-        ackBy: ''
+        ackAt: ''
       };
 
       handovers.unshift(entry);
@@ -1960,12 +2082,18 @@
 
       todoBox.innerHTML = ''; progBox.innerHTML = ''; blkBox.innerHTML = ''; compBox.innerHTML = '';
       let todoCnt = 0, progCnt = 0, blkCnt = 0, compCnt = 0;
+      const todayIso = new Date().toISOString().slice(0, 10);
 
       tasks.forEach(task => {
         const tlLabel = task.testLevel || 'TL-1';
         (task.subtasks || []).forEach(st => {
           const stShift = st.shift || 'None';
           if (currentShiftFilter !== 'ALL' && stShift !== currentShiftFilter) return;
+
+          if (st.status === 'Completed' && !showOlderDoneCards) {
+            const doneDay = st.completedDate || st.date || '';
+            if (doneDay !== todayIso) return;
+          }
 
           const card = document.createElement('div');
           card.className = "p-3 bg-white border border-slate-200 rounded-lg shadow-2xs space-y-2 text-xs";
@@ -2355,14 +2483,14 @@
       const subContainer = document.getElementById('edit-subtasks-container');
       subContainer.innerHTML = '';
       (task.subtasks || []).forEach(st => {
-        addEditSubtaskRow(st.name, st.targetVal, st.shiftTarget || 8, st.unit, st.id, st.loggedVal, st.setupHrs || 0, st.status, st.date, st.shift, st.station, st.assoc, st.inc, st.lastHandoverNote || '', st.lastHandoverFrom || '');
+        addEditSubtaskRow(st.name, st.targetVal, st.shiftTarget || 8, st.unit, st.id, st.loggedVal, st.setupHrs || 0, st.status, st.date, st.shift, st.station, st.assoc, st.inc, st.lastHandoverNote || '', st.lastHandoverFrom || '', st.completedDate || '');
       });
 
       document.getElementById('modal-edit-flow').classList.remove('hidden');
       document.getElementById('modal-edit-flow').classList.add('flex');
     }
 
-    function addEditSubtaskRow(name = '', target = 24, shiftTarget = 8, unit = 'Hours', existingId = '', loggedVal = 0, setupHrs = 0, status = 'To Do', date = '', shift = 'None', station = 'Chamber-1', assoc = 'Unassigned', inc = 'Unassigned', lastHandoverNote = '', lastHandoverFrom = '') {
+    function addEditSubtaskRow(name = '', target = 24, shiftTarget = 8, unit = 'Hours', existingId = '', loggedVal = 0, setupHrs = 0, status = 'To Do', date = '', shift = 'None', station = 'Chamber-1', assoc = 'Unassigned', inc = 'Unassigned', lastHandoverNote = '', lastHandoverFrom = '', completedDate = '') {
       const container = document.getElementById('edit-subtasks-container');
       const idx = container.children.length + 1;
       const tl = getSelectedTL('edit');
@@ -2380,6 +2508,7 @@
       row.dataset.inc = inc;
       row.dataset.lastHandoverNote = lastHandoverNote;
       row.dataset.lastHandoverFrom = lastHandoverFrom;
+      row.dataset.completedDate = completedDate;
 
       row.innerHTML = `
         <input type="text" placeholder="Subtask ${idx}" value="${defaultName}" class="edit-sub-name col-span-5 px-2 py-1.5 border border-slate-200 rounded font-medium">
@@ -2434,7 +2563,8 @@
             assoc: r.dataset.assoc || 'Unassigned',
             inc: r.dataset.inc || 'Unassigned',
             lastHandoverNote: r.dataset.lastHandoverNote || '',
-            lastHandoverFrom: r.dataset.lastHandoverFrom || ''
+            lastHandoverFrom: r.dataset.lastHandoverFrom || '',
+            completedDate: r.dataset.completedDate || ''
           });
         }
       });
@@ -2538,7 +2668,8 @@
             assoc: 'Unassigned',
             inc: 'Unassigned',
             lastHandoverNote: '',
-            lastHandoverFrom: ''
+            lastHandoverFrom: '',
+            completedDate: ''
           });
         }
       });
@@ -2744,6 +2875,7 @@
 
         logHistoryEvent("ROLLOVER", taskId, `${task.binNo} (${st.name}) rolled from ${currentShift} to ${nextShift} | Setup: ${setupHrs}h, Run: +${addProgress} ${st.unit}. ${notes}`, currentShift, addProgress, setupHrs, currentAssoc, currentInc, false);
       } else if (status === 'Completed') {
+        st.completedDate = new Date().toISOString().slice(0, 10);
         st.lastHandoverNote = '';
         st.lastHandoverFrom = '';
         if (getPackStatus(task) === 'Completed') {
