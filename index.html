@@ -297,7 +297,7 @@
           </label>
         </div>
 
-        <!-- Blue Executive Banner (Matches Reference Screenshot) -->
+        <!-- Blue Executive Banner -->
         <div class="bg-[#0b69d4] rounded-xl p-5 sm:p-6 text-white shadow-sm">
           <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight uppercase">BATTERY LAB DAILY TEST STATUS</h2>
           <div id="dts-banner-date" class="text-xs sm:text-sm text-blue-100 font-medium mt-1">Date: -</div>
@@ -865,11 +865,14 @@
     </div>
   </div>
 
-  <!-- MODAL: EDIT FLOW & SUBTASKS -->
+  <!-- MODAL: EDIT FLOW & SUBTASKS (INCLUDES EDITABLE LOGGED RUN/CYCLES & SETUP HRS) -->
   <div id="modal-edit-flow" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="font-bold text-slate-900 text-sm">Edit Pack / Functional Task Flow</h3>
+        <div>
+          <span class="text-[10px] uppercase tracking-wider font-bold text-blue-600">Edit Flow & Correct Cycles / Hours</span>
+          <h3 class="font-bold text-slate-900 text-sm">Edit Pack / Functional Task Flow</h3>
+        </div>
         <button onclick="closeModal('modal-edit-flow')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 space-y-3 text-xs overflow-y-auto custom-scroll">
@@ -947,11 +950,20 @@
 
         <div class="pt-3 border-t border-slate-100">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="font-bold text-slate-800">Subtasks for Selected TL</span>
+            <span class="font-bold text-slate-800">Subtasks (Edit Targets or Correct Logged Cycles / Hours)</span>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="applySavedTLTemplate('edit')" class="px-2.5 py-1 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded text-teal-800 font-semibold">Load Saved TL Subtasks</button>
               <button type="button" onclick="addEditSubtaskRow()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded text-slate-800 font-semibold">+ Add Subtask</button>
             </div>
+          </div>
+          <div class="grid grid-cols-12 gap-1.5 text-[10px] font-bold text-slate-400 uppercase px-1 mb-1">
+            <div class="col-span-4">Subtask Name</div>
+            <div class="col-span-2 text-teal-700">Run Logged</div>
+            <div class="col-span-1 text-amber-700">Setup</div>
+            <div class="col-span-1">Total</div>
+            <div class="col-span-1">Shift</div>
+            <div class="col-span-2">Unit</div>
+            <div class="col-span-1"></div>
           </div>
           <div id="edit-subtasks-container" class="space-y-2"></div>
         </div>
@@ -1127,7 +1139,7 @@
             <select id="log-status" onchange="handleLogStatusOrValueChange()" class="w-full px-3 py-2 border border-slate-200 rounded font-semibold">
               <option value="Running">Running 🟢 (Rolls Over to Next Shift)</option>
               <option value="Completed">Completed ✅</option>
-              <option value="Blocked">Blocked 🔴 (Requires 3M Reason)</option>
+              <option value="Blocked">Blocked 🔴 (Rolls Over to Next Shift to Resolve)</option>
             </select>
           </div>
         </div>
@@ -1176,7 +1188,7 @@
         </div>
 
         <div id="blocker-details" class="p-3 bg-rose-50 border border-rose-300 rounded-lg space-y-2 hidden">
-          <label class="font-bold text-rose-800 block">3M BLOCKER CATEGORY & REASON *</label>
+          <label class="font-bold text-rose-800 block">3M BLOCKER CATEGORY & REASON * (Passed to Next Shift to Resume)</label>
           <select id="log-3m-type" class="w-full px-3 py-2 border border-rose-300 rounded font-semibold text-rose-900 bg-white">
             <option value="Machine">Machine (Cycler / Chamber / Shaker)</option>
             <option value="Material">Material (Pack / Harness / Sensor)</option>
@@ -1539,6 +1551,7 @@
         "DVP": r.dvpName,
         "DUT": r.dut,
         "PROFILE": r.profile,
+        "CURRENT STEP": r.currentStepText,
         "TARGET": r.target,
         "YESTERDAY CUM.": r.yesterdayCum,
         "TODAY CUM.": `${r.todayCum} / ${r.totalTarget}`,
@@ -1717,12 +1730,11 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    // DAILY TEST STATUS (9:00 AM TO 9:00 AM SUMMARY REPORT)
+    // DAILY TEST STATUS (9:00 AM TO 9:00 AM SUMMARY REPORT WITH CURRENT RUNNING STEP)
     function initDailyStatusDefaultDate() {
       const inp = document.getElementById('daily-status-date');
       if (!inp) return;
       const now = new Date();
-      // Default to today's 9AM-ending window (Yesterday 9:00 AM -> Today 9:00 AM) if past 9 AM, else yesterday's ending date
       if (now.getHours() < 9) {
         now.setDate(now.getDate() - 1);
       }
@@ -1783,31 +1795,41 @@
 
       tasks.forEach(t => {
         const subs = t.subtasks || [];
-        const activeSub = subs.find(s => s.status === 'Running') ||
-                          subs.find(s => s.status === 'Blocked') ||
+        const runningSubs = subs.filter(s => s.status === 'Running');
+        const blockedSubs = subs.filter(s => s.status === 'Blocked');
+        const activeSub = runningSubs[0] ||
+                          blockedSubs[0] ||
                           subs.find(s => s.status !== 'Completed') ||
                           subs[subs.length - 1];
 
         const tlLabel = t.testLevel || 'TL-1';
-        const profileStr = `${tlLabel}${t.testTitle ? ' ' + t.testTitle : (activeSub ? ' ' + activeSub.name : '')}`;
+        const profileStr = `${tlLabel}${t.testTitle ? ' ' + t.testTitle : ''}`;
 
-        // Target for the 24-hour day (3 shifts x shiftTarget, or active subtask target if smaller)
+        let currentStepText = 'All Subtasks Completed';
+        let currentStepState = 'Completed';
+        if (runningSubs.length > 0) {
+          currentStepText = runningSubs.map(s => `${s.name} (${s.loggedVal || 0}/${s.targetVal} ${s.unit})`).join(' | ');
+          currentStepState = 'Running';
+        } else if (blockedSubs.length > 0) {
+          currentStepText = blockedSubs.map(s => `${s.name} [Blocked: ${s.blockerType || '3M'}]`).join(' | ');
+          currentStepState = 'Blocked';
+        } else if (activeSub && activeSub.status !== 'Completed') {
+          currentStepText = `${activeSub.name} (Pending • 0/${activeSub.targetVal} ${activeSub.unit})`;
+          currentStepState = 'To Do';
+        }
+
         const perShiftTgt = activeSub ? (parseFloat(activeSub.shiftTarget) || 8) : 8;
         const totalTarget = subs.reduce((acc, s) => acc + (parseFloat(s.targetVal) || 0), 0);
         const dailyTarget = totalTarget > 0 ? Math.min(totalTarget, perShiftTgt * 3) : (perShiftTgt * 3);
 
-        // Current cumulative logged across subtasks
         const currentCum = subs.reduce((acc, s) => acc + (parseFloat(s.loggedVal) || 0), 0);
 
-        // Sum progress logged inside [startMs, endMs) and after endMs from historyLogs
         let executedInWindow = 0;
         let loggedAfterWindow = 0;
 
         historyLogs.forEach(h => {
           if (h.taskId !== t.id) return;
-          if (h.type !== 'LOG' && h.type !== 'ROLLOVER') return;
-          // Avoid double counting ROLLOVER + LOG for the same entry (ROLLOVER is logged right before LOG with same deltaVal)
-          if (h.type === 'ROLLOVER') return;
+          if (h.type !== 'LOG') return;
           const delta = parseFloat(h.deltaVal) || 0;
           if (delta <= 0) return;
 
@@ -1836,6 +1858,8 @@
           dvpName: t.dvpName || 'General DVP',
           dut: t.binNo || t.id,
           profile: profileStr,
+          currentStepText,
+          currentStepState,
           target: Math.round(dailyTarget * 10) / 10,
           yesterdayCum: Math.round(yesterdayCum * 10) / 10,
           todayCum: Math.round(todayCum * 10) / 10,
@@ -1907,6 +1931,7 @@
                   <th class="p-3 whitespace-nowrap">DVP</th>
                   <th class="p-3 whitespace-nowrap">DUT</th>
                   <th class="p-3 whitespace-nowrap">PROFILE</th>
+                  <th class="p-3 whitespace-nowrap">CURRENT RUNNING STEP</th>
                   <th class="p-3 text-center whitespace-nowrap">TARGET</th>
                   <th class="p-3 text-center whitespace-nowrap">YESTERDAY CUM.</th>
                   <th class="p-3 text-center whitespace-nowrap">TODAY CUM.</th>
@@ -1917,25 +1942,34 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
-                ${secRows.map(r => `
-                  <tr class="hover:bg-slate-50/80">
-                    <td class="p-3 font-bold text-[#0b69d4] whitespace-nowrap">${r.dvpName}</td>
-                    <td class="p-3 font-extrabold text-slate-900 whitespace-nowrap">${r.dut}</td>
-                    <td class="p-3 font-mono text-slate-600 text-[11px] whitespace-nowrap">${r.profile}</td>
-                    <td class="p-3 text-center font-bold text-slate-900">${r.target}</td>
-                    <td class="p-3 text-center font-semibold text-slate-500">${r.yesterdayCum}</td>
-                    <td class="p-3 text-center font-bold text-[#0b69d4] whitespace-nowrap">${r.todayCum} / ${r.totalTarget}</td>
-                    <td class="p-3 text-center font-extrabold text-emerald-600 bg-slate-50/80">${r.executed}</td>
-                    <td class="p-3 text-center font-bold text-slate-900">${r.dailyPct.toFixed(1)}%</td>
-                    <td class="p-3 text-center font-semibold text-slate-600">${r.totalPct.toFixed(1)}%</td>
-                    <td class="p-3 text-center whitespace-nowrap">
-                      ${r.isOnTrack
-                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px]"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> ON TRACK</span>`
-                        : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-extrabold text-[10px]"><span class="w-2 h-2 rounded-full bg-rose-500"></span> OFF TRACK</span>`
-                      }
-                    </td>
-                  </tr>
-                `).join('')}
+                ${secRows.map(r => {
+                  const stepPillClass = r.currentStepState === 'Running' ? 'bg-blue-50 text-blue-800 border-blue-200' :
+                                        r.currentStepState === 'Blocked' ? 'bg-rose-50 text-rose-800 border-rose-200' :
+                                        r.currentStepState === 'Completed' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' :
+                                        'bg-slate-100 text-slate-700 border-slate-200';
+                  return `
+                    <tr class="hover:bg-slate-50/80">
+                      <td class="p-3 font-bold text-[#0b69d4] whitespace-nowrap">${r.dvpName}</td>
+                      <td class="p-3 font-extrabold text-slate-900 whitespace-nowrap">${r.dut}</td>
+                      <td class="p-3 font-mono text-slate-600 text-[11px] whitespace-nowrap">${r.profile}</td>
+                      <td class="p-3 max-w-[230px]">
+                        <span class="inline-block px-2 py-0.5 rounded border text-[11px] font-semibold ${stepPillClass}">${r.currentStepText}</span>
+                      </td>
+                      <td class="p-3 text-center font-bold text-slate-900">${r.target}</td>
+                      <td class="p-3 text-center font-semibold text-slate-500">${r.yesterdayCum}</td>
+                      <td class="p-3 text-center font-bold text-[#0b69d4] whitespace-nowrap">${r.todayCum} / ${r.totalTarget}</td>
+                      <td class="p-3 text-center font-extrabold text-emerald-600 bg-slate-50/80">${r.executed}</td>
+                      <td class="p-3 text-center font-bold text-slate-900">${r.dailyPct.toFixed(1)}%</td>
+                      <td class="p-3 text-center font-semibold text-slate-600">${r.totalPct.toFixed(1)}%</td>
+                      <td class="p-3 text-center whitespace-nowrap">
+                        ${r.isOnTrack
+                          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px]"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> ON TRACK</span>`
+                          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-extrabold text-[10px]"><span class="w-2 h-2 rounded-full bg-rose-500"></span> OFF TRACK</span>`
+                        }
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
               </tbody>
             </table>
           </div>
@@ -2447,8 +2481,9 @@
               <span class="font-semibold text-amber-700">Setup: ${st.setupHrs || 0}h</span>
             </div>
             ${st.status === 'Blocked' ? `
-              <div class="p-1.5 bg-rose-50 border border-rose-200 rounded text-[11px] text-rose-800">
-                <span class="font-bold">[${st.blockerType || '3M'}]:</span> ${st.blockerReason || ''}
+              <div class="p-1.5 bg-rose-50 border border-rose-200 rounded text-[11px] text-rose-800 space-y-0.5">
+                <div><span class="font-bold">[${st.blockerType || '3M'}]:</span> ${st.blockerReason || ''}</div>
+                <div class="text-[10px] font-semibold text-rose-700">Click "Log Shift" → Running once resolved to resume.</div>
               </div>` : ''}
             ${st.lastShortfall ? `
               <div class="p-1.5 bg-amber-50 border border-amber-200 rounded text-[11px] text-amber-900">
@@ -2623,7 +2658,7 @@
                   <span class="font-bold text-slate-700">${pct}%</span>
                 </div>
                 <button onclick="openObservationsModal('${task.id}')" title="View Observations" class="px-2 py-1 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded font-semibold text-[11px]">👁️</button>
-                <button onclick="openEditFlowModal('${task.id}')" title="Edit Flow" class="px-2 py-1 bg-white border border-slate-300 hover:bg-blue-50 text-blue-700 rounded font-semibold text-[11px]">✏️</button>
+                <button onclick="openEditFlowModal('${task.id}')" title="Edit Flow & Correct Cycles/Hours" class="px-2 py-1 bg-white border border-slate-300 hover:bg-blue-50 text-blue-700 rounded font-semibold text-[11px]">✏️</button>
                 <button onclick="deleteFlow('${task.id}')" title="Delete Flow" class="px-2 py-1 bg-white border border-slate-200 hover:bg-rose-50 text-rose-600 rounded font-semibold text-[11px]">🗑️</button>
               </div>
             </div>
@@ -2783,7 +2818,7 @@
       }
     }
 
-    // EDIT FLOW & SUBTASKS
+    // EDIT FLOW & SUBTASKS (ALLOWS EDITING LOGGED RUN CYCLES/HRS & SETUP HRS)
     function openEditFlowModal(taskId) {
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
@@ -2818,7 +2853,7 @@
       const subContainer = document.getElementById('edit-subtasks-container');
       subContainer.innerHTML = '';
       (task.subtasks || []).forEach(st => {
-        addEditSubtaskRow(st.name, st.targetVal, st.shiftTarget || 8, st.unit, st.id, st.loggedVal, st.setupHrs || 0, st.status, st.date || '', st.shift, st.station, st.assoc, st.inc, st.completedDate || '');
+        addEditSubtaskRow(st.name, st.targetVal, st.shiftTarget || 8, st.unit, st.id, st.loggedVal || 0, st.setupHrs || 0, st.status, st.date || '', st.shift, st.station, st.assoc, st.inc, st.completedDate || '');
       });
 
       document.getElementById('modal-edit-flow').classList.remove('hidden');
@@ -2833,8 +2868,6 @@
       const row = document.createElement('div');
       row.className = "grid grid-cols-12 items-center gap-1.5 text-xs";
       row.dataset.subId = existingId || `SUB-${Math.floor(100000 + Math.random() * 900000)}`;
-      row.dataset.loggedVal = loggedVal;
-      row.dataset.setupHrs = setupHrs;
       row.dataset.status = status;
       row.dataset.date = date;
       row.dataset.shift = shift || 'None';
@@ -2844,9 +2877,11 @@
       row.dataset.completedDate = completedDate;
 
       row.innerHTML = `
-        <input type="text" placeholder="Subtask ${idx}" value="${defaultName}" class="edit-sub-name col-span-5 px-2 py-1.5 border border-slate-200 rounded font-medium">
-        <input type="number" title="Total Target" value="${target}" class="edit-sub-target col-span-2 px-2 py-1.5 border border-slate-200 rounded">
-        <input type="number" title="Shift Target" value="${shiftTarget}" class="edit-sub-shift-target col-span-2 px-2 py-1.5 border border-indigo-200 bg-indigo-50/40 rounded font-semibold">
+        <input type="text" placeholder="Subtask ${idx}" value="${defaultName}" class="edit-sub-name col-span-4 px-2 py-1.5 border border-slate-200 rounded font-medium">
+        <input type="number" step="0.5" min="0" title="Logged Run (Cycles / Hrs)" value="${loggedVal}" class="edit-sub-logged col-span-2 px-2 py-1.5 border border-teal-300 bg-teal-50/40 rounded font-bold text-teal-900">
+        <input type="number" step="0.25" min="0" title="Logged Setup Hrs" value="${setupHrs}" class="edit-sub-setup col-span-1 px-1.5 py-1.5 border border-amber-300 bg-amber-50/40 rounded font-semibold text-amber-900">
+        <input type="number" step="0.5" min="1" title="Total Target" value="${target}" class="edit-sub-target col-span-1 px-1.5 py-1.5 border border-slate-200 rounded">
+        <input type="number" step="0.5" min="0.5" title="Shift Target" value="${shiftTarget}" class="edit-sub-shift-target col-span-1 px-1.5 py-1.5 border border-indigo-200 bg-indigo-50/40 rounded font-semibold">
         <select class="edit-sub-unit col-span-2 px-1.5 py-1.5 border border-slate-200 rounded">
           <option value="Hours" ${unit === 'Hours' ? 'selected' : ''}>Hrs</option>
           <option value="Cycles" ${unit === 'Cycles' ? 'selected' : ''}>Cyc</option>
@@ -2877,6 +2912,8 @@
 
       rows.forEach((r) => {
         const name = r.querySelector('.edit-sub-name').value.trim();
+        const loggedVal = parseFloat(r.querySelector('.edit-sub-logged').value) || 0;
+        const setupHrs = parseFloat(r.querySelector('.edit-sub-setup').value) || 0;
         const targetVal = parseFloat(r.querySelector('.edit-sub-target').value) || 1;
         const shiftTarget = parseFloat(r.querySelector('.edit-sub-shift-target').value) || 8;
         const unit = r.querySelector('.edit-sub-unit').value;
@@ -2886,8 +2923,8 @@
           updatedSubtasks.push({
             id: r.dataset.subId,
             name, targetVal, shiftTarget, unit,
-            loggedVal: parseFloat(r.dataset.loggedVal) || 0,
-            setupHrs: parseFloat(r.dataset.setupHrs) || 0,
+            loggedVal,
+            setupHrs,
             status,
             isLocked: false,
             date: r.dataset.date || '',
@@ -3035,7 +3072,7 @@
       saveState();
     }
 
-    // LOGGING
+    // LOGGING (BOTH RUNNING & BLOCKED ROLL OVER TO NEXT SHIFT SO NEXT SHIFT CAN RESOLVE & RESUME)
     function openLogModal(taskId, subtaskId) {
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
@@ -3096,7 +3133,7 @@
       if (enteredVal === 0 && status === 'Running') zeroWorkBox.classList.remove('hidden');
       else zeroWorkBox.classList.add('hidden');
 
-      if (enteredVal < activeLogContext.shiftTarget && status !== 'Completed') {
+      if (enteredVal < activeLogContext.shiftTarget && status !== 'Completed' && status !== 'Blocked') {
         shortfallBox.classList.remove('hidden');
       } else {
         shortfallBox.classList.add('hidden');
@@ -3140,7 +3177,7 @@
         return;
       }
 
-      const hasShortfall = addProgress < shiftTarget && status !== 'Completed';
+      const hasShortfall = addProgress < shiftTarget && status !== 'Completed' && status !== 'Blocked';
       if (hasShortfall && (!shortfallCat || !shortfallReason)) {
         alert(`Logged output (${addProgress} ${st.unit}) is below the shift target (${shiftTarget} ${st.unit}). Please select a Shortfall Category and enter the reason.`);
         return;
@@ -3172,11 +3209,16 @@
         st.lastShortfall = null;
       }
 
+      const shiftRotation = { 'Shift A': 'Shift B', 'Shift B': 'Shift C', 'Shift C': 'Shift A' };
+      const nextShift = shiftRotation[currentShift] || 'Shift A';
+
       if (status === 'Running') {
-        const shiftRotation = { 'Shift A': 'Shift B', 'Shift B': 'Shift C', 'Shift C': 'Shift A' };
-        const nextShift = shiftRotation[currentShift] || 'Shift A';
         st.shift = nextShift;
         logHistoryEvent("ROLLOVER", taskId, `${task.binNo} (${st.name}) rolled from ${currentShift} to ${nextShift} | Setup: ${setupHrs}h, Run: +${addProgress} ${st.unit}. ${notes}`, currentShift, addProgress, setupHrs, currentAssoc, currentInc, false);
+      } else if (status === 'Blocked') {
+        // Blocked tasks also pass to the next shift so the incoming shift can resolve the blocker and resume
+        st.shift = nextShift;
+        logHistoryEvent("BLOCKED_ROLLOVER", taskId, `${task.binNo} (${st.name}) BLOCKED (${blockerType}: ${blockerReason}) in ${currentShift} → rolled to ${nextShift} to resolve & resume. ${notes}`, currentShift, addProgress, setupHrs, currentAssoc, currentInc, false);
       } else if (status === 'Completed') {
         st.completedDate = new Date().toISOString().slice(0, 10);
         if (getPackStatus(task) === 'Completed') {
@@ -3186,7 +3228,7 @@
       }
 
       const logSummary = status === 'Blocked'
-        ? `[${station}] BLOCKED (${blockerType}: ${blockerReason}) | Setup: ${setupHrs}h, Run: +${addProgress} ${st.unit}. ${notes}`
+        ? `[${station}] BLOCKED (${blockerType}: ${blockerReason}) → Passed to ${nextShift} | Setup: ${setupHrs}h, Run: +${addProgress} ${st.unit}. ${notes}`
         : `[${station}] Setup: ${setupHrs}h | Run: +${addProgress}/${shiftTarget} ${st.unit} (${status}) in ${currentShift} by ${currentAssoc}. ${notes}`;
 
       logHistoryEvent(status === 'Blocked' ? 'BLOCKED_3M' : 'LOG', taskId, logSummary, currentShift, addProgress, setupHrs, currentAssoc, currentInc, status === 'Completed');
@@ -3749,7 +3791,7 @@
       }
       historyLogs.slice(0, 100).forEach(log => {
         const badgeStyle = log.type === 'SHORTFALL' ? 'bg-amber-100 text-amber-800' :
-                           (log.type === 'BLOCKED_3M' || log.type === 'ZERO_WORK_ROLLOVER') ? 'bg-rose-100 text-rose-800' :
+                           (log.type === 'BLOCKED_3M' || log.type === 'BLOCKED_ROLLOVER' || log.type === 'ZERO_WORK_ROLLOVER') ? 'bg-rose-100 text-rose-800' :
                            'bg-slate-100 text-slate-700';
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-50";
