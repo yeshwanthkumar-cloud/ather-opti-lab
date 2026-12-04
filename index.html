@@ -431,7 +431,7 @@
 
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-              <div class="flex items-center gap-2 font-bold text-rose-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Blocked (3M)</div>
+              <div class="flex items-center gap-2 font-bold text-rose-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Blocked (3M • All Shifts)</div>
               <span id="col-blocked-count" class="text-xs bg-rose-50 px-2 py-0.5 rounded font-bold text-rose-700">0</span>
             </div>
             <div id="col-blocked-cards" class="space-y-3 min-h-[160px]"></div>
@@ -2302,7 +2302,7 @@
       `;
     }
 
-    // SHIFT OPS & CLEAN HANDOVER POINTS
+    // SHIFT OPS & CLEAN HANDOVER POINTS (BLOCKED TASKS ALWAYS VISIBLE ACROSS SHIFTS + ONE-CLICK RESUME)
     function toggleShowOlderDone() {
       showOlderDoneCards = !showOlderDoneCards;
       const btn = document.getElementById('btn-toggle-older-done');
@@ -2388,6 +2388,26 @@
       saveState();
     }
 
+    function resumeBlockedSubtask(taskId, subtaskId) {
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+      const st = (task.subtasks || []).find(s => s.id === subtaskId);
+      if (!st) return;
+
+      const activeShift = (currentShiftFilter === 'Shift A' || currentShiftFilter === 'Shift B' || currentShiftFilter === 'Shift C')
+        ? currentShiftFilter
+        : ((!st.shift || st.shift === 'None') ? 'Shift A' : st.shift);
+
+      st.status = 'Running';
+      st.shift = activeShift;
+      const oldReason = st.blockerReason || '';
+      st.blockerType = null;
+      st.blockerReason = null;
+
+      logHistoryEvent("RESUMED", taskId, `${task.binNo} (${st.name}) blocker resolved and RESUMED in ${activeShift}${oldReason ? ' (Previous blocker: ' + oldReason + ')' : ''}`, activeShift);
+      saveState();
+    }
+
     function renderHandoverPoints() {
       const container = document.getElementById('handover-points-list');
       const countBadge = document.getElementById('handover-active-count');
@@ -2449,10 +2469,16 @@
         const tlLabel = task.testLevel || 'TL-1';
         (task.subtasks || []).forEach(st => {
           const stShift = st.shift || 'None';
+          const isBlocked = st.status === 'Blocked';
 
-          if (currentShiftFilter === 'ALL') {
-            if (stShift === 'None') return;
-          } else if (stShift !== currentShiftFilter) {
+          // Always show Blocked tasks across Shift A, Shift B, Shift C, and All Assigned so any shift can see & resume them once solved
+          if (!isBlocked) {
+            if (currentShiftFilter === 'ALL') {
+              if (stShift === 'None') return;
+            } else if (stShift !== currentShiftFilter) {
+              return;
+            }
+          } else if (currentShiftFilter === 'None') {
             return;
           }
 
@@ -2461,15 +2487,19 @@
             if (doneDay !== todayIso) return;
           }
 
+          const shiftBadgeText = isBlocked
+            ? `${stShift === 'None' ? 'Unassigned' : stShift} • Rollover`
+            : (stShift === 'None' ? 'Unassigned' : stShift);
+
           const card = document.createElement('div');
-          card.className = "p-3 bg-white border border-slate-200 rounded-lg shadow-2xs space-y-2 text-xs";
+          card.className = `p-3 bg-white border rounded-lg shadow-2xs space-y-2 text-xs ${isBlocked ? 'border-rose-300' : 'border-slate-200'}`;
           card.innerHTML = `
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5">
                 <span class="font-mono font-bold text-slate-900">${task.binNo}</span>
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${tlLabel}</span>
               </div>
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">${stShift === 'None' ? 'Unassigned' : stShift}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${isBlocked ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-600'}">${shiftBadgeText}</span>
             </div>
             <div class="text-[10px] font-bold text-teal-700 uppercase">${task.dvpName}${task.testTitle ? ' • ' + task.testTitle : ''}</div>
             <div class="font-semibold text-slate-800">${st.name}</div>
@@ -2480,20 +2510,25 @@
               <span class="font-bold text-teal-700">Run: ${st.loggedVal || 0}/${st.targetVal} ${st.unit}</span>
               <span class="font-semibold text-amber-700">Setup: ${st.setupHrs || 0}h</span>
             </div>
-            ${st.status === 'Blocked' ? `
-              <div class="p-1.5 bg-rose-50 border border-rose-200 rounded text-[11px] text-rose-800 space-y-0.5">
-                <div><span class="font-bold">[${st.blockerType || '3M'}]:</span> ${st.blockerReason || ''}</div>
-                <div class="text-[10px] font-semibold text-rose-700">Click "Log Shift" → Running once resolved to resume.</div>
+            ${isBlocked ? `
+              <div class="p-2 bg-rose-50 border border-rose-200 rounded text-[11px] text-rose-800 space-y-1">
+                <div><span class="font-bold">[${st.blockerType || '3M'}]:</span> ${st.blockerReason || 'Blocker logged'}</div>
               </div>` : ''}
             ${st.lastShortfall ? `
               <div class="p-1.5 bg-amber-50 border border-amber-200 rounded text-[11px] text-amber-900">
                 <span class="font-bold">Note:</span> ${st.lastShortfall}
               </div>` : ''}
-            <div class="pt-1 flex items-center justify-between">
-              <span class="text-[10px] text-slate-400">Assoc: ${st.assoc || 'Unassigned'}</span>
-              <button onclick="openLogModal('${task.id}', '${st.id}')" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-[11px] font-semibold">
-                ✏️ Log Shift
-              </button>
+            <div class="pt-1 flex items-center justify-between gap-1.5">
+              <span class="text-[10px] text-slate-400 truncate">Assoc: ${st.assoc || 'Unassigned'}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${isBlocked ? `
+                  <button onclick="resumeBlockedSubtask('${task.id}', '${st.id}')" title="Issue solved? Move back to Running" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-semibold">
+                    ▶ Resume
+                  </button>` : ''}
+                <button onclick="openLogModal('${task.id}', '${st.id}')" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-[11px] font-semibold">
+                  ✏️ Log Shift
+                </button>
+              </div>
             </div>
           `;
 
@@ -2742,7 +2777,7 @@
       } else {
         taskLogs.forEach(l => {
           const badgeClass = l.type === 'SHORTFALL' ? 'bg-amber-100 text-amber-800' :
-                             (l.type === 'BLOCKED_3M' || l.type === 'ZERO_WORK_ROLLOVER') ? 'bg-rose-100 text-rose-800' :
+                             (l.type === 'BLOCKED_3M' || l.type === 'BLOCKED_ROLLOVER' || l.type === 'ZERO_WORK_ROLLOVER') ? 'bg-rose-100 text-rose-800' :
                              'bg-slate-200 text-slate-800';
           const item = document.createElement('div');
           item.className = "p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1";
@@ -2818,7 +2853,7 @@
       }
     }
 
-    // EDIT FLOW & SUBTASKS (ALLOWS EDITING LOGGED RUN CYCLES/HRS & SETUP HRS)
+    // EDIT FLOW & SUBTASKS
     function openEditFlowModal(taskId) {
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
@@ -2853,14 +2888,14 @@
       const subContainer = document.getElementById('edit-subtasks-container');
       subContainer.innerHTML = '';
       (task.subtasks || []).forEach(st => {
-        addEditSubtaskRow(st.name, st.targetVal, st.shiftTarget || 8, st.unit, st.id, st.loggedVal || 0, st.setupHrs || 0, st.status, st.date || '', st.shift, st.station, st.assoc, st.inc, st.completedDate || '');
+        addEditSubtaskRow(st.name, st.targetVal, st.shiftTarget || 8, st.unit, st.id, st.loggedVal || 0, st.setupHrs || 0, st.status, st.date || '', st.shift, st.station, st.assoc, st.inc, st.completedDate || '', st.blockerType || null, st.blockerReason || null);
       });
 
       document.getElementById('modal-edit-flow').classList.remove('hidden');
       document.getElementById('modal-edit-flow').classList.add('flex');
     }
 
-    function addEditSubtaskRow(name = '', target = 24, shiftTarget = 8, unit = 'Hours', existingId = '', loggedVal = 0, setupHrs = 0, status = 'To Do', date = '', shift = 'None', station = 'Chamber-1', assoc = 'Unassigned', inc = 'Unassigned', completedDate = '') {
+    function addEditSubtaskRow(name = '', target = 24, shiftTarget = 8, unit = 'Hours', existingId = '', loggedVal = 0, setupHrs = 0, status = 'To Do', date = '', shift = 'None', station = 'Chamber-1', assoc = 'Unassigned', inc = 'Unassigned', completedDate = '', blockerType = null, blockerReason = null) {
       const container = document.getElementById('edit-subtasks-container');
       const idx = container.children.length + 1;
       const tl = getSelectedTL('edit');
@@ -2875,6 +2910,8 @@
       row.dataset.assoc = assoc;
       row.dataset.inc = inc;
       row.dataset.completedDate = completedDate;
+      if (blockerType) row.dataset.blockerType = blockerType;
+      if (blockerReason) row.dataset.blockerReason = blockerReason;
 
       row.innerHTML = `
         <input type="text" placeholder="Subtask ${idx}" value="${defaultName}" class="edit-sub-name col-span-4 px-2 py-1.5 border border-slate-200 rounded font-medium">
@@ -2932,7 +2969,9 @@
             station: r.dataset.station || 'Chamber-1',
             assoc: r.dataset.assoc || 'Unassigned',
             inc: r.dataset.inc || 'Unassigned',
-            completedDate: r.dataset.completedDate || ''
+            completedDate: r.dataset.completedDate || '',
+            blockerType: r.dataset.blockerType || null,
+            blockerReason: r.dataset.blockerReason || null
           });
         }
       });
@@ -3088,10 +3127,11 @@
       document.getElementById('log-status').value = st.status === 'To Do' ? 'Running' : st.status;
       document.getElementById('log-progress-unit').value = st.unit || 'Hours';
       document.getElementById('log-setup-hrs').value = st.status === 'To Do' ? '0.5' : '0';
-      document.getElementById('log-progress-val').value = shiftTarget;
+      document.getElementById('log-progress-val').value = st.status === 'Blocked' ? '0' : shiftTarget;
       document.getElementById('log-shortfall-category').value = '';
       document.getElementById('log-shortfall-reason').value = '';
-      document.getElementById('log-3m-reason').value = '';
+      document.getElementById('log-3m-type').value = st.blockerType || 'Machine';
+      document.getElementById('log-3m-reason').value = st.blockerReason || '';
       document.getElementById('log-notes').value = '';
       
       handleLogStatusOrValueChange();
@@ -3216,7 +3256,6 @@
         st.shift = nextShift;
         logHistoryEvent("ROLLOVER", taskId, `${task.binNo} (${st.name}) rolled from ${currentShift} to ${nextShift} | Setup: ${setupHrs}h, Run: +${addProgress} ${st.unit}. ${notes}`, currentShift, addProgress, setupHrs, currentAssoc, currentInc, false);
       } else if (status === 'Blocked') {
-        // Blocked tasks also pass to the next shift so the incoming shift can resolve the blocker and resume
         st.shift = nextShift;
         logHistoryEvent("BLOCKED_ROLLOVER", taskId, `${task.binNo} (${st.name}) BLOCKED (${blockerType}: ${blockerReason}) in ${currentShift} → rolled to ${nextShift} to resolve & resume. ${notes}`, currentShift, addProgress, setupHrs, currentAssoc, currentInc, false);
       } else if (status === 'Completed') {
