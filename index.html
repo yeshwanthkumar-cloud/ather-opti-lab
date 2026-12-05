@@ -13,30 +13,31 @@
     .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
     .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 flex h-screen overflow-hidden text-sm">
+<body class="bg-slate-100/70 text-slate-800 flex h-screen overflow-hidden text-sm antialiased">
 
   <!-- MOBILE SIDEBAR BACKDROP -->
   <div id="mobile-backdrop" onclick="toggleMobileMenu()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
 
   <!-- SIDEBAR NAVIGATION -->
-  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 w-64 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 select-none z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 w-64 bg-white border-r border-slate-200/90 flex flex-col justify-between shrink-0 select-none z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-sm lg:shadow-none">
     <div>
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center font-bold text-base shadow-sm shadow-teal-200">A</div>
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm shadow-teal-200">A</div>
           <div>
-            <div class="font-bold text-slate-900 leading-tight">ATHER <span class="text-[10px] bg-teal-50 text-teal-700 font-semibold px-1.5 py-0.5 rounded border border-teal-200">OPTI LAB</span></div>
-            <div class="text-[11px] text-slate-500">Daily Work Management</div>
+            <div class="font-extrabold text-slate-900 leading-tight tracking-tight">ATHER <span class="text-[10px] bg-teal-50 text-teal-700 font-bold px-1.5 py-0.5 rounded border border-teal-200">OPTI LAB</span></div>
+            <div class="text-[11px] text-slate-500 font-medium">Daily Work Management</div>
           </div>
         </div>
         <button onclick="toggleMobileMenu()" class="lg:hidden p-1 text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
 
       <nav class="p-3 space-y-1">
-        <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 px-3 py-1">Core Modules</div>
-        <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-teal-50 text-teal-700 transition-colors font-medium">
+        <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400 px-3 py-1">Core Modules</div>
+        <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-teal-50 text-teal-700 transition-colors font-semibold">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
         </button>
         <button onclick="switchView('daily-status')" id="nav-daily-status" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
@@ -54,7 +55,7 @@
           <i data-lucide="calendar-check-2" class="w-4 h-4"></i> 30-Day Shift Roster
         </button>
 
-        <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 px-3 pt-3 pb-1">Shop Floor</div>
+        <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400 px-3 pt-3 pb-1">Shop Floor</div>
         <button onclick="switchView('performance')" id="nav-performance" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-700 hover:bg-slate-50 transition-colors font-medium">
           <div class="flex items-center gap-3"><i data-lucide="trending-up" class="w-4 h-4"></i> Performance Matrix</div>
           <span id="badge-lock-performance" class="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5">🔒</span>
@@ -68,7 +69,7 @@
       </nav>
     </div>
 
-    <div class="p-3 border-t border-slate-100 bg-slate-50">
+    <div class="p-3 border-t border-slate-100 bg-slate-50/80 space-y-1.5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span id="sync-indicator" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -78,28 +79,33 @@
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
         </button>
       </div>
+      <div class="text-[10px] text-slate-400 font-medium">Shift Caps: Max 8 Hrs / 12 Cycles</div>
     </div>
   </aside>
 
   <!-- MAIN VIEWPORT -->
-  <main class="flex-1 flex flex-col overflow-hidden bg-slate-50 pb-14 lg:pb-0">
-    <header class="bg-white border-b border-slate-200 px-3 lg:px-6 py-2.5 lg:py-3 flex items-center justify-between gap-2 shrink-0">
+  <main class="flex-1 flex flex-col overflow-hidden pb-14 lg:pb-0">
+    <header class="bg-white/95 backdrop-blur-xs border-b border-slate-200 px-3 lg:px-6 py-2.5 lg:py-3 flex items-center justify-between gap-2 shrink-0 sticky top-0 z-10">
       <div class="flex items-center gap-2">
         <button onclick="toggleMobileMenu()" class="lg:hidden p-2 border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50">
           <i data-lucide="menu" class="w-4 h-4"></i>
         </button>
-        <h1 id="view-title" class="text-sm lg:text-base font-bold text-slate-900 leading-tight">Dashboard</h1>
-        <span class="hidden sm:inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">3-Shift Active</span>
+        <h1 id="view-title" class="text-sm lg:text-base font-extrabold text-slate-900 leading-tight">Dashboard</h1>
+        <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> 3-Shift Active
+        </span>
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2">
         <button id="btn-lock-admin" onclick="lockAdminSession()" title="Lock Planner & Analysis" class="hidden px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-xs font-semibold items-center gap-1">
           <i data-lucide="lock" class="w-3.5 h-3.5"></i> <span>Lock</span>
         </button>
-        <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Search DVP, BIN, TL..." class="px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs w-28 sm:w-48 focus:outline-none focus:border-teal-500">
-        <button onclick="importFromExcel()" title="Restore from .xlsx" class="p-1.5 sm:px-2.5 sm:py-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1">
+        <div class="relative">
+          <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Search DVP, BIN, TL..." class="px-3 py-1.5 border border-slate-200 bg-slate-50 focus:bg-white rounded-lg text-xs w-28 sm:w-48 focus:outline-none focus:border-teal-500 transition">
+        </div>
+        <button onclick="importFromExcel()" title="Restore from .xlsx" class="p-1.5 sm:px-2.5 sm:py-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
           <i data-lucide="upload" class="w-3.5 h-3.5"></i> <span class="hidden md:inline">Load .xlsx</span>
         </button>
-        <button onclick="exportExcel()" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs">
+        <button onclick="exportExcel()" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition">
           <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Download .xlsx</span>
         </button>
       </div>
@@ -109,31 +115,34 @@
       
       <!-- VIEW 1: CLEAN DASHBOARD -->
       <section id="view-dashboard" class="space-y-5">
-        <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-600 rounded-xl p-4 sm:p-5 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <h2 class="text-lg sm:text-xl font-bold">Ather Opti Lab</h2>
-          <div class="grid grid-cols-5 sm:flex items-center gap-2 sm:gap-4 bg-white/10 backdrop-blur-sm px-3 sm:px-4 py-2.5 rounded-lg border border-white/10 shrink-0">
+        <div class="bg-gradient-to-r from-blue-700 via-indigo-600 to-teal-600 rounded-2xl p-4 sm:p-5 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="text-[10px] uppercase tracking-widest text-blue-100 font-bold">Battery Validation & Testing</div>
+            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">Ather Opti Lab</h2>
+          </div>
+          <div class="grid grid-cols-5 sm:flex items-center gap-2 sm:gap-4 bg-white/10 backdrop-blur-sm px-3 sm:px-4 py-2.5 rounded-xl border border-white/15 shrink-0">
             <div class="text-center px-1 sm:px-2">
-              <div id="metric-total-dvps" class="text-base sm:text-lg font-bold">0</div>
+              <div id="metric-total-dvps" class="text-base sm:text-lg font-extrabold">0</div>
               <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">DVPs</div>
             </div>
             <div class="hidden sm:block h-7 w-[1px] bg-white/20"></div>
             <div class="text-center px-1 sm:px-2">
-              <div id="metric-total-units" class="text-base sm:text-lg font-bold">0</div>
+              <div id="metric-total-units" class="text-base sm:text-lg font-extrabold">0</div>
               <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Packs / Tasks</div>
             </div>
             <div class="hidden sm:block h-7 w-[1px] bg-white/20"></div>
             <div class="text-center px-1 sm:px-2">
-              <div id="metric-running-total" class="text-base sm:text-lg font-bold text-sky-200">0</div>
+              <div id="metric-running-total" class="text-base sm:text-lg font-extrabold text-sky-200">0</div>
               <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Running</div>
             </div>
             <div class="hidden sm:block h-7 w-[1px] bg-white/20"></div>
             <div class="text-center px-1 sm:px-2">
-              <div id="metric-verified-done" class="text-base sm:text-lg font-bold text-emerald-300">0</div>
+              <div id="metric-verified-done" class="text-base sm:text-lg font-extrabold text-emerald-300">0</div>
               <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Done</div>
             </div>
             <div class="hidden sm:block h-7 w-[1px] bg-white/20"></div>
             <div class="text-center px-1 sm:px-2">
-              <div id="metric-blocked-total" class="text-base sm:text-lg font-bold text-rose-300">0</div>
+              <div id="metric-blocked-total" class="text-base sm:text-lg font-extrabold text-rose-300">0</div>
               <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-blue-100">Blocked</div>
             </div>
           </div>
@@ -141,64 +150,64 @@
 
         <!-- 1. 4 DONUT CHARTS ON TOP -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-sm transition flex flex-col justify-between space-y-3">
             <div class="flex items-center justify-between">
               <div class="font-bold text-slate-900">EL Platform</div>
-              <span id="el-pack-total" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
+              <span id="el-pack-total" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 font-semibold px-2 py-0.5 rounded-md">0 Packs</span>
             </div>
             <div class="flex items-center justify-center my-1"><div id="chart-el" class="relative w-24 h-24 flex items-center justify-center"></div></div>
             <div class="grid grid-cols-3 gap-1 text-center text-[10px]">
-              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="el-run">0</span> Run</div>
-              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="el-blk">0</span> Blk</div>
-              <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="el-done">0</span> Done</div>
+              <div class="p-1.5 rounded-md bg-blue-50 text-blue-700 font-bold"><span id="el-run">0</span> Run</div>
+              <div class="p-1.5 rounded-md bg-rose-50 text-rose-700 font-bold"><span id="el-blk">0</span> Blk</div>
+              <div class="p-1.5 rounded-md bg-emerald-50 text-emerald-700 font-bold"><span id="el-done">0</span> Done</div>
             </div>
             <div class="text-xs pt-2 border-t border-slate-100">
               <div class="flex justify-between text-slate-600"><span>Completion:</span><span id="el-pct" class="font-semibold text-slate-900">0%</span></div>
             </div>
           </div>
 
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-sm transition flex flex-col justify-between space-y-3">
             <div class="flex items-center justify-between">
               <div class="font-bold text-slate-900">450 / 450X</div>
-              <span id="450-pack-total" class="text-xs bg-blue-50 text-blue-700 border border-blue-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
+              <span id="450-pack-total" class="text-xs bg-blue-50 text-blue-700 border border-blue-200 font-semibold px-2 py-0.5 rounded-md">0 Packs</span>
             </div>
             <div class="flex items-center justify-center my-1"><div id="chart-450" class="relative w-24 h-24 flex items-center justify-center"></div></div>
             <div class="grid grid-cols-3 gap-1 text-center text-[10px]">
-              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="450-run">0</span> Run</div>
-              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="450-blk">0</span> Blk</div>
-              <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="450-done">0</span> Done</div>
+              <div class="p-1.5 rounded-md bg-blue-50 text-blue-700 font-bold"><span id="450-run">0</span> Run</div>
+              <div class="p-1.5 rounded-md bg-rose-50 text-rose-700 font-bold"><span id="450-blk">0</span> Blk</div>
+              <div class="p-1.5 rounded-md bg-emerald-50 text-emerald-700 font-bold"><span id="450-done">0</span> Done</div>
             </div>
             <div class="text-xs pt-2 border-t border-slate-100">
               <div class="flex justify-between text-slate-600"><span>Completion:</span><span id="450-pct" class="font-semibold text-slate-900">0%</span></div>
             </div>
           </div>
 
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-sm transition flex flex-col justify-between space-y-3">
             <div class="flex items-center justify-between">
               <div class="font-bold text-slate-900">DIESEL</div>
-              <span id="diesel-pack-total" class="text-xs bg-amber-50 text-amber-700 border border-amber-200 font-semibold px-2 py-0.5 rounded">0 Packs</span>
+              <span id="diesel-pack-total" class="text-xs bg-amber-50 text-amber-700 border border-amber-200 font-semibold px-2 py-0.5 rounded-md">0 Packs</span>
             </div>
             <div class="flex items-center justify-center my-1"><div id="chart-diesel" class="relative w-24 h-24 flex items-center justify-center"></div></div>
             <div class="grid grid-cols-3 gap-1 text-center text-[10px]">
-              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="diesel-run">0</span> Run</div>
-              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="diesel-blk">0</span> Blk</div>
-              <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="diesel-done">0</span> Done</div>
+              <div class="p-1.5 rounded-md bg-blue-50 text-blue-700 font-bold"><span id="diesel-run">0</span> Run</div>
+              <div class="p-1.5 rounded-md bg-rose-50 text-rose-700 font-bold"><span id="diesel-blk">0</span> Blk</div>
+              <div class="p-1.5 rounded-md bg-emerald-50 text-emerald-700 font-bold"><span id="diesel-done">0</span> Done</div>
             </div>
             <div class="text-xs pt-2 border-t border-slate-100">
               <div class="flex justify-between text-slate-600"><span>Completion:</span><span id="diesel-pct" class="font-semibold text-slate-900">0%</span></div>
             </div>
           </div>
 
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-sm transition flex flex-col justify-between space-y-3">
             <div class="flex items-center justify-between">
               <div class="font-bold text-slate-900">Functional Tasks</div>
-              <span id="functional-pack-total" class="text-xs bg-purple-50 text-purple-700 border border-purple-200 font-semibold px-2 py-0.5 rounded">0 Tasks</span>
+              <span id="functional-pack-total" class="text-xs bg-purple-50 text-purple-700 border border-purple-200 font-semibold px-2 py-0.5 rounded-md">0 Tasks</span>
             </div>
             <div class="flex items-center justify-center my-1"><div id="chart-functional" class="relative w-24 h-24 flex items-center justify-center"></div></div>
             <div class="grid grid-cols-3 gap-1 text-center text-[10px]">
-              <div class="p-1.5 rounded bg-blue-50 text-blue-700 font-bold"><span id="functional-run">0</span> Run</div>
-              <div class="p-1.5 rounded bg-rose-50 text-rose-700 font-bold"><span id="functional-blk">0</span> Blk</div>
-              <div class="p-1.5 rounded bg-emerald-50 text-emerald-700 font-bold"><span id="functional-done">0</span> Done</div>
+              <div class="p-1.5 rounded-md bg-blue-50 text-blue-700 font-bold"><span id="functional-run">0</span> Run</div>
+              <div class="p-1.5 rounded-md bg-rose-50 text-rose-700 font-bold"><span id="functional-blk">0</span> Blk</div>
+              <div class="p-1.5 rounded-md bg-emerald-50 text-emerald-700 font-bold"><span id="functional-done">0</span> Done</div>
             </div>
             <div class="text-xs pt-2 border-t border-slate-100">
               <div class="flex justify-between text-slate-600"><span>Completion:</span><span id="functional-pct" class="font-semibold text-slate-900">0%</span></div>
@@ -208,42 +217,42 @@
 
         <!-- 2. SIMPLE PLANNED TASKS PER SHIFT -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <span class="w-3 h-3 rounded-full bg-blue-500"></span>
               <span class="font-bold text-slate-900 text-sm">Shift A</span>
             </div>
             <div class="text-right">
-              <span id="shift-a-planned" class="text-xl font-bold text-blue-700">0</span>
+              <span id="shift-a-planned" class="text-xl font-extrabold text-blue-700">0</span>
               <span class="text-xs font-semibold text-slate-500 ml-1">Tasks Planned</span>
             </div>
           </div>
 
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <span class="w-3 h-3 rounded-full bg-indigo-500"></span>
               <span class="font-bold text-slate-900 text-sm">Shift B</span>
             </div>
             <div class="text-right">
-              <span id="shift-b-planned" class="text-xl font-bold text-indigo-700">0</span>
+              <span id="shift-b-planned" class="text-xl font-extrabold text-indigo-700">0</span>
               <span class="text-xs font-semibold text-slate-500 ml-1">Tasks Planned</span>
             </div>
           </div>
 
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div class="bg-white p-4 rounded-xl border border-slate-200/90 shadow-2xs flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <span class="w-3 h-3 rounded-full bg-purple-500"></span>
               <span class="font-bold text-slate-900 text-sm">Shift C</span>
             </div>
             <div class="text-right">
-              <span id="shift-c-planned" class="text-xl font-bold text-purple-700">0</span>
+              <span id="shift-c-planned" class="text-xl font-extrabold text-purple-700">0</span>
               <span class="text-xs font-semibold text-slate-500 ml-1">Tasks Planned</span>
             </div>
           </div>
         </div>
 
         <!-- 3. DVP STATUS TABLE BELOW DONUT CHARTS -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <h3 class="font-bold text-slate-900 text-sm">DVP Status</h3>
             <div class="flex flex-wrap items-center gap-2">
@@ -284,7 +293,7 @@
       <!-- VIEW 1B: BATTERY LAB DAILY TEST STATUS (9:00 AM TO 9:00 AM SUMMARY) -->
       <section id="view-daily-status" class="space-y-5 hidden">
         <!-- Window Controls -->
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-bold text-slate-600 uppercase">Report Window (9:00 AM → 9:00 AM):</span>
             <input type="date" id="daily-status-date" onchange="renderDailyTestStatus()" class="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold text-slate-900 bg-slate-50 focus:outline-none focus:border-blue-600">
@@ -305,7 +314,7 @@
         </div>
 
         <!-- 3 Top Summary Boxes: TOTAL TESTS | COMPLETION | DAILY STATUS -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200">
           <div class="p-5 text-center space-y-1">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">TOTAL TESTS</div>
             <div id="dts-total-tests" class="text-3xl font-extrabold text-slate-900">0</div>
@@ -323,7 +332,7 @@
         </div>
 
         <!-- Platform Summary Strip: 450 | EL | DIESEL | FUNCTIONAL -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 overflow-hidden">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 overflow-hidden">
           <div class="p-4 text-center border-t-4 border-t-[#0b69d4]">
             <div class="text-base font-extrabold text-[#0b69d4]">450</div>
             <div class="text-xs font-medium text-slate-600 mt-0.5">Active Tests: <strong id="dts-cnt-450">0</strong></div>
@@ -348,7 +357,7 @@
 
       <!-- VIEW 2: COMBINED SHIFT OPERATIONS, LIVE HANDOVER POINTS & 5S -->
       <section id="view-shift-ops" class="space-y-6 hidden">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-xs font-semibold text-slate-500 mr-1">VIEWING SHIFT:</span>
@@ -358,7 +367,7 @@
               <button onclick="filterShiftBoard('Shift C')" id="tab-shift-c" class="shift-filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Shift C</button>
               <button onclick="filterShiftBoard('None')" id="tab-shift-none" class="shift-filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-500 hover:bg-slate-200">Unassigned</button>
             </div>
-            <button onclick="openExtraTaskModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg text-xs flex items-center gap-1.5">
+            <button onclick="openExtraTaskModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg text-xs flex items-center gap-1.5 shadow-2xs">
               <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Log Extra Task Done
             </button>
           </div>
@@ -413,7 +422,7 @@
 
         <!-- 4 Column Kanban Board -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
               <div class="flex items-center gap-2 font-bold text-slate-900"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> To Do</div>
               <span id="col-todo-count" class="text-xs bg-slate-100 px-2 py-0.5 rounded font-bold text-slate-600">0</span>
@@ -421,7 +430,7 @@
             <div id="col-todo-cards" class="space-y-3 min-h-[160px]"></div>
           </div>
 
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
               <div class="flex items-center gap-2 font-bold text-blue-700"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse"></span> Running</div>
               <span id="col-progress-count" class="text-xs bg-blue-50 px-2 py-0.5 rounded font-bold text-blue-700">0</span>
@@ -429,7 +438,7 @@
             <div id="col-progress-cards" class="space-y-3 min-h-[160px]"></div>
           </div>
 
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
               <div class="flex items-center gap-2 font-bold text-rose-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Blocked (3M • All Shifts)</div>
               <span id="col-blocked-count" class="text-xs bg-rose-50 px-2 py-0.5 rounded font-bold text-rose-700">0</span>
@@ -437,7 +446,7 @@
             <div id="col-blocked-cards" class="space-y-3 min-h-[160px]"></div>
           </div>
 
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
               <div class="flex items-center gap-2 font-bold text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Done (Today)</div>
               <div class="flex items-center gap-1.5">
@@ -452,7 +461,7 @@
         </div>
 
         <!-- EXTRA TASKS DONE LIST -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 space-y-3">
           <div class="flex items-center justify-between pb-2 border-b border-slate-100">
             <h3 class="font-bold text-slate-900 text-sm">Extra Unplanned Tasks Completed</h3>
             <span id="extra-tasks-count" class="text-xs bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded">0 Logged</span>
@@ -461,7 +470,7 @@
         </div>
 
         <!-- LOCKED 12-POINT 5S WORKPLACE AUDIT -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div class="flex items-center gap-2">
               <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
@@ -491,7 +500,7 @@
 
       <!-- VIEW 3: TASK PLANNER (PASSWORD PROTECTED) -->
       <section id="view-planner" class="space-y-4 hidden">
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
           <div class="flex flex-wrap items-center gap-2">
             <h2 class="text-base font-bold text-slate-900 mr-2">Task Planner</h2>
             <button onclick="filterPlannerPlatform('ALL')" id="plt-filter-all" class="plt-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white">All Platforms</button>
@@ -515,7 +524,7 @@
 
       <!-- VIEW 4: 30-DAY SHIFT ROSTER & DATE-WISE ATTENDANCE -->
       <section id="view-roster" class="space-y-4 hidden">
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
           <div class="flex flex-wrap items-center gap-3">
             <h2 class="text-base font-bold text-slate-900">30-Day Shift Roster & Attendance</h2>
             <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1">
@@ -530,7 +539,7 @@
           </button>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
           <div class="px-4 py-2 bg-slate-50 border-b border-slate-100 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
             <span>Tip: Click any <strong>D1–D30</strong> header to select that day, then click <strong>PRESENT / ABSENT</strong> to mark attendance for that day. Click any <strong>A / B / C / WO</strong> box to change shift.</span>
           </div>
@@ -547,7 +556,7 @@
 
       <!-- VIEW 5: PERFORMANCE MATRIX / ANALYSIS (PASSWORD PROTECTED) -->
       <section id="view-performance" class="space-y-6 hidden">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-base font-bold text-slate-900">Performance Matrix (Analysis)</h2>
           <div class="flex items-center gap-2">
             <label for="perf-period-select" class="text-xs font-bold text-slate-600 uppercase">Period:</label>
@@ -560,34 +569,34 @@
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Top Performer</div>
             <div id="perf-kpi-top" class="text-sm font-bold text-slate-900 mt-1 truncate">-</div>
             <div id="perf-kpi-top-sub" class="text-[11px] text-teal-600 font-semibold">0 Subtasks Done</div>
           </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Shift Target Efficiency</div>
             <div id="perf-kpi-avg" class="text-xl font-bold text-blue-600 mt-0.5">0%</div>
             <div id="perf-kpi-period-label" class="text-[11px] text-slate-500">All Time</div>
           </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Run Hrs vs Setup Hrs</div>
             <div id="perf-kpi-hours" class="text-lg font-bold text-slate-900 mt-0.5">0h / 0h</div>
             <div id="perf-kpi-setup-ratio" class="text-[11px] text-amber-600 font-semibold">Setup Ratio: 0%</div>
           </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Subtasks & Cycles</div>
             <div id="perf-kpi-cycles" class="text-lg font-bold text-slate-900 mt-0.5">0 Done / 0 cyc</div>
             <div class="text-[11px] text-slate-500">Completed subtasks & cycles</div>
           </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm col-span-2 sm:col-span-1">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs col-span-2 sm:col-span-1">
             <div class="text-[10px] font-bold text-slate-400 uppercase">Attendance & Zero-Work</div>
             <div id="perf-kpi-att" class="text-lg font-bold text-emerald-600 mt-0.5">0% Att</div>
             <div id="perf-kpi-zerowork" class="text-[11px] text-rose-600 font-semibold">0 Zero-Work Handovers</div>
           </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div class="font-bold text-slate-900 text-sm">DVP & Battery Pack Completion (TL & Subtasks)</div>
             <span id="perf-proj-count" class="text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded">0 Items</span>
@@ -611,7 +620,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
           <div class="p-4 border-b border-slate-100 flex items-center justify-between">
             <div class="font-bold text-slate-900 text-sm">Shift A vs Shift B vs Shift C Efficiency</div>
             <span id="perf-table-badge" class="text-xs font-semibold bg-teal-50 text-teal-700 px-2 py-0.5 rounded">All Time</span>
@@ -636,14 +645,14 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-2xs space-y-4">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
               <div class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-amber-500"></i> Shift Incharge Scorecards</div>
             </div>
             <div id="perf-incharges" class="space-y-3"></div>
           </div>
 
-          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-2xs space-y-4">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
               <div class="font-bold text-slate-900 flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-blue-500"></i> Associate Performance</div>
             </div>
@@ -654,7 +663,7 @@
 
       <!-- VIEW 6: LAB FLOOR VIEW (18 STATIONS) -->
       <section id="view-lab-view" class="space-y-4 hidden">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-base font-bold text-slate-900">Lab Floor View (18 Stations)</h2>
           <span class="text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 px-2.5 py-1 rounded">Thermal Chambers: Up to 4 Packs / Chamber</span>
         </div>
@@ -677,12 +686,12 @@
 
       <!-- VIEW 7: AUDIT, SHORTFALL & HANDOVER LOGS -->
       <section id="view-history" class="space-y-4 hidden">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex items-center justify-between">
           <h2 class="text-base font-bold text-slate-900">Audit Logs</h2>
           <button onclick="clearHistoryLog()" class="px-3 py-1.5 border border-slate-200 hover:bg-rose-50 text-rose-600 rounded-lg text-xs font-semibold">Clear Logs</button>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-x-auto">
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px]">
               <tr>
@@ -832,8 +841,8 @@
             </select>
           </div>
           <div>
-            <label class="font-semibold text-slate-700 block mb-1">HOURS SPENT *</label>
-            <input type="number" id="extra-hours" value="2" min="0.5" step="0.5" class="w-full px-3 py-2 border border-slate-200 rounded font-semibold">
+            <label class="font-semibold text-slate-700 block mb-1">HOURS SPENT (MAX 8) *</label>
+            <input type="number" id="extra-hours" value="2" min="0.5" max="8" step="0.5" oninput="if(parseFloat(this.value)>8) this.value=8;" class="w-full px-3 py-2 border border-slate-200 rounded font-semibold">
           </div>
         </div>
         <div>
@@ -865,7 +874,7 @@
     </div>
   </div>
 
-  <!-- MODAL: EDIT FLOW & SUBTASKS (INCLUDES EDITABLE LOGGED RUN/CYCLES & SETUP HRS) -->
+  <!-- MODAL: EDIT FLOW & SUBTASKS -->
   <div id="modal-edit-flow" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between">
@@ -1094,20 +1103,23 @@
     </div>
   </div>
 
-  <!-- MODAL: UPDATE STEP PROGRESS -->
+  <!-- MODAL: UPDATE STEP PROGRESS (ENFORCES MAX 12 CYCLES & MAX 8 HOURS PER SHIFT) -->
   <div id="modal-log-progress" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between shrink-0">
         <div>
-          <span class="text-[10px] uppercase tracking-wider font-bold text-blue-600">Shift Log</span>
+          <span class="text-[10px] uppercase tracking-wider font-bold text-blue-600">Shift Log (This Shift Only)</span>
           <h3 id="log-subtask-title" class="font-bold text-slate-900 text-sm">SUB-700001 | Subtask 1</h3>
         </div>
         <button onclick="closeModal('modal-log-progress')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-4 sm:p-5 space-y-3.5 text-xs overflow-y-auto custom-scroll">
-        <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between">
-          <span class="text-slate-600 font-semibold">Assigned Shift Target:</span>
-          <span id="log-shift-target-badge" class="font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded border border-indigo-200">8 Hours / Shift</span>
+        <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-slate-600 font-semibold">Shift Target:</span>
+            <span id="log-shift-target-badge" class="ml-1 font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">8 Hours / Shift</span>
+          </div>
+          <span id="log-shift-cap-badge" class="font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 text-[11px]">Max 8 Hours / Shift</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1149,16 +1161,19 @@
         <div class="grid grid-cols-3 gap-2.5 bg-blue-50/40 p-2.5 rounded-lg border border-blue-100">
           <div>
             <label class="font-bold text-slate-700 block mb-1 text-[11px]">SETUP / START HRS *</label>
-            <input type="number" id="log-setup-hrs" value="0.5" min="0" step="0.25" class="w-full px-2.5 py-2 border border-amber-300 bg-white rounded font-bold text-amber-800">
+            <input type="number" id="log-setup-hrs" value="0.5" min="0" max="8" step="0.25" oninput="if(parseFloat(this.value)>8) this.value=8;" class="w-full px-2.5 py-2 border border-amber-300 bg-white rounded font-bold text-amber-800">
           </div>
           <div>
-            <label class="font-bold text-slate-700 block mb-1 text-[11px]">TEST RUN WORKED *</label>
-            <input type="number" id="log-progress-val" oninput="handleLogStatusOrValueChange()" value="8" min="0" step="0.5" class="w-full px-2.5 py-2 border border-blue-300 bg-white rounded font-bold text-blue-900">
+            <label id="log-progress-label" class="font-bold text-slate-700 block mb-1 text-[11px]">THIS SHIFT RUN (MAX 8) *</label>
+            <input type="number" id="log-progress-val" oninput="enforceShiftCapInput(); handleLogStatusOrValueChange();" value="8" min="0" max="8" step="0.5" class="w-full px-2.5 py-2 border border-blue-300 bg-white rounded font-bold text-blue-900">
           </div>
           <div>
             <label class="font-bold text-slate-700 block mb-1 text-[11px]">UNIT</label>
             <input type="text" id="log-progress-unit" value="Hours" readonly class="w-full px-2.5 py-2 border border-slate-200 rounded bg-slate-100 font-semibold text-slate-600">
           </div>
+        </div>
+        <div id="log-cap-helper" class="text-[11px] font-semibold text-slate-500 -mt-1.5">
+          Enter only the cycles/hours completed in <strong>this shift</strong> (not cumulative total). Max <strong>8 Hours</strong> or <strong>12 Cycles</strong> per shift.
         </div>
 
         <div id="zerowork-details" class="p-3 bg-rose-50 border border-rose-300 rounded-lg space-y-1.5 hidden">
@@ -1267,6 +1282,10 @@
     const SUPABASE_URL = "https://fzugxwgcthjiutbsnezg.supabase.co".replace(/\/$/, '');
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ6dWd4d2djdGhqaXV0YnNuZXpnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NjYyODgsImV4cCI6MjExMTM0MjI4OH0.Y5qd8DxCyfKUS_FvUEw3HauDhqkwmE5vx2Tn-QVy2bg";
     const CHAMBER_MAX_PACKS = 4;
+
+    // PER-SHIFT EXECUTION HARD LIMITS
+    const MAX_SHIFT_CYCLES = 12;
+    const MAX_SHIFT_HOURS = 8;
 
     let tasks = JSON.parse(localStorage.getItem('ather_tasks') || '[]');
     let roster = JSON.parse(localStorage.getItem('ather_roster') || '[]');
@@ -1699,16 +1718,16 @@
 
       document.querySelectorAll('#content-container > section').forEach(sec => sec.classList.add('hidden'));
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.remove('bg-teal-50', 'text-teal-700');
-        btn.classList.add('text-slate-700');
+        btn.classList.remove('bg-teal-50', 'text-teal-700', 'font-semibold');
+        btn.classList.add('text-slate-700', 'font-medium');
       });
       
       const targetSec = document.getElementById(`view-${viewId}`);
       const targetNav = document.getElementById(`nav-${viewId}`);
       if (targetSec) targetSec.classList.remove('hidden');
       if (targetNav) {
-        targetNav.classList.add('bg-teal-50', 'text-teal-700');
-        targetNav.classList.remove('text-slate-700');
+        targetNav.classList.add('bg-teal-50', 'text-teal-700', 'font-semibold');
+        targetNav.classList.remove('text-slate-700', 'font-medium');
       }
 
       const titleMap = {
@@ -1924,7 +1943,7 @@
           <div class="pb-1.5 border-b-2 ${sec.borderClass}">
             <h3 class="font-extrabold text-slate-900 text-sm uppercase tracking-wide">${sec.title}</h3>
           </div>
-          <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto custom-scroll">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-x-auto custom-scroll">
             <table class="w-full text-xs text-left border-collapse">
               <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px] tracking-wider">
                 <tr>
@@ -2302,7 +2321,7 @@
       `;
     }
 
-    // SHIFT OPS & CLEAN HANDOVER POINTS (BLOCKED TASKS ALWAYS VISIBLE ACROSS SHIFTS + ONE-CLICK RESUME)
+    // SHIFT OPS & CLEAN HANDOVER POINTS
     function toggleShowOlderDone() {
       showOlderDoneCards = !showOlderDoneCards;
       const btn = document.getElementById('btn-toggle-older-done');
@@ -2471,7 +2490,6 @@
           const stShift = st.shift || 'None';
           const isBlocked = st.status === 'Blocked';
 
-          // Always show Blocked tasks across Shift A, Shift B, Shift C, and All Assigned so any shift can see & resume them once solved
           if (!isBlocked) {
             if (currentShiftFilter === 'ALL') {
               if (stShift === 'None') return;
@@ -2491,8 +2509,12 @@
             ? `${stShift === 'None' ? 'Unassigned' : stShift} • Rollover`
             : (stShift === 'None' ? 'Unassigned' : stShift);
 
+          const logged = parseFloat(st.loggedVal || 0);
+          const target = parseFloat(st.targetVal || 1);
+          const progressPct = Math.min(100, Math.round((logged / target) * 100));
+
           const card = document.createElement('div');
-          card.className = `p-3 bg-white border rounded-lg shadow-2xs space-y-2 text-xs ${isBlocked ? 'border-rose-300' : 'border-slate-200'}`;
+          card.className = `p-3 bg-white border rounded-xl shadow-2xs hover:shadow-sm transition space-y-2 text-xs ${isBlocked ? 'border-rose-300' : 'border-slate-200'}`;
           card.innerHTML = `
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5">
@@ -2501,31 +2523,36 @@
               </div>
               <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${isBlocked ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-600'}">${shiftBadgeText}</span>
             </div>
-            <div class="text-[10px] font-bold text-teal-700 uppercase">${task.dvpName}${task.testTitle ? ' • ' + task.testTitle : ''}</div>
+            <div class="text-[10px] font-bold text-teal-700 uppercase truncate">${task.dvpName}${task.testTitle ? ' • ' + task.testTitle : ''}</div>
             <div class="font-semibold text-slate-800">${st.name}</div>
             <div class="text-[11px] text-slate-500">
               Date: <strong class="text-slate-700">${st.date || 'None'}</strong> • Stn: <strong class="text-slate-700">${st.station || '-'}</strong>
             </div>
-            <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px]">
-              <span class="font-bold text-teal-700">Run: ${st.loggedVal || 0}/${st.targetVal} ${st.unit}</span>
-              <span class="font-semibold text-amber-700">Setup: ${st.setupHrs || 0}h</span>
+            <div class="space-y-1 pt-1 border-t border-slate-100">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-bold text-teal-700">Run: ${logged}/${target} ${st.unit} (${progressPct}%)</span>
+                <span class="font-semibold text-amber-700">Setup: ${st.setupHrs || 0}h</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                <div class="h-full rounded-full ${st.status === 'Completed' ? 'bg-emerald-500' : isBlocked ? 'bg-rose-500' : 'bg-teal-500'}" style="width: ${progressPct}%"></div>
+              </div>
             </div>
             ${isBlocked ? `
-              <div class="p-2 bg-rose-50 border border-rose-200 rounded text-[11px] text-rose-800 space-y-1">
-                <div><span class="font-bold">[${st.blockerType || '3M'}]:</span> ${st.blockerReason || 'Blocker logged'}</div>
+              <div class="p-2 bg-rose-50 border border-rose-200 rounded-lg text-[11px] text-rose-800">
+                <span class="font-bold">[${st.blockerType || '3M'}]:</span> ${st.blockerReason || 'Blocker logged'}
               </div>` : ''}
             ${st.lastShortfall ? `
-              <div class="p-1.5 bg-amber-50 border border-amber-200 rounded text-[11px] text-amber-900">
+              <div class="p-1.5 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-900">
                 <span class="font-bold">Note:</span> ${st.lastShortfall}
               </div>` : ''}
             <div class="pt-1 flex items-center justify-between gap-1.5">
               <span class="text-[10px] text-slate-400 truncate">Assoc: ${st.assoc || 'Unassigned'}</span>
               <div class="flex items-center gap-1.5 shrink-0">
                 ${isBlocked ? `
-                  <button onclick="resumeBlockedSubtask('${task.id}', '${st.id}')" title="Issue solved? Move back to Running" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-semibold">
+                  <button onclick="resumeBlockedSubtask('${task.id}', '${st.id}')" title="Issue solved? Move back to Running" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-semibold">
                     ▶ Resume
                   </button>` : ''}
-                <button onclick="openLogModal('${task.id}', '${st.id}')" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-[11px] font-semibold">
+                <button onclick="openLogModal('${task.id}', '${st.id}')" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11px] font-semibold">
                   ✏️ Log Shift
                 </button>
               </div>
@@ -2555,10 +2582,14 @@
     function saveExtraTask() {
       const title = document.getElementById('extra-title').value.trim();
       const shift = document.getElementById('extra-shift').value;
-      const hours = parseFloat(document.getElementById('extra-hours').value) || 1;
+      let hours = parseFloat(document.getElementById('extra-hours').value) || 1;
       const assoc = document.getElementById('extra-assoc').value.trim();
 
       if (!title || !assoc) { alert("Enter task description and associate name."); return; }
+      if (hours > MAX_SHIFT_HOURS) {
+        alert(`Maximum ${MAX_SHIFT_HOURS} hours allowed per shift.`);
+        return;
+      }
 
       const item = {
         id: `EXT-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -2637,7 +2668,7 @@
 
       dvpGroups.forEach(grp => {
         const section = document.createElement('div');
-        section.className = "bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden";
+        section.className = "bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden";
 
         const badgeColor = grp.platform === 'EL' ? 'bg-teal-100 text-teal-800 border-teal-200' :
                            grp.platform === '450' ? 'bg-blue-100 text-blue-800 border-blue-200' :
@@ -3111,23 +3142,55 @@
       saveState();
     }
 
-    // LOGGING (BOTH RUNNING & BLOCKED ROLL OVER TO NEXT SHIFT SO NEXT SHIFT CAN RESOLVE & RESUME)
+    // LOGGING WITH HARD SHIFT LIMITS: MAX 12 CYCLES & MAX 8 HOURS PER SHIFT
+    function isCyclesUnit(unitStr) {
+      return (unitStr || '').toLowerCase().includes('cyc');
+    }
+
+    function getMaxShiftCapForUnit(unitStr) {
+      return isCyclesUnit(unitStr) ? MAX_SHIFT_CYCLES : MAX_SHIFT_HOURS;
+    }
+
+    function enforceShiftCapInput() {
+      if (!activeLogContext) return;
+      const inp = document.getElementById('log-progress-val');
+      const maxCap = activeLogContext.maxShiftCap;
+      const val = parseFloat(inp.value);
+      if (!isNaN(val) && val > maxCap) {
+        inp.value = maxCap;
+      }
+      if (!isNaN(val) && val < 0) {
+        inp.value = 0;
+      }
+    }
+
     function openLogModal(taskId, subtaskId) {
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
       const st = (task.subtasks || []).find(s => s.id === subtaskId);
       if (!st) return;
 
-      const shiftTarget = parseFloat(st.shiftTarget || 8);
-      activeLogContext = { taskId, subtaskId, shiftTarget };
+      const unitStr = st.unit || 'Hours';
+      const maxShiftCap = getMaxShiftCapForUnit(unitStr);
+      const rawShiftTarget = parseFloat(st.shiftTarget || (isCyclesUnit(unitStr) ? 10 : 8));
+      const shiftTarget = Math.min(rawShiftTarget, maxShiftCap);
+
+      activeLogContext = { taskId, subtaskId, shiftTarget, maxShiftCap, unit: unitStr };
 
       document.getElementById('log-subtask-title').innerText = `${task.binNo} | ${st.name}`;
-      document.getElementById('log-shift-target-badge').innerText = `${shiftTarget} ${st.unit || 'Hours'} / Shift`;
+      document.getElementById('log-shift-target-badge').innerText = `${shiftTarget} ${unitStr} / Shift`;
+      document.getElementById('log-shift-cap-badge').innerText = `Max ${maxShiftCap} ${unitStr} / Shift`;
+      document.getElementById('log-progress-label').innerText = `THIS SHIFT RUN (MAX ${maxShiftCap}) *`;
+
+      const progInp = document.getElementById('log-progress-val');
+      progInp.max = maxShiftCap;
+      progInp.step = isCyclesUnit(unitStr) ? '1' : '0.5';
+      progInp.value = st.status === 'Blocked' ? '0' : shiftTarget;
+
       document.getElementById('log-station').value = st.station || 'Chamber-1';
       document.getElementById('log-status').value = st.status === 'To Do' ? 'Running' : st.status;
-      document.getElementById('log-progress-unit').value = st.unit || 'Hours';
+      document.getElementById('log-progress-unit').value = unitStr;
       document.getElementById('log-setup-hrs').value = st.status === 'To Do' ? '0.5' : '0';
-      document.getElementById('log-progress-val').value = st.status === 'Blocked' ? '0' : shiftTarget;
       document.getElementById('log-shortfall-category').value = '';
       document.getElementById('log-shortfall-reason').value = '';
       document.getElementById('log-3m-type').value = st.blockerType || 'Machine';
@@ -3182,7 +3245,7 @@
 
     function commitStepProgress() {
       if (!activeLogContext) return;
-      const { taskId, subtaskId, shiftTarget } = activeLogContext;
+      const { taskId, subtaskId, shiftTarget, maxShiftCap } = activeLogContext;
       const task = tasks.find(t => t.id === taskId);
       if (!task) return;
       const subtaskIdx = (task.subtasks || []).findIndex(s => s.id === subtaskId);
@@ -3198,6 +3261,16 @@
       const setupHrs = parseFloat(document.getElementById('log-setup-hrs').value) || 0;
       const addProgress = parseFloat(document.getElementById('log-progress-val').value) || 0;
       const notes = document.getElementById('log-notes').value.trim();
+
+      if (addProgress > maxShiftCap) {
+        alert(`Maximum ${maxShiftCap} ${st.unit} allowed in a single shift. Enter only this shift's work (not cumulative total).`);
+        return;
+      }
+
+      if (setupHrs > MAX_SHIFT_HOURS) {
+        alert(`Setup hours cannot exceed ${MAX_SHIFT_HOURS} hours in a single shift.`);
+        return;
+      }
 
       if (station.startsWith('Chamber-') && status === 'Running') {
         const activeInChamber = getActiveStationEntries(station).filter(e => e.subtask.id !== subtaskId);
